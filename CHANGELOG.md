@@ -1,0 +1,31 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# Nhật ký thay đổi
+
+File này ghi lại các thay đổi đáng chú ý của SaigonOS Calendar. Cách ghi tuân theo [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Số phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
+
+Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chưa có trong release nào.
+
+## [Chưa phát hành]
+
+## [0.1.0] - 2026-12-13
+
+### Thêm
+
+- Bản khai báo của ứng dụng `calendar` với hai role. Role `calendar.nguoi-dung` quản lý lịch của mình. Role `calendar.quan-tri` nhập lịch nghỉ lễ, tết của từng năm. Mọi lời gọi API cần một trong hai role.
+- Danh mục sự kiện của từng người, gồm tên và màu. Người dùng mới có sẵn bốn danh mục Công việc, Cá nhân, Gia đình và Ghi chú. Mỗi người luôn còn ít nhất một danh mục.
+- Danh sách địa điểm thường dùng của từng người, gồm tên và địa chỉ.
+- Sự kiện có giờ hoặc cả ngày, kéo dài một hoặc nhiều ngày, tối đa 366 ngày, kèm địa điểm và ghi chú. Sự kiện cả ngày tính từ 0 giờ theo giờ Việt Nam. Mỗi sự kiện thuộc một danh mục của chính người đó. Danh mục còn sự kiện thì không xóa được.
+- Ghi chú tháng của từng người, mỗi tháng một ghi chú tối đa 2000 ký tự. Hàm `save_month_note` lưu ghi chú, lưu nội dung trống thì xóa ghi chú.
+- Âm lịch Việt Nam theo giờ UTC+7 cho các năm 1900–2100, tính từ thuật toán thiên văn đã công bố, kèm tên năm theo can chi và ngày tiết Thanh minh.
+- Bảng tháng âm và ngày tiết Thanh minh 1900–2100 trong cơ sở dữ liệu. Hàm `lunar_date` đổi ngày dương sang ngày âm, hàm `solar_date` đổi ngày âm sang ngày dương. Lệnh `npm run lunar-table` tạo lại file SQL của bảng từ cách tính âm lịch.
+- Danh mục ngày lễ gồm ngày nghỉ lễ, tết hưởng nguyên lương theo Bộ luật Lao động, kể cả hai ngày 27/7 và 24/11 từ năm 2027, ngày lễ lớn theo Nghị định 145/2013/NĐ-CP, một số ngày kỷ niệm và lễ, tết truyền thống theo âm lịch. Mỗi ngày có ghi căn cứ.
+- Lịch nghỉ đã công bố của cán bộ, công chức, viên chức năm 2026 và năm 2027, gồm ngày nghỉ Tết, ngày nghỉ bù, ngày hoán đổi và ngày làm bù. Ứng dụng không coi thứ Bảy, Chủ Nhật là ngày nghỉ, nên các ngày cuối tuần trong một đợt nghỉ đã công bố cũng có trong lịch nghỉ. Chỉ role `calendar.quan-tri` thêm, sửa, xóa được lịch nghỉ. Mỗi thay đổi được ghi audit log. Hàm `holidays_between` liệt kê ngày lễ và lịch nghỉ trong một khoảng ngày.
+- Ảnh bìa mặc định cho 12 tháng, chọn theo mùa ở Việt Nam, lấy từ Wikimedia Commons với giấy phép CC0, CC BY 4.0 hoặc thuộc phạm vi công cộng. Tác giả, nguồn và giấy phép của từng ảnh được ghi trong `REUSE.toml` và `DEPENDENCIES.md`.
+- Giao diện web tại địa chỉ `/apps/calendar/`, gồm khung như ứng dụng KPI và trang Lịch tháng. Lịch tháng theo ảnh mẫu, có ảnh bìa và bộ màu đổi theo mùa, ngày âm, ngày lễ, lịch nghỉ và ô ghi chú cho tháng. Bấm vào ô ngày để xem các sự kiện trong ngày rồi thêm, sửa hoặc xóa sự kiện. Nút Phóng to chỉ để lại phần lịch trên cả trang. Trên máy tính, lịch tháng luôn vừa một trang.
+- Trang Danh mục để thêm, đổi tên, đổi màu và xóa danh mục sự kiện, thêm, sửa và xóa địa điểm thường dùng. Bảng màu gồm 11 màu đọc rõ trên lịch. Danh mục còn sự kiện thì chưa xóa được. Ô tìm địa điểm không cần gõ dấu.
+- Trang Lịch nghỉ lễ, tết cho role `calendar.quan-tri` để thêm, sửa và xóa ngày nghỉ, ngày làm bù của từng năm. Một lần thêm có thể gồm nhiều ngày liền nhau, trừ các ngày đã có trong lịch nghỉ. Bảng các dịp nghỉ lễ, tết ghép các ngày nghỉ liền nhau trong danh mục và lịch nghỉ, kèm số ngày nghỉ liên tục để đối chiếu với thông báo của Bộ Nội vụ.
+- Lệnh `npm run sample-data` tạo hai tài khoản mẫu, một người dùng và một quản trị viên, cùng lịch của họ trong tháng trước, tháng này và tháng sau. Lịch của tháng này có đủ các trường hợp của lịch tháng. Chạy lại lệnh thì lịch được tạo lại theo ngày chạy mới.
+- Row-Level Security (RLS) cho mỗi người chỉ xem, sửa và xóa được danh mục, địa điểm, sự kiện và ghi chú của mình, kể cả khi gọi thẳng API. Các bảng này không ghi audit log, vì chỉ chủ sở hữu thay đổi được dữ liệu và dữ liệu đã xóa không được giữ lại.
+
+[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.1.0

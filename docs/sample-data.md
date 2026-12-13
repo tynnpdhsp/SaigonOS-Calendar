@@ -1,0 +1,50 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# Dữ liệu mẫu
+
+Lệnh `npm run sample-data` tạo hai tài khoản Keycloak mẫu và lịch của họ để dùng thử ứng dụng. Tên người, địa điểm và sự kiện trong dữ liệu đều là giả định.
+
+## Chạy lệnh
+
+Lệnh chạy trên máy chủ đang chạy SaigonOS, sau khi đã cài đặt ứng dụng bằng `saigonos apply`. Máy cần Node.js 24 trở lên, quyền chạy `docker compose` và gọi được Keycloak ở cổng `SAIGONOS_KEYCLOAK_PORT` trong file `.env`. Lệnh được chạy trong thư mục của ứng dụng, sau khi cài thư viện bằng `npm ci`:
+
+```bash
+npm ci
+npm run sample-data
+```
+
+| Tùy chọn | Ý nghĩa |
+|---|---|
+| `--home THƯ_MỤC` | Thư mục làm việc của SaigonOS. Mặc định là biến môi trường `SAIGONOS_HOME`, nếu không có thì là `~/saigonos` |
+| `--today YYYY-MM-DD` | Ngày dùng để xếp lịch. Mặc định là ngày hiện tại theo giờ Việt Nam |
+
+Lệnh dừng và không thay đổi gì khi ứng dụng chưa được cài đặt, hoặc khi Keycloak đã có tài khoản `nthuong` hay `pmquang` không do lệnh này tạo. Tài khoản do lệnh tạo có email dạng `<tên đăng nhập>@example.com`.
+
+Lệnh tạo hai tài khoản, đặt mật khẩu rồi ghi lịch của từng tài khoản trong một transaction. Khi ghi lịch lỗi, lệnh xóa các tài khoản vừa tạo. Khi chạy xong, lệnh in tóm tắt, các trường hợp có trong dữ liệu và bảng tài khoản. Mật khẩu được sinh ngẫu nhiên và chỉ hiện một lần trong bảng này.
+
+Chạy lại lệnh thì mật khẩu được đặt lại, lịch của hai tài khoản được xóa và tạo lại theo ngày chạy mới. Lịch của các tài khoản khác giữ nguyên.
+
+## Tài khoản
+
+| Tài khoản | Họ và tên | Vai trò | Role |
+|---|---|---|---|
+| `nthuong` | Nguyễn Thu Hương | Người dùng | `calendar.nguoi-dung` |
+| `pmquang` | Phạm Minh Quang | Quản trị viên | `calendar.nguoi-dung`, `calendar.quan-tri` |
+
+## Lịch của tài khoản nthuong
+
+Lịch có 27 sự kiện trong tháng trước, tháng chạy lệnh và tháng sau. Sự kiện được xếp theo ngày trong tháng, từ ngày 2 đến ngày 25, nên lịch hợp lệ với mọi tháng. Tài khoản có bốn danh mục mặc định, danh mục Học tập do người dùng tự thêm và 8 địa điểm thường dùng.
+
+Lịch của tháng chạy lệnh có các trường hợp sau:
+
+- Ngày 15 có 5 sự kiện có giờ. Ô ngày không đủ chỗ thì hiện dòng "+N mục khác".
+- Sự kiện cả ngày "Tập huấn chuyển đổi số" kéo dài 5 ngày, từ ngày 8 đến ngày 12.
+- Hai sự kiện cả ngày "Nghỉ phép về quê" từ ngày 18 đến ngày 20 và "Đám cưới em họ" từ ngày 20 đến ngày 21 chồng lên nhau.
+- Sự kiện có giờ "Đi công tác" kéo qua nửa đêm, từ 06:00 ngày 16 đến 20:00 ngày 17.
+- Sự kiện "Chuẩn bị báo cáo tổng kết" kéo từ hai ngày cuối tháng sang ngày 2 của tháng sau.
+- Sự kiện có tên dài ngày 22. Sự kiện ngày 5 và ngày 10 có ghi chú.
+- Ngày chạy lệnh có sự kiện "Gửi kế hoạch cho phòng Tổ chức".
+- Ghi chú cho tháng có ba dòng. Tháng sau cũng có ghi chú.
+
+## Lịch của tài khoản pmquang
+
+Tài khoản có 4 sự kiện và ghi chú cho tháng chạy lệnh. Tài khoản có role `calendar.quan-tri` nên thấy trang Lịch nghỉ lễ, tết để nhập lịch nghỉ, như ở trang [Ngày lễ và lịch nghỉ](holidays.md#lịch-nghỉ).

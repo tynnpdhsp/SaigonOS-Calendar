@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: Apache-2.0
+version = 1
+
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 SaigonOS contributors"
+
+[[annotations]]
+path = "**/*.json"
+SPDX-FileCopyrightText = "2026 SaigonOS contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "web/public/banners/01.webp"
+SPDX-FileCopyrightText = "2016 Vitali Seminenko"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "web/public/banners/02.webp"
+SPDX-FileCopyrightText = "2025 lumoplank"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "web/public/banners/03.webp"
+SPDX-FileCopyrightText = "2015 David Mead"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "web/public/banners/04.webp"
+SPDX-FileCopyrightText = "2023 Jun Jie Yam"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "web/public/banners/05.webp"
+SPDX-FileCopyrightText = "2026 Ligocsicnarf89"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "web/public/banners/06.webp"
+SPDX-FileCopyrightText = "2015 Hong Zhang"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "web/public/banners/07.webp"
+SPDX-FileCopyrightText = "2026 lumoplank"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "web/public/banners/08.webp"
+SPDX-FileCopyrightText = "2015 Clumsyninja"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "web/public/banners/09.webp"
+SPDX-FileCopyrightText = "2018 BacLuong"
+SPDX-License-Identifier = "CC-PDM-1.0"
+
+[[annotations]]
+path = "web/public/banners/10.webp"
+SPDX-FileCopyrightText = "2026 Vsatinet"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "web/public/banners/11.webp"
+SPDX-FileCopyrightText = "2019 David E Mead"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "web/public/banners/12.webp"
+SPDX-FileCopyrightText = "2015 N. Lewis, Shenandoah National Park"
+SPDX-License-Identifier = "CC-PDM-1.0"

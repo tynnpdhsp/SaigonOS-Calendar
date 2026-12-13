@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { explain } from "../web/src/services/errors.ts";
+
+test("constraint errors of the app are told in plain Vietnamese", () => {
+  const cases: [string, string, RegExp][] = [
+    ["23505", 'duplicate key value violates unique constraint "category_names"', /danh mục cùng tên/],
+    ["23505", 'duplicate key value violates unique constraint "place_names"', /địa điểm cùng tên/],
+    ["23505", 'duplicate key value violates unique constraint "days_off_pkey"', /đã có trong lịch nghỉ/],
+    ["23503", 'update or delete on table "categories" violates foreign key constraint "event_category" on table "events"', /còn sự kiện/],
+    ["23514", 'new row for relation "events" violates check constraint "event_period"', /366 ngày/],
+    ["23503", 'insert or update on table "events" violates foreign key constraint "event_category"', /không còn nữa/],
+  ];
+  for (const [code, message, expected] of cases) {
+    assert.match(explain(409, { code, message }), expected, message);
+  }
+});
+
+test("messages raised by the app are shown as they are", () => {
+  assert.equal(explain(400, { code: "23514", message: "Cần giữ lại ít nhất một danh mục" }), "Cần giữ lại ít nhất một danh mục");
+});
+
+test("gateway, rate limit and firewall answers have their own messages", () => {
+  assert.match(explain(503), /đang bận/);
+  assert.match(explain(429), /quá nhiều yêu cầu/);
+  assert.match(explain(403, { code: "SGN03" }), /không được phép/);
+  assert.match(explain(403, { code: "SGN04" }), /dấu hiệu tấn công/);
+  assert.match(explain(404, { code: "PGRST116", message: "JSON object requested" }), /Không tìm thấy/);
+});
