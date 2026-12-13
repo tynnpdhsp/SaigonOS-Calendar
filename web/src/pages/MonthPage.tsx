@@ -4,12 +4,14 @@ import { Button, DatePicker, Grid, Skeleton } from "antd";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import type { PageProps } from "../app/routes";
+import { BannerCredit } from "../components/BannerCredit";
 import { DayDetails } from "../components/DayDetails";
 import { type Draft, EventForm } from "../components/EventForm";
 import { LoadError } from "../components/LoadError";
 import { MonthSheet } from "../components/MonthSheet";
 import { NoteForm } from "../components/NoteForm";
 import { useLoad } from "../hooks/useLoad";
+import { BANNERS } from "../model/banners";
 import type { CalendarEvent } from "../model/types";
 import { categories, eventsBetween, holidaysBetween, monthNote, places } from "../services/calendar";
 import { addDays, dayKey, parseDay, shiftMonth, todayKey, vnDay } from "../utils/dates.ts";
@@ -159,6 +161,7 @@ export function MonthPage(_: PageProps) {
         </div>
       )}
       {compact && data && <div className="day-panel">{details(selected, () => undefined)}</div>}
+      {data && <BannerCredit banner={BANNERS[month - 1]!} />}
       {draft && data && (
         <EventForm draft={draft} categories={data.kinds} places={data.spots} onClose={() => setDraft(undefined)} onSaved={saved} />
       )}

@@ -10,7 +10,7 @@ import { type DayItem, dayOff, itemsOn } from "../utils/items.ts";
 import { lunarMonths, lunarOf, lunarShort } from "../utils/lunarText.ts";
 import { fitWeek, type GridDay, monthWeeks, placeWeek } from "../utils/month.ts";
 
-const HEAD_SPACE = 34;
+const HEAD_SPACE = 32;
 const LINE_HEIGHT = 20;
 const NOTE_SPACE = 38;
 const NOTE_LINE = 21;

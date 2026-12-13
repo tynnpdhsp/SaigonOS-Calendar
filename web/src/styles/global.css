@@ -680,6 +680,14 @@ body {
   font-size: 14px;
 }
 
+.month-footer {
+  margin-top: -6px;
+  color: #475569;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: right;
+}
+
 .day-details {
   display: flex;
   flex-direction: column;
@@ -949,6 +957,10 @@ body {
   .weekdays div {
     padding: 6px 0;
     font-size: 13px;
+  }
+
+  .month-footer {
+    text-align: left;
   }
 
   .month-picker {
