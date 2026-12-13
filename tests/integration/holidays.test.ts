@@ -44,3 +44,22 @@ test("only the admin role adds, changes and removes days off through the api", a
   assert.equal(removed.status, 200, removed.body);
   assert.deepEqual((await api("GET", "/days_off?day=eq.2028-01-25", user.token)).json(), []);
 });
+
+test("an admin adds several days in one call, a day already listed stops the whole call, and a day moves to another date", async () => {
+  const range = "day=gte.2028-02-14&day=lte.2028-02-18";
+  const row = (day: string) => ({ day, off: true, label: "Nghỉ thử", basis: "Thông báo thử của integration test" });
+  const listed = async () =>
+    ((await api("GET", `/days_off?${range}&select=day&order=day`, user.token)).json() as { day: string }[]).map((found) => found.day);
+  try {
+    const added = await api("POST", "/days_off", admin.token, [row("2028-02-14"), row("2028-02-15")]);
+    assert.equal(added.status, 201, added.body);
+    const clashed = await api("POST", "/days_off", admin.token, [row("2028-02-16"), row("2028-02-15")]);
+    assert.equal(clashed.status, 409, clashed.body);
+    assert.deepEqual(await listed(), ["2028-02-14", "2028-02-15"]);
+    const moved = await api("PATCH", "/days_off?day=eq.2028-02-15", admin.token, { day: "2028-02-17" });
+    assert.equal(moved.status, 200, moved.body);
+    assert.deepEqual(await listed(), ["2028-02-14", "2028-02-17"]);
+  } finally {
+    await api("DELETE", `/days_off?${range}`, admin.token);
+  }
+});
