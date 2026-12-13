@@ -7,6 +7,8 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 
 ## [Chưa phát hành]
 
+## [0.1.0] - 2026-12-13
+
 ### Thêm
 
 - Bản khai báo của ứng dụng `calendar` với hai role. Role `calendar.nguoi-dung` quản lý lịch của mình. Role `calendar.quan-tri` nhập lịch nghỉ lễ, tết của từng năm. Mọi lời gọi API cần một trong hai role.
@@ -24,3 +26,6 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 - Trang Lịch nghỉ lễ, tết cho role `calendar.quan-tri` để thêm, sửa và xóa ngày nghỉ, ngày làm bù của từng năm. Một lần thêm có thể gồm nhiều ngày liền nhau, trừ các ngày đã có trong lịch nghỉ. Bảng các dịp nghỉ lễ, tết ghép các ngày nghỉ liền nhau trong danh mục và lịch nghỉ, kèm số ngày nghỉ liên tục để đối chiếu với thông báo của Bộ Nội vụ.
 - Lệnh `npm run sample-data` tạo hai tài khoản mẫu, một người dùng và một quản trị viên, cùng lịch của họ trong tháng trước, tháng này và tháng sau. Lịch của tháng này có đủ các trường hợp của lịch tháng. Chạy lại lệnh thì lịch được tạo lại theo ngày chạy mới.
 - Row-Level Security (RLS) cho mỗi người chỉ xem, sửa và xóa được danh mục, địa điểm, sự kiện và ghi chú của mình, kể cả khi gọi thẳng API. Các bảng này không ghi audit log, vì chỉ chủ sở hữu thay đổi được dữ liệu và dữ liệu đã xóa không được giữ lại.
+
+[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.1.0

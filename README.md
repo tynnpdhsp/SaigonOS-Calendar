@@ -3,16 +3,27 @@
 
 SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch của mình, có âm lịch và ngày lễ Việt Nam. Ứng dụng chạy trên [SaigonOS](https://github.com/tynnpdhsp/SaigonOS) và được cài đặt bằng lệnh `saigonos apply`.
 
-Ứng dụng đang được xây dựng và chưa có phiên bản phát hành. Các thay đổi được ghi trong [CHANGELOG.md](CHANGELOG.md).
-
 ## Yêu cầu
 
 - SaigonOS 1.5.0 trở lên đang chạy, cài đặt theo trang [Cài đặt](https://github.com/tynnpdhsp/SaigonOS/blob/main/docs/install.md) của SaigonOS.
-- Node.js 24 trở lên để build giao diện. Trong môi trường conda `saigonos`, lệnh `conda install -c conda-forge nodejs=24` cài đặt Node.js.
+- Node.js 24 trở lên để build giao diện và chạy lệnh tạo dữ liệu mẫu. Trong môi trường conda `saigonos`, lệnh `conda install -c conda-forge nodejs=24` cài đặt Node.js.
 
 ## Cài đặt
 
-Các lệnh sau lấy mã nguồn, build giao diện rồi cài đặt ứng dụng. Lệnh `npm ci` tải các thư viện của giao diện từ npm. Các lệnh chạy trong môi trường conda `saigonos`:
+Các lệnh sau tải file release, kiểm tra mã băm, build giao diện rồi cài đặt ứng dụng. File release chỉ chứa mã nguồn, nên lệnh `npm ci` tải các thư viện của giao diện từ npm. Các lệnh chạy trong môi trường conda `saigonos`:
+
+```bash
+curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.1.0/saigonos-calendar-0.1.0.tar.gz
+curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.1.0/SHA256SUMS
+sha256sum --check SHA256SUMS
+tar -xzf saigonos-calendar-0.1.0.tar.gz
+cd saigonos-calendar-0.1.0
+npm ci
+npm run build
+saigonos apply .
+```
+
+Cũng có thể lấy mã nguồn bằng Git:
 
 ```bash
 git clone https://github.com/tynnpdhsp/SaigonOS-Calendar.git
@@ -23,6 +34,8 @@ saigonos apply .
 ```
 
 Giao diện nằm ở địa chỉ `/apps/calendar/`. API của ứng dụng nằm ở địa chỉ `/apps/calendar/api/`. Người dùng cần role `calendar.nguoi-dung` để dùng ứng dụng. Role `calendar.quan-tri` dành cho người nhập lịch nghỉ lễ, tết của từng năm.
+
+Trình duyệt chỉ cho đăng nhập khi giao diện được mở qua HTTPS hoặc qua địa chỉ localhost. Để mở giao diện từ máy khác, triển khai SaigonOS với HTTPS theo trang [Triển khai lên máy chủ](https://github.com/tynnpdhsp/SaigonOS/blob/main/docs/admin/deploy.md) của SaigonOS.
 
 ## Dữ liệu mẫu
 
