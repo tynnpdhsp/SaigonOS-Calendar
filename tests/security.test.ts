@@ -4,7 +4,7 @@ import { after, before, test } from "node:test";
 import { TestDatabase } from "./support/database.ts";
 
 const PERSONAL_TABLES = ["categories", "events", "month_notes", "places"];
-const REFERENCE_TABLES = ["lunar_months", "solar_terms"];
+const REFERENCE_TABLES = ["holidays", "lunar_months", "solar_terms"];
 
 let db: TestDatabase;
 
@@ -72,7 +72,7 @@ test("the api role can call only the functions that the api needs", async () => 
   );
   assert.deepEqual(
     rows.map((row) => row.name),
-    ["lunar_date", "prepare_calendar", "save_month_note", "solar_date"],
+    ["holidays_between", "lunar_date", "prepare_calendar", "save_month_note", "solar_date"],
   );
 });
 

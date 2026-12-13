@@ -17,6 +17,11 @@
   "access": [
     {
       "roles": ["calendar.nguoi-dung", "calendar.quan-tri"]
+    },
+    {
+      "methods": ["POST", "PATCH", "PUT", "DELETE"],
+      "paths": ["/days_off"],
+      "roles": ["calendar.quan-tri"]
     }
   ]
 }

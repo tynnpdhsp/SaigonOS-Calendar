@@ -36,6 +36,11 @@ test("manifest declares the user role and the admin role", () => {
   );
 });
 
+test("only the admin role writes the days off through the api", () => {
+  const writes = manifest.access.find((rule) => rule.paths?.includes("/days_off"));
+  assert.deepEqual(writes, { methods: ["POST", "PATCH", "PUT", "DELETE"], paths: ["/days_off"], roles: ["calendar.quan-tri"] });
+});
+
 test("every api call needs one of the roles of the app", () => {
   const gate = manifest.access.find((rule) => !rule.methods && !rule.paths);
   assert.deepEqual(gate?.roles, ROLES);
