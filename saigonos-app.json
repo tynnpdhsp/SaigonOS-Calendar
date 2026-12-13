@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/tynnpdhsp/SaigonOS/main/schemas/saigonos-app.schema.json",
+  "name": "calendar",
+  "title": "Quản lý lịch cá nhân",
+  "version": "0.1.0",
+  "roles": [
+    {
+      "name": "calendar.nguoi-dung",
+      "description": "Quản lý sự kiện, danh mục, địa điểm và ghi chú tháng của mình"
+    },
+    {
+      "name": "calendar.quan-tri",
+      "description": "Nhập lịch nghỉ lễ, tết đã công bố của từng năm cho mọi người dùng"
+    }
+  ],
+  "access": [
+    {
+      "roles": ["calendar.nguoi-dung", "calendar.quan-tri"]
+    }
+  ]
+}
