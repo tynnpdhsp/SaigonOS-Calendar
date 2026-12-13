@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Holiday } from "../model/types.ts";
-import { addDays, daysBetween, dayKey, shortDate, WEEKDAYS, weekday } from "./dates.ts";
+import { addDays, dayKey, shortDate, WEEKDAYS, weekday } from "./dates.ts";
 import { NBSP } from "./text.ts";
 
 export const MOST_DAYS = 31;
@@ -14,16 +14,10 @@ export interface OffPeriod {
   days: number;
 }
 
-export function weekend(day: string): boolean {
-  return weekday(day) >= 5;
-}
-
-export function daysInRange(from: string, to: string, weekdaysOnly: boolean): string[] {
+export function daysInRange(from: string, to: string): string[] {
   const days: string[] = [];
   for (let day = from; day <= to; day = addDays(day, 1)) {
-    if (!weekdaysOnly || !weekend(day)) {
-      days.push(day);
-    }
+    days.push(day);
   }
   return days;
 }
@@ -62,37 +56,29 @@ export function periodText({ from, to }: OffPeriod): string {
 }
 
 export function offPeriods(holidays: Holiday[], year: number): OffPeriod[] {
-  const working = new Set(holidays.filter((holiday) => holiday.kind === "lam-bu").map((holiday) => holiday.day));
   const off = new Map<string, Holiday[]>();
   for (const holiday of holidays) {
     if (holiday.day_off) {
       off.set(holiday.day, [...(off.get(holiday.day) ?? []), holiday]);
     }
   }
-  const isOff = (day: string) => off.has(day) || (weekend(day) && !working.has(day));
+  const days = [...off.keys()].sort();
   const first = dayKey(year, 1, 1);
   const last = dayKey(year, 12, 31);
   const periods: OffPeriod[] = [];
-  let reached = "";
-  for (const day of [...off.keys()].sort()) {
-    if (day <= reached) {
+  for (let start = 0; start < days.length; ) {
+    let end = start;
+    while (end + 1 < days.length && days[end + 1] === addDays(days[end]!, 1)) {
+      end += 1;
+    }
+    const run = days.slice(start, end + 1);
+    start = end + 1;
+    if (!run.some((day) => day >= first && day <= last)) {
       continue;
     }
-    let from = day;
-    while (isOff(addDays(from, -1))) {
-      from = addDays(from, -1);
-    }
-    let to = day;
-    while (isOff(addDays(to, 1))) {
-      to = addDays(to, 1);
-    }
-    reached = to;
-    const found = daysInRange(from, to, false).flatMap((key) => off.get(key) ?? []);
-    if (!found.some((holiday) => holiday.day >= first && holiday.day <= last)) {
-      continue;
-    }
+    const found = run.flatMap((day) => off.get(day) ?? []);
     const named = [...new Set(found.filter((holiday) => NAMED_HOLIDAYS.has(holiday.kind)).map((holiday) => holiday.name))];
-    periods.push({ name: named.length > 0 ? joinWords(named) : found[0]!.name, from, to, days: daysBetween(from, to) + 1 });
+    periods.push({ name: named.length > 0 ? joinWords(named) : found[0]!.name, from: run[0]!, to: run.at(-1)!, days: run.length });
   }
   return periods;
 }

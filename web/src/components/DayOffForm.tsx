@@ -5,8 +5,8 @@ import { useState } from "react";
 import type { DayOff } from "../model/types";
 import { addDaysOff, changeDayOff } from "../services/calendar";
 import { shortDate, todayKey, WEEKDAYS } from "../utils/dates.ts";
-import { dayList, daysInRange, MOST_DAYS, weekend } from "../utils/daysOff.ts";
-import { matches, NBSP } from "../utils/text.ts";
+import { dayList, daysInRange, MOST_DAYS } from "../utils/daysOff.ts";
+import { matches } from "../utils/text.ts";
 
 export interface DayOffDraft {
   off: boolean;
@@ -68,7 +68,7 @@ export function DayOffForm({ draft, year, rows, basis, onClose, onSaved }: Props
     if (!start || !end || end.isBefore(start, "day") || end.diff(start, "day") >= MOST_DAYS) {
       return [];
     }
-    return daysInRange(start.format(KEY), end.format(KEY), true);
+    return daysInRange(start.format(KEY), end.format(KEY));
   }
 
   function chosen(start: Dayjs | undefined, end: Dayjs | undefined): string[] {
@@ -91,9 +91,6 @@ export function DayOffForm({ draft, year, rows, basis, onClose, onSaved }: Props
       throw new Error(`Mỗi lần thêm tối đa ${MOST_DAYS} ngày`);
     }
     const days = spanned(start, end);
-    if (days.length === 0) {
-      throw new Error(`Chỉ có thứ${NBSP}Bảy và Chủ${NBSP}Nhật`);
-    }
     if (days.every((day) => taken.has(day))) {
       throw new Error(days.length === 1 ? TAKEN : "Các ngày này đã có trong lịch nghỉ");
     }
@@ -104,13 +101,8 @@ export function DayOffForm({ draft, year, rows, basis, onClose, onSaved }: Props
     if (!start) {
       return;
     }
-    const day = start.format(KEY);
-    if (taken.has(day)) {
+    if (taken.has(start.format(KEY))) {
       throw new Error(TAKEN);
-    }
-    const kind = (form.getFieldValue("off") as boolean | undefined) ?? draft.off;
-    if (!kind && !weekend(day)) {
-      throw new Error(`Ngày làm bù phải là thứ${NBSP}Bảy hoặc Chủ${NBSP}Nhật`);
     }
   }
 
@@ -196,12 +188,7 @@ export function DayOffForm({ draft, year, rows, basis, onClose, onSaved }: Props
             )}
           </>
         ) : (
-          <Form.Item
-            name="from"
-            label="Ngày"
-            dependencies={["off"]}
-            rules={[{ required: true, message: "Hãy chọn ngày" }, { validator: checkDay }]}
-          >
+          <Form.Item name="from" label="Ngày" rules={[{ required: true, message: "Hãy chọn ngày" }, { validator: checkDay }]}>
             {picker}
           </Form.Item>
         )}

@@ -62,24 +62,34 @@ CREATE TABLE days_off (
 
 INSERT INTO days_off (day, off, label, basis) VALUES
     ('2026-01-02', true, 'Nghỉ hoán đổi dịp Tết Dương lịch', 'Thông báo số 12590/TB-BNV ngày 25/12/2025 của Bộ Nội vụ'),
+    ('2026-01-03', true, 'Nghỉ Tết Dương lịch', 'Thông báo số 12590/TB-BNV ngày 25/12/2025 của Bộ Nội vụ'),
+    ('2026-01-04', true, 'Nghỉ Tết Dương lịch', 'Thông báo số 12590/TB-BNV ngày 25/12/2025 của Bộ Nội vụ'),
     ('2026-01-10', false, 'Làm bù cho ngày 02/01/2026', 'Thông báo số 12590/TB-BNV ngày 25/12/2025 của Bộ Nội vụ'),
+    ('2026-02-14', true, 'Nghỉ Tết Nguyên đán', 'Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ'),
+    ('2026-02-15', true, 'Nghỉ Tết Nguyên đán', 'Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ'),
     ('2026-02-16', true, 'Nghỉ Tết Nguyên đán', 'Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ'),
     ('2026-02-17', true, 'Nghỉ Tết Nguyên đán', 'Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ'),
     ('2026-02-18', true, 'Nghỉ Tết Nguyên đán', 'Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ'),
     ('2026-02-19', true, 'Nghỉ Tết Nguyên đán', 'Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ'),
     ('2026-02-20', true, 'Nghỉ Tết Nguyên đán', 'Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ'),
+    ('2026-02-21', true, 'Nghỉ Tết Nguyên đán', 'Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ'),
+    ('2026-02-22', true, 'Nghỉ Tết Nguyên đán', 'Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ'),
     ('2026-04-27', true, 'Nghỉ bù Giỗ Tổ Hùng Vương', 'Công văn số 3383/BNV-CVL của Bộ Nội vụ'),
     ('2026-08-22', false, 'Làm bù cho ngày 31/8/2026', 'Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ'),
+    ('2026-08-29', true, 'Nghỉ lễ Quốc khánh', 'Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ'),
+    ('2026-08-30', true, 'Nghỉ lễ Quốc khánh', 'Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ'),
     ('2026-08-31', true, 'Nghỉ hoán đổi dịp Quốc khánh', 'Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ'),
     ('2026-09-01', true, 'Nghỉ lễ Quốc khánh', 'Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ'),
     ('2026-11-24', true, 'Nghỉ nhân Ngày Văn hóa Việt Nam', 'Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ'),
     ('2027-02-04', true, 'Nghỉ Tết Nguyên đán', 'Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ'),
     ('2027-02-05', true, 'Nghỉ Tết Nguyên đán', 'Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ'),
+    ('2027-02-07', true, 'Nghỉ Tết Nguyên đán', 'Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ'),
     ('2027-02-08', true, 'Nghỉ Tết Nguyên đán', 'Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ'),
     ('2027-02-09', true, 'Nghỉ bù Tết Nguyên đán', 'Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ'),
     ('2027-02-10', true, 'Nghỉ bù Tết Nguyên đán', 'Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ'),
-    ('2027-05-03', true, 'Nghỉ bù Ngày Quốc tế lao động', 'Khoản 3 Điều 111 Bộ luật Lao động'),
-    ('2027-09-03', true, 'Nghỉ lễ Quốc khánh', 'Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ');
+    ('2027-09-03', true, 'Nghỉ lễ Quốc khánh', 'Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ'),
+    ('2027-09-04', true, 'Nghỉ lễ Quốc khánh', 'Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ'),
+    ('2027-09-05', true, 'Nghỉ lễ Quốc khánh', 'Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ');
 
 ALTER TABLE holidays ENABLE ROW LEVEL SECURITY;
 ALTER TABLE days_off ENABLE ROW LEVEL SECURITY;

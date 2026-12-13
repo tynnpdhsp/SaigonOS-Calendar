@@ -52,7 +52,7 @@ Danh mục dựa trên các văn bản sau:
 
 ## Lịch nghỉ
 
-Lịch nghỉ nằm trong bảng `days_off`. Mỗi dòng là một ngày nghỉ hoặc một ngày làm bù, kèm nhãn và văn bản căn cứ. Cột `off` bằng `true` là ngày nghỉ, bằng `false` là ngày làm bù. Ngày nghỉ lễ đã có trong danh mục, ví dụ ngày 30/4, không cần nhập lại.
+Lịch nghỉ nằm trong bảng `days_off`. Mỗi dòng là một ngày nghỉ hoặc một ngày làm bù, kèm nhãn và văn bản căn cứ. Cột `off` bằng `true` là ngày nghỉ, bằng `false` là ngày làm bù. Ngày nghỉ lễ đã có trong danh mục, ví dụ ngày 30/4, không cần nhập lại. Ứng dụng không coi thứ Bảy, Chủ Nhật là ngày nghỉ, vì nhiều nơi vẫn làm việc vào hai ngày này. Thứ Bảy, Chủ Nhật nằm trong một đợt nghỉ đã công bố được ghi vào lịch nghỉ như các ngày khác.
 
 Theo khoản 3 Điều 112 Bộ luật Lao động, sửa đổi bởi Luật số 52/2026/QH16, Bộ trưởng Bộ Nội vụ thông báo lịch nghỉ lễ, tết của năm sau trước ngày 30 tháng 9 hằng năm. Sau khi có thông báo, người có role `calendar.quan-tri` nhập các ngày nghỉ Tết, ngày nghỉ liền kề Quốc khánh, ngày nghỉ bù, ngày nghỉ hoán đổi và ngày làm bù. Người dùng khác chỉ xem được lịch nghỉ. Mỗi lần thêm, sửa hoặc xóa đều được ghi audit log.
 
@@ -61,28 +61,38 @@ Lịch nghỉ của cán bộ, công chức, viên chức năm 2026 và năm 202
 | Ngày | Nghỉ hay làm bù | Nhãn | Căn cứ |
 |---|---|---|---|
 | 02/01/2026 | Nghỉ | Nghỉ hoán đổi dịp Tết Dương lịch | Thông báo số 12590/TB-BNV ngày 25/12/2025 của Bộ Nội vụ |
+| 03/01/2026 | Nghỉ | Nghỉ Tết Dương lịch | Thông báo số 12590/TB-BNV ngày 25/12/2025 của Bộ Nội vụ |
+| 04/01/2026 | Nghỉ | Nghỉ Tết Dương lịch | Thông báo số 12590/TB-BNV ngày 25/12/2025 của Bộ Nội vụ |
 | 10/01/2026 | Làm bù | Làm bù cho ngày 02/01/2026 | Thông báo số 12590/TB-BNV ngày 25/12/2025 của Bộ Nội vụ |
+| 14/02/2026 | Nghỉ | Nghỉ Tết Nguyên đán | Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ |
+| 15/02/2026 | Nghỉ | Nghỉ Tết Nguyên đán | Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ |
 | 16/02/2026 | Nghỉ | Nghỉ Tết Nguyên đán | Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ |
 | 17/02/2026 | Nghỉ | Nghỉ Tết Nguyên đán | Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ |
 | 18/02/2026 | Nghỉ | Nghỉ Tết Nguyên đán | Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ |
 | 19/02/2026 | Nghỉ | Nghỉ Tết Nguyên đán | Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ |
 | 20/02/2026 | Nghỉ | Nghỉ Tết Nguyên đán | Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ |
+| 21/02/2026 | Nghỉ | Nghỉ Tết Nguyên đán | Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ |
+| 22/02/2026 | Nghỉ | Nghỉ Tết Nguyên đán | Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ |
 | 27/04/2026 | Nghỉ | Nghỉ bù Giỗ Tổ Hùng Vương | Công văn số 3383/BNV-CVL của Bộ Nội vụ |
 | 22/08/2026 | Làm bù | Làm bù cho ngày 31/8/2026 | Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ |
+| 29/08/2026 | Nghỉ | Nghỉ lễ Quốc khánh | Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ |
+| 30/08/2026 | Nghỉ | Nghỉ lễ Quốc khánh | Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ |
 | 31/08/2026 | Nghỉ | Nghỉ hoán đổi dịp Quốc khánh | Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ |
 | 01/09/2026 | Nghỉ | Nghỉ lễ Quốc khánh | Thông báo số 9441/TB-BNV ngày 16/10/2025 của Bộ Nội vụ |
 | 24/11/2026 | Nghỉ | Nghỉ nhân Ngày Văn hóa Việt Nam | Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ |
 | 04/02/2027 | Nghỉ | Nghỉ Tết Nguyên đán | Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ |
 | 05/02/2027 | Nghỉ | Nghỉ Tết Nguyên đán | Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ |
+| 07/02/2027 | Nghỉ | Nghỉ Tết Nguyên đán | Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ |
 | 08/02/2027 | Nghỉ | Nghỉ Tết Nguyên đán | Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ |
 | 09/02/2027 | Nghỉ | Nghỉ bù Tết Nguyên đán | Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ |
 | 10/02/2027 | Nghỉ | Nghỉ bù Tết Nguyên đán | Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ |
-| 03/05/2027 | Nghỉ | Nghỉ bù Ngày Quốc tế lao động | Khoản 3 Điều 111 Bộ luật Lao động |
 | 03/09/2027 | Nghỉ | Nghỉ lễ Quốc khánh | Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ |
+| 04/09/2027 | Nghỉ | Nghỉ lễ Quốc khánh | Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ |
+| 05/09/2027 | Nghỉ | Nghỉ lễ Quốc khánh | Công văn số 10065/VPCP-KGVX ngày 02/10/2026 của Văn phòng Chính phủ và thông báo của Bộ Nội vụ |
 
-Ngày cụ thể của các dòng trên được đối chiếu với tin trên Báo Điện tử Chính phủ về [Tết Dương lịch 2026](https://baochinhphu.vn/cong-chuc-vien-chuc-duoc-nghi-4-ngay-dip-tet-duong-lich-2026-102251225111845247.htm), [Tết Nguyên đán 2026](https://baochinhphu.vn/thu-tuong-chinh-phu-dong-y-phuong-an-nghi-tet-binh-ngo-9-ngay-lien-tuc-102251013191235348.htm), [Giỗ Tổ Hùng Vương và Quốc khánh 2026](https://xaydungchinhsach.chinhphu.vn/lich-nghi-le-gio-to-hung-vuong-30-4-1-5-quoc-khanh-2-9-nam-2026-119260222115822151.htm), [Tết Nguyên đán và Quốc khánh 2027](https://baochinhphu.vn/nghi-tet-am-lich-2027-keo-dai-7-ngay-nghi-quoc-khanh-4-ngay-102261010095648278.htm) và với [Công văn số 10065/VPCP-KGVX](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/10065_vpcp-kgvx_02102026_1-signed.signed.pdf). Ngày 01/5/2027 là thứ Bảy nên được nghỉ bù vào thứ Hai 03/5/2027 theo khoản 3 Điều 111 Bộ luật Lao động.
+Ngày cụ thể của các dòng trên được đối chiếu với tin trên Báo Điện tử Chính phủ về [Tết Dương lịch 2026](https://baochinhphu.vn/cong-chuc-vien-chuc-duoc-nghi-4-ngay-dip-tet-duong-lich-2026-102251225111845247.htm), [Tết Nguyên đán 2026](https://baochinhphu.vn/thu-tuong-chinh-phu-dong-y-phuong-an-nghi-tet-binh-ngo-9-ngay-lien-tuc-102251013191235348.htm), [Giỗ Tổ Hùng Vương và Quốc khánh 2026](https://xaydungchinhsach.chinhphu.vn/lich-nghi-le-gio-to-hung-vuong-30-4-1-5-quoc-khanh-2-9-nam-2026-119260222115822151.htm), [Tết Nguyên đán và Quốc khánh 2027](https://baochinhphu.vn/nghi-tet-am-lich-2027-keo-dai-7-ngay-nghi-quoc-khanh-4-ngay-102261010095648278.htm) và với [Công văn số 10065/VPCP-KGVX](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/10065_vpcp-kgvx_02102026_1-signed.signed.pdf).
 
-Quản trị viên nhập lịch nghỉ trên trang Lịch nghỉ lễ, tết trong nhóm Quản trị của menu trái. Một lần thêm có thể gồm nhiều ngày liền nhau, trừ thứ Bảy, Chủ Nhật và các ngày đã có trong lịch nghỉ. Ngày làm bù phải là thứ Bảy hoặc Chủ Nhật. Bảng Các dịp nghỉ lễ, tết của trang ghép ngày nghỉ lễ trong danh mục, lịch nghỉ và các ngày thứ Bảy, Chủ Nhật liền kề thành từng dịp nghỉ, kèm số ngày nghỉ liên tục. Bảng này giúp đối chiếu lịch đã nhập với thông báo của Bộ Nội vụ.
+Quản trị viên nhập lịch nghỉ trên trang Lịch nghỉ lễ, tết trong nhóm Quản trị của menu trái. Một lần thêm có thể gồm nhiều ngày liền nhau, trừ các ngày đã có trong lịch nghỉ. Bảng Các dịp nghỉ lễ, tết của trang ghép các ngày nghỉ liền nhau trong danh mục và lịch nghỉ thành từng dịp nghỉ, kèm số ngày nghỉ liên tục. Bảng này giúp đối chiếu lịch đã nhập với thông báo của Bộ Nội vụ.
 
 Quản trị viên cũng thêm được một ngày nghỉ qua API, ví dụ bằng lời gọi sau:
 
