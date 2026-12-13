@@ -378,16 +378,17 @@ body {
 }
 
 .sheet-head {
-  position: relative;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   min-height: 112px;
-  padding: 14px 28px;
 }
 
 .sheet-titles {
-  position: relative;
-  z-index: 1;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14px 16px 14px 28px;
 }
 
 .sheet-titles h1 {
@@ -405,15 +406,12 @@ body {
 }
 
 .sheet-banner {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 46%;
+  flex: 1;
+  min-width: 0;
   background-position: center;
   background-size: cover;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 40%);
-  mask-image: linear-gradient(to right, transparent, #000 40%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 180px);
+  mask-image: linear-gradient(to right, transparent, #000 180px);
 }
 
 .weekdays {
@@ -897,7 +895,10 @@ body {
 @media (min-width: 768px) and (max-height: 820px) {
   .sheet-head {
     min-height: 88px;
-    padding: 10px 24px;
+  }
+
+  .sheet-titles {
+    padding: 10px 16px 10px 24px;
   }
 
   .sheet-titles h1 {
@@ -928,14 +929,11 @@ body {
 
   .sheet-head {
     flex-direction: column;
-    align-items: stretch;
     min-height: 0;
-    padding: 0;
   }
 
   .sheet-banner {
-    position: static;
-    width: 100%;
+    flex: none;
     height: 112px;
     -webkit-mask-image: none;
     mask-image: none;
