@@ -59,3 +59,35 @@ export function saveMonthNote(month: string, content: string): Promise<void> {
 export function places(): Promise<Place[]> {
   return get<Place[]>("places?select=id,name,address&order=name");
 }
+
+export interface CategoryUsage extends Category {
+  events: { count: number }[];
+}
+
+export function categoryUsage(): Promise<CategoryUsage[]> {
+  return get<CategoryUsage[]>("categories?select=id,name,color,events(count)&order=id");
+}
+
+export async function saveCategory(id: number | undefined, input: Omit<Category, "id">): Promise<void> {
+  if (id === undefined) {
+    await post("categories", input);
+  } else {
+    await patch(`categories?id=eq.${id}`, input);
+  }
+}
+
+export function removeCategory(id: number): Promise<void> {
+  return remove(`categories?id=eq.${id}`);
+}
+
+export async function savePlace(id: number | undefined, input: Omit<Place, "id">): Promise<void> {
+  if (id === undefined) {
+    await post("places", input);
+  } else {
+    await patch(`places?id=eq.${id}`, input);
+  }
+}
+
+export function removePlace(id: number): Promise<void> {
+  return remove(`places?id=eq.${id}`);
+}

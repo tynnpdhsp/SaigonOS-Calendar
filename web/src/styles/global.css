@@ -347,6 +347,109 @@ body {
   font-size: 14px;
 }
 
+.panel {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.panel-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.panel-search {
+  width: 220px;
+}
+
+.row-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.row-actions .ant-btn {
+  padding-inline: 6px;
+}
+
+.category-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.category-cell .swatch {
+  width: 14px;
+  height: 14px;
+}
+
+.place-cell {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.45;
+}
+
+.place-cell .muted {
+  font-size: 14px;
+}
+
+.color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.color-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.color-choice.chosen {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+
+.color-choice:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+
+.color-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #f8fafc;
+}
+
+.bar-sample {
+  max-width: 220px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.time-sample {
+  color: #1f2937;
+  font-size: 13px;
+}
+
 .month-page {
   display: flex;
   flex-direction: column;
@@ -915,6 +1018,26 @@ body {
     position: fixed;
   }
 
+  .panel .ant-card-head {
+    padding-block: 12px;
+  }
+
+  .panel .ant-card-head-wrapper {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .panel .ant-card-head-title {
+    flex: 1 0 auto;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .panel .ant-card-extra {
+    max-width: 100%;
+    margin-inline-start: 0;
+  }
+
   .account-text,
   .account-caret,
   .today {
@@ -959,6 +1082,16 @@ body {
 
   .month-footer {
     text-align: left;
+  }
+
+  .panel-tools {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .panel-search {
+    flex: 1;
+    width: auto;
   }
 
   .month-picker {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { CalendarOutlined } from "@ant-design/icons";
+import { AppstoreOutlined, CalendarOutlined } from "@ant-design/icons";
 import type { ComponentType, ReactNode } from "react";
+import { Catalogs } from "../pages/Catalogs";
 import { MonthPage } from "../pages/MonthPage";
 
 export const BASE = "/apps/calendar/";
@@ -14,12 +15,15 @@ export interface Route {
   path: string;
   label: string;
   icon: ReactNode;
-  group: "Lịch của tôi" | "Thiết lập" | "Quản trị";
+  group: "Lịch của tôi" | "Quản trị";
   page: ComponentType<PageProps>;
   admin?: boolean;
 }
 
-const ROUTES: Route[] = [{ path: "", label: "Lịch tháng", icon: <CalendarOutlined />, group: "Lịch của tôi", page: MonthPage }];
+const ROUTES: Route[] = [
+  { path: "", label: "Lịch tháng", icon: <CalendarOutlined />, group: "Lịch của tôi", page: MonthPage },
+  { path: "catalogs", label: "Danh mục", icon: <AppstoreOutlined />, group: "Lịch của tôi", page: Catalogs },
+];
 
 export function currentPath(): string {
   const path = location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length) : "";
