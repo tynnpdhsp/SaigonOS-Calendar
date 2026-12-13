@@ -24,7 +24,7 @@ function choose({ key }: { key: string }) {
 }
 
 export function AccountMenu() {
-  const names = roles().flatMap((role) => (ROLE_NAMES[role] ? [ROLE_NAMES[role]] : []));
+  const names = [USER_ROLE, ADMIN_ROLE].filter((role) => roles().includes(role)).map((role) => ROLE_NAMES[role]!);
   const avatar = (size: number) => (
     <Avatar size={size} icon={<UserOutlined />} style={{ flexShrink: 0, background: COLORS.primarySoft, color: COLORS.primary }} />
   );
