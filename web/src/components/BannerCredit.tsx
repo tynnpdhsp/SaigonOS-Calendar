@@ -10,7 +10,7 @@ export function BannerCredit({ banner }: { banner: Banner }) {
         {banner.subject}
       </a>{" "}
       của {banner.author} (
-      <a href={license.url} target="_blank" rel="noopener noreferrer">
+      <a href={license.url} target="_blank" rel="noopener noreferrer" className="nowrap">
         {license.name}
       </a>
       ), đã cắt và chỉnh màu.
