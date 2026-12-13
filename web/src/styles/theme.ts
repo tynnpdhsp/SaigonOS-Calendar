@@ -42,11 +42,14 @@ function tagColors(colors: Record<string, [string, string]>): Record<string, str
 export const theme: ThemeConfig = {
   token: {
     colorPrimary: COLORS.primary,
+    colorPrimaryHover: "#065f46",
     colorLink: COLORS.primary,
+    colorLinkHover: "#065f46",
     colorInfo: COLORS.blue,
     colorSuccess: "#16a34a",
     colorWarning: COLORS.amber,
     colorError: COLORS.red,
+    colorErrorHover: "#b91c1c",
     colorText: COLORS.text,
     colorTextSecondary: COLORS.soft,
     colorTextTertiary: COLORS.soft,
