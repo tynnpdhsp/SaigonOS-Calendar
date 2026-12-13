@@ -24,10 +24,21 @@ saigonos apply .
 
 Giao diện nằm ở địa chỉ `/apps/calendar/`. API của ứng dụng nằm ở địa chỉ `/apps/calendar/api/`. Người dùng cần role `calendar.nguoi-dung` để dùng ứng dụng. Role `calendar.quan-tri` dành cho người nhập lịch nghỉ lễ, tết của từng năm.
 
+## Dữ liệu mẫu
+
+Lệnh sau tạo hai tài khoản mẫu, một người dùng và một quản trị viên, cùng lịch của họ trong tháng trước, tháng này và tháng sau. Lệnh chạy trong thư mục của ứng dụng và in tài khoản kèm mật khẩu:
+
+```bash
+npm run sample-data
+```
+
+Các tài khoản và các trường hợp có trong dữ liệu được trình bày ở trang [Dữ liệu mẫu](docs/sample-data.md).
+
 ## Tài liệu
 
 - [Âm lịch](docs/lunar-calendar.md): quy tắc, cách tính, các nguồn đối chiếu và hàm đổi ngày âm dương.
 - [Ngày lễ và lịch nghỉ](docs/holidays.md): danh mục ngày lễ kèm căn cứ, lịch nghỉ năm 2026 và năm 2027, cách quản trị viên nhập lịch nghỉ.
+- [Dữ liệu mẫu](docs/sample-data.md): lệnh tạo dữ liệu mẫu, các tài khoản và các trường hợp có trong dữ liệu.
 - [Phát hành phiên bản mới](docs/release.md): các bước phát hành dành cho maintainer.
 - [CHANGELOG.md](CHANGELOG.md): các thay đổi của từng phiên bản.
 
