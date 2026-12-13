@@ -17,6 +17,13 @@ LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = ''
 RETURN nullif(pg_catalog.current_setting('request.jwt.claims', true), '')::jsonb;
 
+CREATE FUNCTION core.seal_claims() RETURNS void
+LANGUAGE plpgsql
+AS $$
+BEGIN
+END
+$$;
+
 CREATE FUNCTION core.uid() RETURNS text
 LANGUAGE sql STABLE
 RETURN core.claims() ->> 'sub';
