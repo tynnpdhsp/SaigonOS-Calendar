@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # SaigonOS Calendar
 
-SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch của mình, có âm lịch và ngày lễ Việt Nam. Ứng dụng chạy trên [SaigonOS](https://github.com/tynnpdhsp/SaigonOS) và được cài đặt bằng lệnh `saigonos apply`.
+SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch của mình, có âm lịch và ngày lễ Việt Nam. Ứng dụng nhắc lịch qua Telegram và gửi lịch trong ngày vào mỗi buổi sáng. Ứng dụng chạy trên [SaigonOS](https://github.com/tynnpdhsp/SaigonOS) và được cài đặt bằng lệnh `saigonos apply`.
 
 ## Yêu cầu
 
@@ -13,11 +13,11 @@ SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch của 
 Các lệnh sau tải file release, kiểm tra mã băm, build giao diện rồi cài đặt ứng dụng. File release chỉ chứa mã nguồn, nên lệnh `npm ci` tải các thư viện của giao diện từ npm. Các lệnh chạy trong môi trường conda `saigonos`:
 
 ```bash
-curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.1.0/saigonos-calendar-0.1.0.tar.gz
-curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.1.0/SHA256SUMS
+curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.2.0/saigonos-calendar-0.2.0.tar.gz
+curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.2.0/SHA256SUMS
 sha256sum --check SHA256SUMS
-tar -xzf saigonos-calendar-0.1.0.tar.gz
-cd saigonos-calendar-0.1.0
+tar -xzf saigonos-calendar-0.2.0.tar.gz
+cd saigonos-calendar-0.2.0
 npm ci
 npm run build
 saigonos apply .
