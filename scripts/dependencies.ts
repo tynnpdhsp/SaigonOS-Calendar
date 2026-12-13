@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { BANNER_LICENSES, bannerFile, BANNERS } from "../web/src/model/banners.ts";
 
 const OUTPUT = "DEPENDENCIES.md";
+const BANNER_FOLDER = "web/public/banners";
 const TAG = ["SPDX", "License", "Identifier"].join("-");
 const LIBRARY_LICENSES = ["0BSD", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MIT"];
 const TOOL_LICENSES = [...LIBRARY_LICENSES, "CC-BY-SA-4.0", "CC0-1.0", "GPL-3.0-or-later"];
@@ -112,6 +114,27 @@ for (const tool of PIP_TOOLS) {
   tools.push({ name, version, license, description, source: `https://pypi.org/project/${name}/${version}/` });
 }
 
+const listed = new Set(BANNERS.map((banner) => bannerFile(banner.month).split("/")[1]));
+for (const banner of BANNERS) {
+  if (!existsSync(`web/public/${bannerFile(banner.month)}`)) {
+    errors.push(`Thiếu file ảnh bìa web/public/${bannerFile(banner.month)}.`);
+  }
+}
+for (const file of existsSync(BANNER_FOLDER) ? readdirSync(BANNER_FOLDER) : []) {
+  if (!listed.has(file)) {
+    errors.push(`Ảnh ${BANNER_FOLDER}/${file} chưa có tác giả và giấy phép trong web/src/model/banners.ts.`);
+  }
+}
+const images = [
+  "| Hình | Giấy phép | Tác giả | Mô tả | Nguồn |",
+  "|---|---|---|---|---|",
+  ...BANNERS.map(
+    (banner) =>
+      `| ${bannerFile(banner.month).split("/")[1]} | ${banner.license} | ${banner.author} | Ảnh bìa tháng ${banner.month}: ${banner.subject} | ${banner.source} |`,
+  ),
+].join("\n");
+const imageLicenses = list(Object.keys(BANNER_LICENSES));
+
 const extra = TOOL_LICENSES.filter((license) => !LIBRARY_LICENSES.includes(license));
 const toolRule =
   extra.length > 0
@@ -138,12 +161,19 @@ Các công cụ này chỉ dùng khi phát triển và khi chạy CI. Chúng kh�
 
 ${table("Công cụ", tools)}
 
+## Hình ảnh
+
+Ảnh bìa mặc định của 12 tháng nằm trong thư mục \`${BANNER_FOLDER}\`. Ảnh được lấy từ Wikimedia Commons, cắt theo tỷ lệ 5:2, thu nhỏ còn 1600 × 640 px, giảm độ bão hòa màu 12% rồi chuyển sang WebP. Tác giả và giấy phép của từng ảnh được khai trong \`REUSE.toml\` và trong file [web/src/model/banners.ts](web/src/model/banners.ts).
+
+${images}
+
 ## Quy tắc về giấy phép
 
-- Mỗi thư viện và công cụ giữ nguyên giấy phép gốc.
+- Mỗi thư viện, công cụ và hình ảnh giữ nguyên giấy phép gốc.
 - Thư viện đi kèm ứng dụng chỉ được dùng các giấy phép ${list(LIBRARY_LICENSES)}.
 - ${toolRule}
-- Lệnh \`npm run deps -- --check\` báo lỗi khi gặp giấy phép khác, khi thư viện khai báo trực tiếp chưa có mô tả hoặc khi file này lệch với lock file. Lệnh cũng báo lỗi khi CI hoặc CONTRIBUTING.md cài ${list(PIP_TOOLS.map((tool) => `\`${tool.name}\``))} khác phiên bản trong bảng.
+- Hình ảnh lấy từ nơi khác chỉ được dùng ${imageLicenses}. Ảnh theo CC-BY-4.0 được ghi tên tác giả, giấy phép và nguồn ngay trên giao diện.
+- Lệnh \`npm run deps -- --check\` báo lỗi khi gặp giấy phép khác, khi thư viện khai báo trực tiếp chưa có mô tả, khi ảnh bìa chưa có tác giả và giấy phép hoặc khi file này lệch với lock file. Lệnh cũng báo lỗi khi CI hoặc CONTRIBUTING.md cài ${list(PIP_TOOLS.map((tool) => `\`${tool.name}\``))} khác phiên bản trong bảng.
 - Ứng dụng không sao chép và không sửa mã nguồn của dự án khác.
 `;
 
