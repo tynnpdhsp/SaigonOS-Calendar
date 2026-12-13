@@ -14,6 +14,7 @@
     }
   ],
   "database": "database",
+  "ui": "ui",
   "access": [
     {
       "roles": ["calendar.nguoi-dung", "calendar.quan-tri"]
