@@ -13,3 +13,4 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 - Danh mục sự kiện của từng người, gồm tên và màu. Người dùng mới có sẵn ba danh mục Công việc, Cá nhân và Gia đình. Mỗi người luôn còn ít nhất một danh mục. Mỗi người chỉ xem và sửa được danh mục của mình.
 - Danh sách địa điểm thường dùng của từng người, gồm tên và địa chỉ.
 - Sự kiện có giờ hoặc cả ngày, kéo dài một hoặc nhiều ngày, tối đa 366 ngày, kèm địa điểm và ghi chú. Sự kiện cả ngày tính từ 0 giờ theo giờ Việt Nam. Mỗi sự kiện thuộc một danh mục của chính người đó. Danh mục còn sự kiện thì không xóa được.
+- Ghi chú tháng của từng người, mỗi tháng một ghi chú tối đa 2000 ký tự. Hàm `save_month_note` lưu ghi chú, lưu nội dung trống thì xóa ghi chú.
