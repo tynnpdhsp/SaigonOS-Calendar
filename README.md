@@ -20,6 +20,11 @@ cd SaigonOS-Calendar
 saigonos apply .
 ```
 
+## Tài liệu
+
+- [Phát hành phiên bản mới](docs/release.md): các bước phát hành dành cho maintainer.
+- [CHANGELOG.md](CHANGELOG.md): các thay đổi của từng phiên bản.
+
 ## Đóng góp
 
 Cách báo lỗi, đề xuất tính năng và gửi pull request được trình bày trong [CONTRIBUTING.md](CONTRIBUTING.md). Lỗ hổng bảo mật được báo cáo riêng theo [SECURITY.md](SECURITY.md).
