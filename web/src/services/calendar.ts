@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { CalendarEvent, Category, EventInput, Holiday, MonthNote } from "../model/types";
+import type { CalendarEvent, Category, EventInput, Holiday, MonthNote, Place } from "../model/types";
 import { vnInstant } from "../utils/dates.ts";
 import { ApiError, get, patch, post, remove, rpc } from "./api";
 
@@ -54,4 +54,8 @@ export async function monthNote(month: string): Promise<MonthNote | undefined> {
 
 export function saveMonthNote(month: string, content: string): Promise<void> {
   return rpc("save_month_note", { month, content });
+}
+
+export function places(): Promise<Place[]> {
+  return get<Place[]>("places?select=id,name,address&order=name");
 }
