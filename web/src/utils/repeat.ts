@@ -123,6 +123,10 @@ export function daysBeforeText(days: number): string {
   return days % 7 === 0 ? kept(`Trước ${days / 7} tuần`) : kept(`Trước ${days} ngày`);
 }
 
+export function reminderLines(values: number[], allDay: boolean): string[] {
+  return values.length > 0 ? values.map((value) => reminderText(value, allDay)) : ["Không nhắc"];
+}
+
 export function reminderText(value: number, allDay: boolean): string {
   if (allDay) {
     const { days, minute } = allDayParts(value);
@@ -133,5 +137,5 @@ export function reminderText(value: number, allDay: boolean): string {
   }
   const [amount, unit] =
     value % 10080 === 0 ? [value / 10080, "tuần"] : value % DAY === 0 ? [value / DAY, "ngày"] : value % 60 === 0 ? [value / 60, "giờ"] : [value, "phút"];
-  return `Trước ${kept(`${amount} ${unit}`)}`;
+  return `Trước giờ bắt đầu ${kept(`${amount} ${unit}`)}`;
 }

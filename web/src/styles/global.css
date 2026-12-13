@@ -379,6 +379,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  white-space: nowrap;
 }
 
 .category-cell .swatch {
@@ -1118,6 +1119,16 @@ body {
   white-space: pre-line;
 }
 
+.detail-row {
+  display: block;
+}
+
+.reminder-cell {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 6px;
+}
+
 .weekday-picks {
   display: flex;
   flex-wrap: wrap;
@@ -1148,10 +1159,13 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
+  max-width: 300px;
 }
 
 .reminder-offset {
-  width: 180px;
+  flex: 1;
+  min-width: 0;
 }
 
 .reminder-day {

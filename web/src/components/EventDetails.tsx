@@ -12,7 +12,8 @@ import { App, Button, Modal, Popconfirm } from "antd";
 import { type ReactNode, useState } from "react";
 import type { CalendarEvent, Category } from "../model/types";
 import { removeEvent } from "../services/calendar";
-import { remindersText, seriesText, whenText } from "../utils/details.ts";
+import { seriesText, whenText } from "../utils/details.ts";
+import { reminderLines } from "../utils/repeat.ts";
 
 interface Props {
   event: CalendarEvent;
@@ -102,7 +103,11 @@ export function EventDetails({ event, categories, onClose, onEdit, onRemoveSerie
           </Line>
         )}
         <Line icon={<BellOutlined />} label="Nhắc lịch">
-          {remindersText(event)}
+          {reminderLines(event.reminders, event.all_day).map((line) => (
+            <span key={line} className="detail-row">
+              {line}
+            </span>
+          ))}
         </Line>
         {event.place && (
           <Line icon={<EnvironmentOutlined />} label="Địa điểm">

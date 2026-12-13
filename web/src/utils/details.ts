@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CalendarEvent } from "../model/types.ts";
 import { lastDay, longDate, shortDate, vnDay, vnTime } from "./dates.ts";
-import { reminderText, repeatLabel } from "./repeat.ts";
+import { repeatLabel } from "./repeat.ts";
 import { NBSP } from "./text.ts";
 
 function inSentence(key: string): string {
@@ -31,8 +31,4 @@ export function seriesText(event: CalendarEvent): string {
     return `${repeatLabel(event)}, ${event.repeat_count}${NBSP}lần${last}`;
   }
   return repeatLabel(event);
-}
-
-export function remindersText(event: CalendarEvent): string {
-  return event.reminders.length > 0 ? event.reminders.map((value) => reminderText(value, event.all_day)).join(", ") : "Không nhắc";
 }

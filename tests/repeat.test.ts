@@ -55,12 +55,12 @@ test("the weekdays follow the first day of the week", () => {
 test("reminder times are told before the start or at a time of the day", () => {
   const timed: [number, string][] = [
     [0, "Lúc bắt đầu"],
-    [15, "Trước 15 phút"],
-    [90, "Trước 90 phút"],
-    [60, "Trước 1 giờ"],
-    [120, "Trước 2 giờ"],
-    [1440, "Trước 1 ngày"],
-    [10080, "Trước 1 tuần"],
+    [15, "Trước giờ bắt đầu 15 phút"],
+    [90, "Trước giờ bắt đầu 90 phút"],
+    [60, "Trước giờ bắt đầu 1 giờ"],
+    [120, "Trước giờ bắt đầu 2 giờ"],
+    [1440, "Trước giờ bắt đầu 1 ngày"],
+    [10080, "Trước giờ bắt đầu 1 tuần"],
   ];
   for (const [value, expected] of timed) {
     assert.equal(spaced(reminderText(value, false)), expected);

@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { CalendarEvent } from "../web/src/model/types.ts";
-import { remindersText, seriesText, whenText } from "../web/src/utils/details.ts";
+import { seriesText, whenText } from "../web/src/utils/details.ts";
+import { reminderLines } from "../web/src/utils/repeat.ts";
 
 const NBSP = " ";
 
@@ -58,11 +59,8 @@ test("a series is told with its rule and its end", () => {
   );
 });
 
-test("the reminders of an event are listed or said to be none", () => {
-  assert.equal(remindersText(event("2026-12-14T08:00:00+07:00", "2026-12-14T09:00:00+07:00")), "Không nhắc");
-  assert.equal(spaced(remindersText(event("2026-12-14T08:00:00+07:00", "2026-12-14T09:00:00+07:00", { reminders: [0, 15, 1440] }))), "Lúc bắt đầu, Trước 15 phút, Trước 1 ngày");
-  assert.equal(
-    spaced(remindersText(event("2026-12-14T00:00:00+07:00", "2026-12-15T00:00:00+07:00", { all_day: true, reminders: [-420, 240] }))),
-    "Lúc 07:00 cùng ngày, Lúc 20:00 ngày hôm trước",
-  );
+test("the reminders are listed one per line or said to be none", () => {
+  assert.deepEqual(reminderLines([], false), ["Không nhắc"]);
+  assert.deepEqual(reminderLines([0, 15, 1440], false).map(spaced), ["Lúc bắt đầu", "Trước giờ bắt đầu 15 phút", "Trước giờ bắt đầu 1 ngày"]);
+  assert.deepEqual(reminderLines([-420, 240], true).map(spaced), ["Lúc 07:00 cùng ngày", "Lúc 20:00 ngày hôm trước"]);
 });
