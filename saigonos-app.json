@@ -14,6 +14,7 @@
     }
   ],
   "database": "database",
+  "processes": "processes",
   "ui": "ui",
   "access": [
     {

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:operaton="http://operaton.org/schema/1.0/bpmn"
+                  id="reminders_definitions" targetNamespace="https://saigonos.example/calendar">
+  <bpmn:process id="calendar.reminders" name="Gửi lời nhắc và tin buổi sáng" isExecutable="true"
+                operaton:historyTimeToLive="P1D">
+    <bpmn:startEvent id="every_minute" name="Đầu mỗi phút">
+      <bpmn:timerEventDefinition id="every_minute_timer">
+        <bpmn:timeCycle>0 * * * * ?</bpmn:timeCycle>
+      </bpmn:timerEventDefinition>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="to_send" sourceRef="every_minute" targetRef="send" />
+    <bpmn:serviceTask id="send" name="Gửi lời nhắc tới mốc và tin buổi sáng" operaton:type="external"
+                      operaton:topic="saigonos-function">
+      <bpmn:extensionElements>
+        <operaton:properties>
+          <operaton:property name="function" value="calendar.send_reminders" />
+        </operaton:properties>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="to_done" sourceRef="send" targetRef="done" />
+    <bpmn:endEvent id="done" name="Đã gửi" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="reminders_diagram">
+    <bpmndi:BPMNPlane id="reminders_plane" bpmnElement="calendar.reminders">
+      <bpmndi:BPMNShape id="every_minute_shape" bpmnElement="every_minute">
+        <dc:Bounds x="152" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="134" y="225" width="72" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="send_shape" bpmnElement="send">
+        <dc:Bounds x="250" y="160" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="done_shape" bpmnElement="done">
+        <dc:Bounds x="452" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="446" y="225" width="48" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="to_send_edge" bpmnElement="to_send">
+        <di:waypoint x="188" y="200" />
+        <di:waypoint x="250" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="to_done_edge" bpmnElement="to_done">
+        <di:waypoint x="390" y="200" />
+        <di:waypoint x="452" y="200" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
