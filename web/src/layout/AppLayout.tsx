@@ -6,6 +6,7 @@ import { BASE, type Route } from "../app/routes";
 import { longDate, todayKey } from "../utils/dates.ts";
 import { lunarLong, lunarOf } from "../utils/lunarText.ts";
 import { AccountMenu } from "./AccountMenu";
+import { NotificationBell } from "./NotificationBell";
 
 interface Props {
   routes: Route[];
@@ -77,6 +78,7 @@ export function AppLayout({ routes, active, go, children }: Props) {
             <span className="today-lunar">{lunarLong(lunarOf(today))} âm lịch</span>
           </span>
           <span className="spacer" />
+          <NotificationBell go={open} />
           <AccountMenu />
         </Layout.Header>
         <Layout.Content className="content">{children}</Layout.Content>

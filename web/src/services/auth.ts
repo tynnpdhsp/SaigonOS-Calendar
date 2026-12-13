@@ -84,6 +84,11 @@ export function fullName(): string {
   return parts.length > 0 ? parts.join(" ") : username();
 }
 
+export function verifiedEmail(): string | undefined {
+  const claims = keycloak.tokenParsed as { email?: string; email_verified?: boolean } | undefined;
+  return claims?.email_verified ? claims.email : undefined;
+}
+
 export function login(): void {
   void keycloak.login({ redirectUri: HOME });
 }

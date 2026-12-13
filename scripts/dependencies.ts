@@ -15,6 +15,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "@types/react-dom": "Khai báo kiểu cho React DOM",
   "@vitejs/plugin-react": "Plugin của Vite để build mã React",
   antd: "Thành phần giao diện như bảng, form, menu và hộp thoại",
+  centrifuge: "Kết nối Centrifugo để nhận thông báo tức thời",
   dayjs: "Định dạng ngày giờ theo tiếng Việt cho các thành phần của Ant Design",
   "keycloak-js": "Đăng nhập bằng Keycloak theo luồng Authorization Code với PKCE",
   pg: "Kết nối PostgreSQL trong unit test của các file SQL",

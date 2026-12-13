@@ -29,6 +29,7 @@
   "dependencies": {
     "@ant-design/icons": "6.3.4",
     "antd": "6.7.3",
+    "centrifuge": "5.8.0",
     "dayjs": "1.11.23",
     "keycloak-js": "26.2.5",
     "react": "19.3.1",

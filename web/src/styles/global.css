@@ -1181,6 +1181,86 @@ body {
   font-size: 13px;
 }
 
+.notice-list {
+  width: 340px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.notice {
+  display: block;
+  width: 100%;
+  padding: 10px 4px;
+  border: 0;
+  border-bottom: 1px solid #f1f5f9;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.notice.unread .notice-title {
+  font-weight: 600;
+}
+
+.notice-body,
+.notice-time {
+  color: #475569;
+  font-size: 14px;
+}
+
+.notice-body {
+  white-space: pre-line;
+  text-align: justify;
+  text-wrap: pretty;
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.setting-row:first-child {
+  padding-top: 0;
+}
+
+.setting-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.setting-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 680px;
+}
+
+.setting-text span {
+  color: #475569;
+  font-size: 14px;
+  text-align: justify;
+  text-wrap: pretty;
+}
+
+.setting-control {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+}
+
 @media (min-width: 768px) {
   .month-page {
     height: calc(100vh - 116px);
@@ -1323,5 +1403,15 @@ body {
 
   .form-row span.span-two {
     display: none;
+  }
+
+  .setting-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .notice-list {
+    width: min(340px, calc(100vw - 48px));
   }
 }

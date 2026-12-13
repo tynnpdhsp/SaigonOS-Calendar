@@ -7,6 +7,7 @@ import {
   daysBetween,
   lastDay,
   longDate,
+  noticeTime,
   parseDay,
   shiftMonth,
   todayKey,
@@ -53,4 +54,9 @@ test("months shift across years", () => {
   assert.deepEqual(shiftMonth(2026, 12, 1), { year: 2027, month: 1 });
   assert.deepEqual(shiftMonth(2027, 1, -1), { year: 2026, month: 12 });
   assert.deepEqual(shiftMonth(2026, 5, -17), { year: 2024, month: 12 });
+});
+
+test("a notice time is shown in Vietnam time", () => {
+  assert.equal(noticeTime("2026-12-14T00:05:00Z"), "07:05 14/12/2026");
+  assert.equal(noticeTime("2026-12-31T17:30:00Z"), "00:30 01/01/2027");
 });

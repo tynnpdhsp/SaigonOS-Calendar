@@ -9,6 +9,7 @@ import { App } from "./app/App";
 import { StartProblem } from "./layout/StartProblem";
 import { hasAppRole, start } from "./services/auth";
 import { prepare } from "./services/calendar";
+import { connect } from "./services/realtime";
 import "./styles/global.css";
 import { theme } from "./styles/theme";
 
@@ -36,6 +37,7 @@ async function boot() {
     return;
   }
   await prepare();
+  connect();
   render(<App />);
 }
 
