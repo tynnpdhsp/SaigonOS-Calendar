@@ -79,7 +79,9 @@ export function username(): string {
 }
 
 export function fullName(): string {
-  return (keycloak.tokenParsed?.name as string | undefined) ?? username();
+  const claims = keycloak.tokenParsed as { family_name?: string; given_name?: string } | undefined;
+  const parts = [claims?.family_name, claims?.given_name].filter(Boolean);
+  return parts.length > 0 ? parts.join(" ") : username();
 }
 
 export function login(): void {
