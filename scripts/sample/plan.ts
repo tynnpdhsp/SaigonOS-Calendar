@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { Repeat } from "../../web/src/model/types.ts";
 import { addDays, dayKey, parseDay, shiftMonth, shortDate, vnInstant } from "../../web/src/utils/dates.ts";
+import { lunarOf } from "../../web/src/utils/lunarText.ts";
+import { allDayValue, firstOn } from "../../web/src/utils/repeat.ts";
 
 export const EMAIL_DOMAIN = "example.com";
 
@@ -11,6 +14,14 @@ export interface Account {
   roles: string[];
 }
 
+export interface SampleRule {
+  kind: Repeat;
+  every: number;
+  weekdays: number[] | null;
+  count: number | null;
+  until: string | null;
+}
+
 export interface SampleEvent {
   category: string;
   title: string;
@@ -19,6 +30,19 @@ export interface SampleEvent {
   end: string;
   place: string | null;
   note: string | null;
+  repeat: SampleRule | null;
+  reminders: number[];
+}
+
+export interface SampleMove {
+  series: string;
+  day: string;
+  event: SampleEvent;
+}
+
+export interface SampleSettings {
+  morning: string | null;
+  weekStart: 1 | 7;
 }
 
 export interface Calendar {
@@ -26,7 +50,10 @@ export interface Calendar {
   categories: [string, string][];
   places: [string, string | null][];
   events: SampleEvent[];
+  skips: [string, string][];
+  moves: SampleMove[];
   notes: [string, string][];
+  settings: SampleSettings;
 }
 
 export interface Plan {
@@ -61,11 +88,29 @@ function monthText({ year, month }: Month): string {
 }
 
 function timed(category: string, title: string, day: string, from: string, to: string, place: string | null = null, note: string | null = null, endDay = day): SampleEvent {
-  return { category, title, allDay: false, start: vnInstant(day, from), end: vnInstant(endDay, to), place, note };
+  return { category, title, allDay: false, start: vnInstant(day, from), end: vnInstant(endDay, to), place, note, repeat: null, reminders: [] };
 }
 
 function allDay(category: string, title: string, first: string, last: string, place: string | null = null, note: string | null = null): SampleEvent {
-  return { category, title, allDay: true, start: vnInstant(first), end: vnInstant(addDays(last, 1)), place, note };
+  return { category, title, allDay: true, start: vnInstant(first), end: vnInstant(addDays(last, 1)), place, note, repeat: null, reminders: [] };
+}
+
+function every(event: SampleEvent, kind: Repeat, rule: Partial<SampleRule> = {}): SampleEvent {
+  return { ...event, repeat: { kind, every: 1, weekdays: null, count: null, until: null, ...rule } };
+}
+
+function remind(event: SampleEvent, ...reminders: number[]): SampleEvent {
+  return { ...event, reminders };
+}
+
+function lunarDayFrom(start: string, lunarDay: number): string {
+  for (let offset = 0; offset < 31; offset += 1) {
+    const key = addDays(start, offset);
+    if (lunarOf(key).day === lunarDay) {
+      return key;
+    }
+  }
+  return start;
 }
 
 export function buildPlan(today: string): Plan {
@@ -76,6 +121,9 @@ export function buildPlan(today: string): Plan {
   const before = (day: number) => dayKey(previous.year, previous.month, day);
   const after = (day: number) => dayKey(next.year, next.month, day);
   const last = addDays(after(1), -1);
+  const meeting = (day: string) => remind(timed("Công việc", "Họp giao ban tuần", day, "07:30", "08:00", "Phòng họp tầng 3"), 15);
+  const skipped = firstOn(on(8), [1]);
+  const moved = firstOn(on(19), [1]);
 
   const thuong: Calendar = {
     account: ACCOUNTS[0]!,
@@ -95,34 +143,48 @@ export function buildPlan(today: string): Plan {
       timed("Học tập", "Học tiếng Anh", before(10), "19:30", "21:00", "Câu lạc bộ tiếng Anh"),
       allDay("Cá nhân", "Sinh nhật bạn thân", before(18), before(18)),
       allDay("Gia đình", "Du lịch cùng gia đình", before(21), before(22), "Khu du lịch biển, tỉnh X"),
-      timed("Công việc", "Họp giao ban đầu tháng", on(2), "08:00", "09:30", "Phòng họp tầng 3"),
+      remind(timed("Công việc", "Họp giao ban đầu tháng", on(2), "08:00", "09:30", "Phòng họp tầng 3"), 15),
       timed("Học tập", "Học tiếng Anh", on(3), "19:30", "21:00", "Câu lạc bộ tiếng Anh"),
-      allDay("Gia đình", "Sinh nhật mẹ", on(5), on(5), null, "Đặt bánh kem trước một ngày."),
+      remind(every(allDay("Gia đình", "Sinh nhật mẹ", on(5), on(5), null, "Đặt bánh kem trước một ngày."), "year"), allDayValue(1, 17 * 60)),
       allDay("Công việc", "Tập huấn chuyển đổi số", on(8), on(12), "Trung tâm Hội nghị tỉnh"),
-      timed("Công việc", "Làm việc với Sở Tài chính", on(10), "14:00", "16:00", "Sở Tài chính", "Mang theo hồ sơ dự toán và biên bản họp tháng trước."),
+      remind(
+        timed("Công việc", "Làm việc với Sở Tài chính", on(10), "14:00", "16:00", "Sở Tài chính", "Mang theo hồ sơ dự toán và biên bản họp tháng trước."),
+        30,
+        1440,
+      ),
       timed("Gia đình", "Đi siêu thị", on(13), "08:00", "09:00"),
       timed("Gia đình", "Ăn tối cùng gia đình", on(14), "18:30", "20:00"),
-      timed("Công việc", "Họp Hội đồng thi đua", on(15), "08:30", "11:00", "Phòng họp tầng 3"),
+      remind(timed("Công việc", "Họp Hội đồng thi đua", on(15), "08:30", "11:00", "Phòng họp tầng 3"), 15),
       timed("Công việc", "Gọi điện cho nhà cung cấp", on(15), "13:30", "14:00"),
-      timed("Cá nhân", "Khám sức khỏe định kỳ", on(15), "15:00", "16:30", "Bệnh viện Đa khoa tỉnh"),
+      remind(timed("Cá nhân", "Khám sức khỏe định kỳ", on(15), "15:00", "16:30", "Bệnh viện Đa khoa tỉnh"), 60, 1440),
       timed("Gia đình", "Đón con", on(15), "17:00", "17:30", "Trường tiểu học của con"),
       timed("Học tập", "Học tiếng Anh", on(15), "19:30", "21:00", "Câu lạc bộ tiếng Anh"),
       timed("Công việc", "Đi công tác", on(16), "06:00", "20:00", null, "Xe đón lúc 05:45 tại trụ sở cơ quan.", on(17)),
       allDay("Cá nhân", "Nghỉ phép về quê", on(18), on(20), "Nhà ngoại"),
       allDay("Gia đình", "Đám cưới em họ", on(20), on(21), "Nhà ngoại"),
       timed("Công việc", LONG_TITLE, on(22), "09:00", "11:30", "Hội trường A"),
-      allDay("Ghi chú", "Hạn nộp báo cáo tháng", on(25), on(25)),
+      remind(every(allDay("Ghi chú", "Hạn nộp báo cáo tháng", before(25), before(25)), "month"), allDayValue(1, 17 * 60)),
       allDay("Công việc", "Chuẩn bị báo cáo tổng kết", addDays(last, -1), after(2)),
-      timed("Công việc", "Gửi kế hoạch cho phòng Tổ chức", today, "10:00", "10:30"),
+      remind(timed("Công việc", "Gửi kế hoạch cho phòng Tổ chức", today, "10:00", "10:30"), 15),
       timed("Công việc", "Họp triển khai kế hoạch", after(4), "08:00", "11:00", "Phòng họp tầng 3"),
       timed("Học tập", "Học tiếng Anh", after(5), "19:30", "21:00", "Câu lạc bộ tiếng Anh"),
-      timed("Gia đình", "Họp phụ huynh", after(9), "08:00", "10:00", "Trường tiểu học của con"),
+      remind(timed("Gia đình", "Họp phụ huynh", after(9), "08:00", "10:00", "Trường tiểu học của con"), 1440),
       allDay("Gia đình", "Về quê thăm ông bà", after(16), after(18), "Nhà ngoại"),
+      every(meeting(firstOn(before(1), [1])), "week", { weekdays: [1] }),
+      remind(every(timed("Gia đình", "Thắp hương ngày rằm", lunarDayFrom(before(1), 15), "18:00", "18:30"), "lunar-month"), 30),
+      remind(every(allDay("Gia đình", "Giỗ ông nội", on(24), on(24), "Nhà ngoại"), "lunar-year"), allDayValue(1, 20 * 60), allDayValue(0, 6 * 60)),
+      remind(
+        every(timed("Học tập", "Lớp kỹ năng mềm", firstOn(on(2), [3]), "18:00", "19:30", "Câu lạc bộ tiếng Anh"), "week", { weekdays: [3], count: 6 }),
+        60,
+      ),
     ],
+    skips: [["Họp giao ban tuần", skipped]],
+    moves: [{ series: "Họp giao ban tuần", day: moved, event: { ...meeting(addDays(moved, 1)), start: vnInstant(addDays(moved, 1), "14:00"), end: vnInstant(addDays(moved, 1), "14:30"), note: "Dời sang chiều thứ Ba." } }],
     notes: [
       [on(1), "Hoàn thành báo cáo tổng kết trước ngày 25.\nĐăng ký khám sức khỏe cho cả nhà.\nMua quà sinh nhật cho mẹ."],
       [after(1), "Đăng ký lớp học bơi cho con."],
     ],
+    settings: { morning: "06:30", weekStart: 1 },
   };
 
   const quang: Calendar = {
@@ -137,8 +199,12 @@ export function buildPlan(today: string): Plan {
       timed("Công việc", "Rà soát lịch nghỉ lễ, tết năm sau", on(10), "14:00", "16:00", null, "Đối chiếu với thông báo của Bộ Nội vụ trên trang Lịch nghỉ lễ, tết."),
       timed("Cá nhân", "Đá bóng với đồng nghiệp", on(19), "16:00", "18:00", "Sân bóng cơ quan"),
       allDay("Gia đình", "Kỷ niệm ngày cưới", on(20), on(20)),
+      remind(every(timed("Công việc", "Sinh hoạt chi bộ", before(3), "14:00", "16:00", "Phòng họp tầng 3"), "month"), 1440),
     ],
+    skips: [],
+    moves: [],
     notes: [[on(1), "Nhập lịch nghỉ lễ, tết của năm sau khi Bộ Nội vụ công bố."]],
+    settings: { morning: null, weekStart: 7 },
   };
 
   const shown = monthText(current);
@@ -154,7 +220,11 @@ export function buildPlan(today: string): Plan {
       `Sự kiện có tên dài ngày ${shortDate(on(22))} và sự kiện có ghi chú "Làm việc với Sở Tài chính" ngày ${shortDate(on(10))}.`,
       `Hôm nay có sự kiện "Gửi kế hoạch cho phòng Tổ chức".`,
       `Tháng ${shown} có ghi chú cho tháng ba dòng. Danh mục Học tập do người dùng tự thêm.`,
-      "Tài khoản pmquang nhập được lịch nghỉ lễ, tết trên trang Lịch nghỉ lễ, tết.",
+      `Chuỗi "Họp giao ban tuần" lặp mỗi thứ Hai, bỏ lần ngày ${shortDate(skipped)} và dời lần ngày ${shortDate(moved)} sang chiều thứ Ba.`,
+      `"Thắp hương ngày rằm" lặp hằng tháng theo âm lịch. "Giỗ ông nội" ngày ${shortDate(on(24))} lặp hằng năm theo âm lịch.`,
+      `"Hạn nộp báo cáo tháng" lặp ngày 25 hằng tháng, "Sinh nhật mẹ" lặp hằng năm, "Lớp kỹ năng mềm" lặp mỗi thứ Tư, 6 lần.`,
+      "Nhiều sự kiện có mốc nhắc. Tài khoản nthuong nhận tin buổi sáng lúc 06:30.",
+      "Tài khoản pmquang nhập được lịch nghỉ lễ, tết trên trang Lịch nghỉ lễ, tết. Lịch tháng của tài khoản này bắt đầu tuần từ Chủ Nhật.",
     ],
   };
 }
@@ -162,6 +232,33 @@ export function buildPlan(today: string): Plan {
 function text(value: string | null): string {
   return value === null ? "NULL" : `'${value.replaceAll("'", "''")}'`;
 }
+
+function list(values: number[] | null): string {
+  return values === null ? "NULL" : `'{${values.join(",")}}'`;
+}
+
+function row(event: SampleEvent): string {
+  const rule = event.repeat;
+  return `(${[
+    text(event.category),
+    text(event.title),
+    event.allDay,
+    text(event.start),
+    text(event.end),
+    text(event.place),
+    text(event.note),
+    text(rule?.kind ?? null),
+    rule?.every ?? 1,
+    list(rule?.weekdays ?? null),
+    rule?.count ?? "NULL",
+    text(rule?.until ?? null),
+    list(event.reminders),
+  ].join(", ")})`;
+}
+
+const EVENT_COLUMNS = "category, title, all_day, starts_at, ends_at, place, note, repeat, repeat_every, repeat_weekdays, repeat_count, repeat_until, reminders";
+const EVENT_VALUES = `sample.title, sample.all_day, sample.starts_at::timestamptz, sample.ends_at::timestamptz, sample.place, sample.note,
+    sample.repeat, sample.repeat_every::smallint, sample.repeat_weekdays::smallint[], sample.repeat_count::smallint, sample.repeat_until::date, sample.reminders::integer[]`;
 
 export function renderSql(plan: Plan, ids: Map<string, string>): string {
   return plan.calendars
@@ -175,10 +272,26 @@ export function renderSql(plan: Plan, ids: Map<string, string>): string {
         )
         .join("\n");
       const places = calendar.places.map(([name, address]) => `(${text(name)}, ${text(address)})`).join(",\n    ");
-      const events = calendar.events
-        .map((event) => `(${[event.category, event.title].map(text).join(", ")}, ${event.allDay}, ${text(event.start)}, ${text(event.end)}, ${text(event.place)}, ${text(event.note)})`)
-        .join(",\n    ");
+      const events = calendar.events.map(row).join(",\n    ");
+      const skips = calendar.skips.length
+        ? `INSERT INTO skipped_days (event_id, day)
+SELECT series.id, sample.day::date
+FROM (VALUES
+    ${calendar.skips.map(([title, day]) => `(${text(title)}, ${text(day)})`).join(",\n    ")}
+) AS sample (title, day)
+JOIN events AS series ON series.title = sample.title AND series.repeat IS NOT NULL;`
+        : "";
+      const moves = calendar.moves.length
+        ? `INSERT INTO events (category_id, title, all_day, starts_at, ends_at, place, note, repeat, repeat_every, repeat_weekdays, repeat_count, repeat_until, reminders, series_id, replaces)
+SELECT categories.id, ${EVENT_VALUES}, series.id, sample.day::date
+FROM (VALUES
+    ${calendar.moves.map((move) => `(${text(move.series)}, ${text(move.day)}, ${row(move.event).slice(1)}`).join(",\n    ")}
+) AS sample (series_title, day, ${EVENT_COLUMNS})
+JOIN categories ON lower(categories.name) = lower(sample.category)
+JOIN events AS series ON series.title = sample.series_title AND series.repeat IS NOT NULL;`
+        : "";
       const notes = calendar.notes.map(([month, content]) => `SELECT save_month_note(${text(month)}, ${text(content)});`).join("\n");
+      const chosen = calendar.settings;
       return `SELECT pg_catalog.set_config('request.jwt.claims', ${text(claims)}, true);
 SELECT core.seal_claims();
 SET LOCAL ROLE calendar_user;
@@ -189,13 +302,16 @@ DELETE FROM places;
 ${categories}
 INSERT INTO places (name, address) VALUES
     ${places};
-INSERT INTO events (category_id, title, all_day, starts_at, ends_at, place, note)
-SELECT categories.id, sample.title, sample.all_day, sample.starts_at::timestamptz, sample.ends_at::timestamptz, sample.place, sample.note
+INSERT INTO events (category_id, title, all_day, starts_at, ends_at, place, note, repeat, repeat_every, repeat_weekdays, repeat_count, repeat_until, reminders)
+SELECT categories.id, ${EVENT_VALUES}
 FROM (VALUES
     ${events}
-) AS sample (category, title, all_day, starts_at, ends_at, place, note)
+) AS sample (${EVENT_COLUMNS})
 JOIN categories ON lower(categories.name) = lower(sample.category);
+${skips}
+${moves}
 ${notes}
+SELECT save_settings(${text(chosen.morning)}, ${chosen.weekStart}::smallint, false);
 RESET ROLE;`;
     })
     .join("\n");
