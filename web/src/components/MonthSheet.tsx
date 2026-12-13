@@ -68,7 +68,7 @@ export function MonthSheet(props: Props) {
     if (!day.inMonth) {
       names.push("out");
     }
-    if (day.weekday === 6 || dayOff(items, day.key)) {
+    if (dayOff(items, day.key)) {
       names.push("off");
     }
     if (day.key === today) {
