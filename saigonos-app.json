@@ -13,6 +13,7 @@
       "description": "Nhập lịch nghỉ lễ, tết đã công bố của từng năm cho mọi người dùng"
     }
   ],
+  "database": "database",
   "access": [
     {
       "roles": ["calendar.nguoi-dung", "calendar.quan-tri"]
