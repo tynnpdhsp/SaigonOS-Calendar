@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
-import { App, Button, Col, Empty, Grid, Input, Popconfirm, Row, Table, Tooltip } from "antd";
+import { DeleteOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
+import { App, Button, Col, Grid, Input, Row, Table, Tooltip } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import type { PageProps } from "../app/routes";
 import { CategoryForm } from "../components/CategoryForm";
 import { LoadError } from "../components/LoadError";
 import { PageHead } from "../components/PageHead";
 import { Panel } from "../components/Panel";
 import { PlaceForm } from "../components/PlaceForm";
+import { ConfirmRemove, noRows, RowActions } from "../components/RowActions";
 import { useLoad } from "../hooks/useLoad";
 import type { Category, Place } from "../model/types";
 import { type CategoryUsage, categoryUsage, places, removeCategory, removePlace } from "../services/calendar";
@@ -16,21 +17,6 @@ import { matches } from "../utils/text.ts";
 
 function used(category: CategoryUsage): number {
   return category.events[0]?.count ?? 0;
-}
-
-function empty(text: string) {
-  return { emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={text} /> };
-}
-
-function actions(narrow: boolean, onEdit: () => void, remove: ReactNode) {
-  return (
-    <span className="row-actions">
-      <Button type="link" icon={<EditOutlined />} onClick={onEdit} aria-label="Sửa" title={narrow ? "Sửa" : undefined}>
-        {!narrow && "Sửa"}
-      </Button>
-      {remove}
-    </span>
-  );
 }
 
 export function Catalogs(_: PageProps) {
@@ -76,17 +62,11 @@ export function Catalogs(_: PageProps) {
       );
     }
     return (
-      <Popconfirm
+      <ConfirmRemove
+        narrow={narrow}
         title={`Xóa danh mục ${row.name}?`}
-        okText="Xóa"
-        cancelText="Không xóa"
-        okButtonProps={{ danger: true }}
         onConfirm={() => drop(() => removeCategory(row.id), "Đã xóa danh mục.")}
-      >
-        <Button type="link" danger icon={<DeleteOutlined />} aria-label="Xóa" title={narrow ? "Xóa" : undefined}>
-          {!narrow && "Xóa"}
-        </Button>
-      </Popconfirm>
+      />
     );
   }
 
@@ -107,7 +87,11 @@ export function Catalogs(_: PageProps) {
       key: "actions",
       width: narrow ? 96 : 180,
       align: "right",
-      render: (_, row) => actions(narrow, () => setCategory(row), categoryRemove(row)),
+      render: (_, row) => (
+        <RowActions narrow={narrow} onEdit={() => setCategory(row)}>
+          {categoryRemove(row)}
+        </RowActions>
+      ),
     },
   ];
 
@@ -127,23 +111,16 @@ export function Catalogs(_: PageProps) {
       key: "actions",
       width: narrow ? 96 : 180,
       align: "right",
-      render: (_, row) =>
-        actions(
-          narrow,
-          () => setPlace(row),
-          <Popconfirm
+      render: (_, row) => (
+        <RowActions narrow={narrow} onEdit={() => setPlace(row)}>
+          <ConfirmRemove
+            narrow={narrow}
             title={`Xóa địa điểm ${row.name}?`}
             description="Các sự kiện đã ghi địa điểm này vẫn giữ nguyên."
-            okText="Xóa"
-            cancelText="Không xóa"
-            okButtonProps={{ danger: true }}
             onConfirm={() => drop(() => removePlace(row.id), "Đã xóa địa điểm.")}
-          >
-            <Button type="link" danger icon={<DeleteOutlined />} aria-label="Xóa" title={narrow ? "Xóa" : undefined}>
-              {!narrow && "Xóa"}
-            </Button>
-          </Popconfirm>,
-        ),
+          />
+        </RowActions>
+      ),
     },
   ];
 
@@ -167,7 +144,7 @@ export function Catalogs(_: PageProps) {
               dataSource={kinds}
               columns={categoryColumns}
               pagination={false}
-              locale={empty("Chưa có danh mục nào")}
+              locale={noRows("Chưa có danh mục nào")}
             />
           </Panel>
         </Col>
@@ -202,7 +179,7 @@ export function Catalogs(_: PageProps) {
                 showSizeChanger: false,
                 showTotal: (total, [from, to]) => `${from}–${to} trên ${total} địa điểm`,
               }}
-              locale={empty(query ? "Không có địa điểm nào khớp với từ cần tìm" : "Chưa có địa điểm thường dùng")}
+              locale={noRows(query ? "Không có địa điểm nào khớp với từ cần tìm" : "Chưa có địa điểm thường dùng")}
             />
           </Panel>
         </Col>
