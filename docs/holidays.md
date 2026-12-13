@@ -82,7 +82,9 @@ Lịch nghỉ của cán bộ, công chức, viên chức năm 2026 và năm 202
 
 Ngày cụ thể của các dòng trên được đối chiếu với tin trên Báo Điện tử Chính phủ về [Tết Dương lịch 2026](https://baochinhphu.vn/cong-chuc-vien-chuc-duoc-nghi-4-ngay-dip-tet-duong-lich-2026-102251225111845247.htm), [Tết Nguyên đán 2026](https://baochinhphu.vn/thu-tuong-chinh-phu-dong-y-phuong-an-nghi-tet-binh-ngo-9-ngay-lien-tuc-102251013191235348.htm), [Giỗ Tổ Hùng Vương và Quốc khánh 2026](https://xaydungchinhsach.chinhphu.vn/lich-nghi-le-gio-to-hung-vuong-30-4-1-5-quoc-khanh-2-9-nam-2026-119260222115822151.htm), [Tết Nguyên đán và Quốc khánh 2027](https://baochinhphu.vn/nghi-tet-am-lich-2027-keo-dai-7-ngay-nghi-quoc-khanh-4-ngay-102261010095648278.htm) và với [Công văn số 10065/VPCP-KGVX](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/10065_vpcp-kgvx_02102026_1-signed.signed.pdf). Ngày 01/5/2027 là thứ Bảy nên được nghỉ bù vào thứ Hai 03/5/2027 theo khoản 3 Điều 111 Bộ luật Lao động.
 
-Ví dụ, quản trị viên thêm một ngày nghỉ bằng lời gọi sau:
+Quản trị viên nhập lịch nghỉ trên trang Lịch nghỉ lễ, tết trong nhóm Quản trị của menu trái. Một lần thêm có thể gồm nhiều ngày liền nhau, trừ thứ Bảy, Chủ Nhật và các ngày đã có trong lịch nghỉ. Ngày làm bù phải là thứ Bảy hoặc Chủ Nhật. Bảng Các dịp nghỉ lễ, tết của trang ghép ngày nghỉ lễ trong danh mục, lịch nghỉ và các ngày thứ Bảy, Chủ Nhật liền kề thành từng dịp nghỉ, kèm số ngày nghỉ liên tục. Bảng này giúp đối chiếu lịch đã nhập với thông báo của Bộ Nội vụ.
+
+Quản trị viên cũng thêm được một ngày nghỉ qua API, ví dụ bằng lời gọi sau:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
