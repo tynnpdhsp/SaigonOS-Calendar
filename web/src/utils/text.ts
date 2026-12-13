@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+export const NBSP = "\u00a0";
+
 export function plain(text: string): string {
   return text.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
 }
