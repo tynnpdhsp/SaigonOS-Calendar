@@ -33,7 +33,7 @@ SET search_path = ''
 BEGIN ATOMIC
     INSERT INTO calendar.categories (name, color)
     SELECT defaults.name, defaults.color
-    FROM (VALUES ('Công việc', '#047857'), ('Cá nhân', '#0e7490'), ('Gia đình', '#b45309')) AS defaults (name, color)
+    FROM (VALUES ('Công việc', '#047857'), ('Cá nhân', '#0e7490'), ('Gia đình', '#b45309'), ('Ghi chú', '#475569')) AS defaults (name, color)
     WHERE core.uid() IS NOT NULL AND NOT EXISTS (SELECT FROM calendar.categories)
     ON CONFLICT DO NOTHING;
 END;

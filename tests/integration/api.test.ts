@@ -52,6 +52,7 @@ test("a new user gets the default categories through the api", async () => {
       [an.id, "Công việc"],
       [an.id, "Cá nhân"],
       [an.id, "Gia đình"],
+      [an.id, "Ghi chú"],
     ],
   );
 });
@@ -79,7 +80,7 @@ test("one user cannot read, change or delete the data of another user through th
   assert.deepEqual(rows(await api("GET", "/places", binh.token)), []);
   assert.deepEqual(rows(await api("GET", "/month_notes", binh.token)), []);
   const theirs = rows<Category>(await api("GET", "/categories", binh.token));
-  assert.ok(theirs.length === 3 && theirs.every((category) => category.owner === binh.id));
+  assert.ok(theirs.length === 4 && theirs.every((category) => category.owner === binh.id));
 
   assert.deepEqual(rows(await api("PATCH", `/events?id=eq.${event!.id}`, binh.token, { title: "Bị sửa" })), []);
   assert.deepEqual(rows(await api("DELETE", `/events?id=eq.${event!.id}`, binh.token)), []);
@@ -104,7 +105,7 @@ test("one user cannot read, change or delete the data of another user through th
 
   const [kept] = rows<Event>(await api("GET", `/events?id=eq.${event!.id}`, an.token));
   assert.equal(kept!.title, "Họp chi bộ");
-  assert.equal(rows<Category>(await api("GET", "/categories", an.token)).length, 3);
+  assert.equal(rows<Category>(await api("GET", "/categories", an.token)).length, 4);
   assert.deepEqual(
     rows<{ content: string }>(await api("GET", "/month_notes", an.token)).map((note) => note.content),
     ["Tổng kết năm"],
