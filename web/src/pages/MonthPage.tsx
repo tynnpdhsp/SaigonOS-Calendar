@@ -6,14 +6,16 @@ import { useEffect, useState } from "react";
 import type { PageProps } from "../app/routes";
 import { BannerCredit } from "../components/BannerCredit";
 import { DayDetails } from "../components/DayDetails";
+import { EventDetails } from "../components/EventDetails";
 import { type Draft, EventForm } from "../components/EventForm";
 import { LoadError } from "../components/LoadError";
 import { MonthSheet } from "../components/MonthSheet";
 import { NoteForm } from "../components/NoteForm";
+import { SeriesChoice } from "../components/SeriesChoice";
 import { useLoad } from "../hooks/useLoad";
 import { BANNERS } from "../model/banners";
 import type { CalendarEvent } from "../model/types";
-import { categories, eventsBetween, holidaysBetween, monthNote, places } from "../services/calendar";
+import { categories, holidaysBetween, monthNote, occurrencesBetween, places, settings } from "../services/calendar";
 import { addDays, dayKey, parseDay, shiftMonth, todayKey, vnDay } from "../utils/dates.ts";
 import { dayItems } from "../utils/items.ts";
 import { monthDays } from "../utils/month.ts";
@@ -26,7 +28,23 @@ interface Month {
   month: number;
 }
 
+function dayFromUrl(): string | undefined {
+  const value = new URLSearchParams(location.search).get("ngay") ?? "";
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) {
+    return undefined;
+  }
+  const { year, month, day } = parseDay(value);
+  const valid = year >= FIRST_YEAR && year <= LAST_YEAR && dayKey(year, month, day) === addDays(value, 0);
+  return valid ? value : undefined;
+}
+
 function monthFromUrl(): Month {
+  const focus = dayFromUrl();
+  if (focus) {
+    const { year, month } = parseDay(focus);
+    return { year, month };
+  }
   const value = new URLSearchParams(location.search).get("month") ?? "";
   const match = /^(\d{4})-(\d{2})$/.exec(value);
   const year = Number(match?.[1]);
@@ -42,33 +60,50 @@ function monthParam({ year, month }: Month): string {
   return `${year}-${String(month).padStart(2, "0")}`;
 }
 
+function fetchRange(year: number, month: number): [string, string] {
+  const grids = [monthDays(year, month, 1), monthDays(year, month, 7)];
+  const firsts = grids.map((grid) => grid[0]!.key).sort();
+  const lasts = grids.map((grid) => grid.at(-1)!.key).sort();
+  return [firsts[0]!, lasts[1]!];
+}
+
 export function MonthPage(_: PageProps) {
   const screens = Grid.useBreakpoint();
   const compact = screens.md === false;
+  const [focus] = useState(dayFromUrl);
   const [shown, setShown] = useState(monthFromUrl);
-  const [picked, setPicked] = useState<string>();
+  const [picked, setPicked] = useState<string | undefined>(focus);
   const [draft, setDraft] = useState<Draft>();
+  const [viewing, setViewing] = useState<CalendarEvent>();
+  const [choosing, setChoosing] = useState<{ event: CalendarEvent; action: "edit" | "remove" }>();
   const [noting, setNoting] = useState(false);
   const [version, setVersion] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const zoom = zoomed && !compact;
   const { year, month } = shown;
-  const days = monthDays(year, month);
-  const first = days[0]!.key;
-  const last = days.at(-1)!.key;
+  const [first, last] = fetchRange(year, month);
   const today = todayKey();
-  const selected = picked && days.some((day) => day.key === picked) ? picked : today.startsWith(monthParam(shown)) ? today : dayKey(year, month, 1);
 
   const loaded = useLoad(async () => {
-    const [kinds, spots, events, holidays, note] = await Promise.all([
+    const [kinds, spots, events, holidays, note, chosen] = await Promise.all([
       categories(),
       places(),
-      eventsBetween(first, addDays(last, 1)),
+      occurrencesBetween(first, addDays(last, 1)),
       holidaysBetween(first, last),
       monthNote(dayKey(year, month, 1)),
+      settings(),
     ]);
-    return { month: monthParam(shown), kinds, spots, events, holidays, note };
+    return { month: monthParam(shown), kinds, spots, events, holidays, note, weekStart: chosen.week_start };
   }, [year, month, version]);
+  const weekStart = loaded.data?.weekStart ?? 1;
+  const days = monthDays(year, month, weekStart);
+  const selected = picked && days.some((day) => day.key === picked) ? picked : today.startsWith(monthParam(shown)) ? today : dayKey(year, month, 1);
+
+  useEffect(() => {
+    if (focus) {
+      history.replaceState(null, "", `?month=${monthParam(shown)}`);
+    }
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle("calendar-zoom", zoom);
@@ -86,6 +121,8 @@ export function MonthPage(_: PageProps) {
 
   function saved() {
     setDraft(undefined);
+    setViewing(undefined);
+    setChoosing(undefined);
     setNoting(false);
     setVersion((value) => value + 1);
   }
@@ -97,7 +134,7 @@ export function MonthPage(_: PageProps) {
   const current = data?.month === monthParam(shown) ? data : undefined;
   const items = data ? dayItems(data.holidays, data.events) : [];
   const colors = new Map((data?.kinds ?? []).map((kind) => [kind.id, kind.color]));
-  const open = (event: CalendarEvent) => setDraft({ day: vnDay(event.starts_at), event });
+  const open = (event: CalendarEvent) => setViewing(event);
   const add = (day: string) => setDraft({ day });
   const details = (day: string, close: () => void) => (
     <DayDetails
@@ -149,6 +186,8 @@ export function MonthPage(_: PageProps) {
           colors={colors}
           note={current?.note?.content}
           compact={compact}
+          weekStart={weekStart}
+          focus={focus}
           selected={selected}
           details={details}
           onOpen={open}
@@ -163,7 +202,46 @@ export function MonthPage(_: PageProps) {
       {compact && data && <div className="day-panel">{details(selected, () => undefined)}</div>}
       {data && <BannerCredit banner={BANNERS[month - 1]!} />}
       {draft && data && (
-        <EventForm draft={draft} categories={data.kinds} places={data.spots} onClose={() => setDraft(undefined)} onSaved={saved} />
+        <EventForm
+          draft={draft}
+          categories={data.kinds}
+          places={data.spots}
+          weekStart={weekStart}
+          onClose={() => setDraft(undefined)}
+          onSaved={saved}
+        />
+      )}
+      {viewing && data && (
+        <EventDetails
+          event={viewing}
+          categories={data.kinds}
+          onClose={() => setViewing(undefined)}
+          onEdit={() => {
+            setViewing(undefined);
+            if (viewing.repeat) {
+              setChoosing({ event: viewing, action: "edit" });
+            } else {
+              setDraft({ day: vnDay(viewing.starts_at), event: viewing });
+            }
+          }}
+          onRemoveSeries={() => {
+            setViewing(undefined);
+            setChoosing({ event: viewing, action: "remove" });
+          }}
+          onRemoved={saved}
+        />
+      )}
+      {choosing && (
+        <SeriesChoice
+          event={choosing.event}
+          action={choosing.action}
+          onClose={() => setChoosing(undefined)}
+          onEdit={(next) => {
+            setChoosing(undefined);
+            setDraft(next);
+          }}
+          onRemoved={saved}
+        />
       )}
       {noting && current && (
         <NoteForm year={year} month={month} content={current.note?.content} onClose={() => setNoting(false)} onSaved={saved} />

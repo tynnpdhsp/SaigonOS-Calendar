@@ -11,6 +11,12 @@ test("constraint errors of the app are told in plain Vietnamese", () => {
     ["23503", 'update or delete on table "categories" violates foreign key constraint "event_category" on table "events"', /còn sự kiện/],
     ["23514", 'new row for relation "events" violates check constraint "event_period"', /366 ngày/],
     ["23503", 'insert or update on table "events" violates foreign key constraint "event_category"', /không còn nữa/],
+    ["23514", 'new row for relation "events" violates check constraint "event_repeat_until"', /ngày bắt đầu trở đi/],
+    ["23514", 'new row for relation "events" violates check constraint "event_weekday"', /các ngày đã chọn/],
+    ["23514", 'new row for relation "events" violates check constraint "event_reminders"', /tối đa 5 mốc nhắc/],
+    ["23514", 'new row for relation "categories" violates check constraint "category_all_day_reminders"', /tối đa 5 mốc nhắc/],
+    ["23505", 'duplicate key value violates unique constraint "skipped_day_key"', /đã được xóa trước đó/],
+    ["23514", 'new row for relation "settings" violates check constraint "setting_email"', /không dùng được/],
   ];
   for (const [code, message, expected] of cases) {
     assert.match(explain(409, { code, message }), expected, message);

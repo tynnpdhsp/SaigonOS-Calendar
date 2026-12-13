@@ -35,6 +35,8 @@ $$`;
 export interface Caller {
   sub: string;
   roles: string[];
+  email?: string;
+  verified?: boolean;
 }
 
 export type Row = Record<string, unknown>;
@@ -59,7 +61,7 @@ export class TestDatabase {
     this.client = client;
   }
 
-  static async create(): Promise<TestDatabase> {
+  static async create(last?: string): Promise<TestDatabase> {
     const name = `calendar_test_${randomBytes(6).toString("hex")}`;
     const server = new pg.Client({ connectionString: SERVER_URL });
     await server.connect();
@@ -82,6 +84,9 @@ export class TestDatabase {
     const database = new TestDatabase(name, client);
     await client.query(CORE);
     for (const file of sqlFiles()) {
+      if (last !== undefined && file.pathname.split("/").pop()! > last) {
+        break;
+      }
       await database.apply(file);
     }
     return database;
@@ -103,8 +108,13 @@ export class TestDatabase {
   }
 
   async as(caller: Caller | null, text: string, values: unknown[] = []): Promise<Row[]> {
-    const claims = caller && { sub: caller.sub, azp: "calendar", realm_access: { roles: caller.roles } };
+    const mail = caller?.email === undefined ? {} : { email: caller.email, email_verified: caller.verified ?? true };
+    const claims = caller && { sub: caller.sub, azp: "calendar", realm_access: { roles: caller.roles }, ...mail };
     return this.run("calendar_user", claims, text, values);
+  }
+
+  async workflow(text: string, values: unknown[] = []): Promise<Row[]> {
+    return this.run("workflow", { role: "workflow", azp: "calendar" }, text, values);
   }
 
   async owner(text: string, values: unknown[] = []): Promise<Row[]> {

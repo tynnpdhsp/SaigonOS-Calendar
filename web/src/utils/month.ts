@@ -29,9 +29,9 @@ export interface Segment<T> extends Placed<T> {
   after: boolean;
 }
 
-export function monthDays(year: number, month: number): GridDay[] {
+export function monthDays(year: number, month: number, weekStart = 1): GridDay[] {
   const first = dayKey(year, month, 1);
-  const start = addDays(first, -weekday(first));
+  const start = addDays(first, -((weekday(first) - weekStart + 8) % 7));
   return Array.from({ length: GRID_CELLS }, (_, index) => {
     const key = addDays(start, index);
     const day = parseDay(key);
@@ -39,8 +39,8 @@ export function monthDays(year: number, month: number): GridDay[] {
   });
 }
 
-export function monthWeeks(year: number, month: number): GridDay[][] {
-  const days = monthDays(year, month);
+export function monthWeeks(year: number, month: number, weekStart = 1): GridDay[][] {
+  const days = monthDays(year, month, weekStart);
   return Array.from({ length: Math.ceil(days.length / 7) }, (_, index) => days.slice(index * 7, index * 7 + 7));
 }
 

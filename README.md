@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # SaigonOS Calendar
 
-SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch của mình, có âm lịch và ngày lễ Việt Nam. Ứng dụng chạy trên [SaigonOS](https://github.com/tynnpdhsp/SaigonOS) và được cài đặt bằng lệnh `saigonos apply`.
+SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch của mình, có âm lịch và ngày lễ Việt Nam. Ứng dụng nhắc lịch qua Telegram và gửi lịch trong ngày vào mỗi buổi sáng. Ứng dụng chạy trên [SaigonOS](https://github.com/tynnpdhsp/SaigonOS) và được cài đặt bằng lệnh `saigonos apply`.
 
 ## Yêu cầu
 
@@ -13,11 +13,11 @@ SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch của 
 Các lệnh sau tải file release, kiểm tra mã băm, build giao diện rồi cài đặt ứng dụng. File release chỉ chứa mã nguồn, nên lệnh `npm ci` tải các thư viện của giao diện từ npm. Các lệnh chạy trong môi trường conda `saigonos`:
 
 ```bash
-curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.1.0/saigonos-calendar-0.1.0.tar.gz
-curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.1.0/SHA256SUMS
+curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.2.0/saigonos-calendar-0.2.0.tar.gz
+curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.2.0/SHA256SUMS
 sha256sum --check SHA256SUMS
-tar -xzf saigonos-calendar-0.1.0.tar.gz
-cd saigonos-calendar-0.1.0
+tar -xzf saigonos-calendar-0.2.0.tar.gz
+cd saigonos-calendar-0.2.0
 npm ci
 npm run build
 saigonos apply .
@@ -51,6 +51,8 @@ Các tài khoản và các trường hợp có trong dữ liệu được trình
 
 - [Âm lịch](docs/lunar-calendar.md): quy tắc, cách tính, các nguồn đối chiếu và hàm đổi ngày âm dương.
 - [Ngày lễ và lịch nghỉ](docs/holidays.md): danh mục ngày lễ kèm căn cứ, lịch nghỉ năm 2026 và năm 2027, cách quản trị viên nhập lịch nghỉ.
+- [Sự kiện lặp lại](docs/recurrence.md): các kiểu lặp, sửa hoặc xóa riêng một lần của chuỗi, gọi qua API.
+- [Nhắc lịch](docs/reminders.md): mốc nhắc, kênh nhận, tin buổi sáng và cách Operaton gửi lời nhắc.
 - [Dữ liệu mẫu](docs/sample-data.md): lệnh tạo dữ liệu mẫu, các tài khoản và các trường hợp có trong dữ liệu.
 - [Phát hành phiên bản mới](docs/release.md): các bước phát hành dành cho maintainer.
 - [CHANGELOG.md](CHANGELOG.md): các thay đổi của từng phiên bản.

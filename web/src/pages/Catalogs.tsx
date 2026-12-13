@@ -13,10 +13,23 @@ import { ConfirmRemove, noRows, RowActions } from "../components/RowActions";
 import { useLoad } from "../hooks/useLoad";
 import type { Category, Place } from "../model/types";
 import { type CategoryUsage, categoryUsage, places, removeCategory, removePlace } from "../services/calendar";
+import { reminderLines } from "../utils/repeat.ts";
 import { matches } from "../utils/text.ts";
 
 function used(category: CategoryUsage): number {
   return category.events[0]?.count ?? 0;
+}
+
+function Lines({ values, allDay }: { values: number[]; allDay: boolean }) {
+  return (
+    <span>
+      {reminderLines(values, allDay).map((line) => (
+        <span key={line} className="detail-row">
+          {line}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 export function Catalogs(_: PageProps) {
@@ -81,6 +94,22 @@ export function Catalogs(_: PageProps) {
         </span>
       ),
     },
+    ...(narrow
+      ? []
+      : [
+          {
+            title: "Nhắc lịch",
+            key: "reminders",
+            render: (_: unknown, row: CategoryUsage) => (
+              <div className="reminder-cell">
+                <span className="muted">Có giờ:</span>
+                <Lines values={row.reminders} allDay={false} />
+                <span className="muted">Cả ngày:</span>
+                <Lines values={row.all_day_reminders} allDay />
+              </div>
+            ),
+          },
+        ]),
     { title: narrow ? "Sự kiện" : "Số sự kiện", key: "count", width: narrow ? 100 : 120, align: "right", render: (_, row) => used(row) },
     {
       title: "Thao tác",
@@ -128,7 +157,7 @@ export function Catalogs(_: PageProps) {
     <>
       <PageHead title="Danh mục" />
       <Row gutter={[16, 16]} align="top">
-        <Col xs={24} xl={10}>
+        <Col xs={24} xl={12}>
           <Panel
             title="Danh mục sự kiện"
             extra={
@@ -148,7 +177,7 @@ export function Catalogs(_: PageProps) {
             />
           </Panel>
         </Col>
-        <Col xs={24} xl={14}>
+        <Col xs={24} xl={12}>
           <Panel
             title="Địa điểm thường dùng"
             extra={

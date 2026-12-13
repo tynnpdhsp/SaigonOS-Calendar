@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { ACCOUNTS, buildPlan, renderSql } from "../scripts/sample/plan.ts";
-import { lastDay, vnDay } from "../web/src/utils/dates.ts";
+import { addDays, lastDay, parseDay, vnDay, weekday } from "../web/src/utils/dates.ts";
+import { lunarOf } from "../web/src/utils/lunarText.ts";
 import { TestDatabase } from "./support/database.ts";
 
 const DAYS = ["2026-12-13", "2027-01-31", "2027-02-01", "2028-02-29", "2027-07-15"];
@@ -41,6 +42,14 @@ test("the sample month has every case of the month view, whatever the day the co
     assert.ok(events.some((event) => !event.allDay && vnDay(event.end) > vnDay(event.start)), `${today} past midnight`);
     assert.ok(events.some((event) => vnDay(event.start).startsWith(month) && !lastDay(event.end).startsWith(month)), `${today} into next month`);
     assert.ok(events.some((event) => vnDay(event.start) === today), `${today} today`);
+    const [[series, skipped]] = plan.calendars[0]!.skips as [[string, string]];
+    const [move] = plan.calendars[0]!.moves;
+    assert.ok(events.some((event) => event.title === series && event.repeat?.kind === "week"), `${today} weekly series`);
+    assert.ok(weekday(skipped) === 0 && parseDay(skipped).day >= 8 && parseDay(skipped).day <= 14, `${today} skipped Monday`);
+    assert.ok(weekday(move!.day) === 0 && parseDay(move!.day).day >= 19 && parseDay(move!.day).day <= 25, `${today} moved Monday`);
+    assert.equal(vnDay(move!.event.start), addDays(move!.day, 1), `${today} moved to Tuesday`);
+    const full = events.find((event) => event.repeat?.kind === "lunar-month")!;
+    assert.equal(lunarOf(vnDay(full.start)).day, 15, `${today} full moon`);
     assert.deepEqual(plan.months.length, 3);
     for (const calendar of plan.calendars) {
       const used = new Set(calendar.events.map((event) => event.category));
@@ -67,7 +76,7 @@ test("the sample is written for each account, again on a second run, and nobody 
               (SELECT count(*)::int FROM categories) AS categories, (SELECT count(*)::int FROM month_notes) AS notes`,
     );
     assert.deepEqual(counts, {
-      events: calendar.events.length,
+      events: calendar.events.length + calendar.moves.length,
       places: calendar.places.length,
       categories: calendar.categories.length,
       notes: calendar.notes.length,
@@ -77,4 +86,19 @@ test("the sample is written for each account, again on a second run, and nobody 
   assert.equal(busy!.count, 5);
   const [note] = await db.as(caller("pmquang"), "SELECT content FROM month_notes WHERE month = '2026-12-01'");
   assert.match(String(note!.content), /lịch nghỉ lễ, tết/);
+  const meetings = await db.as(
+    caller("nthuong"),
+    "SELECT to_char(starts_at, 'YYYY-MM-DD HH24:MI') AS starts FROM occurrences('2026-12-01', '2027-01-01') WHERE title = 'Họp giao ban tuần'",
+  );
+  assert.deepEqual(
+    meetings.map((row) => row.starts),
+    ["2026-12-07 07:30", "2026-12-22 14:00", "2026-12-28 07:30"],
+  );
+  const [fullMoon] = await db.as(
+    caller("nthuong"),
+    "SELECT to_char(starts_at, 'YYYY-MM-DD HH24:MI') AS starts FROM occurrences('2026-12-01', '2027-01-01') WHERE title = 'Thắp hương ngày rằm'",
+  );
+  assert.equal(fullMoon!.starts, "2026-12-23 18:00");
+  assert.deepEqual(await db.as(caller("nthuong"), "SELECT morning_at::text, week_start FROM settings"), [{ morning_at: "06:30:00", week_start: 1 }]);
+  assert.deepEqual(await db.as(caller("pmquang"), "SELECT morning_at, week_start FROM settings"), [{ morning_at: null, week_start: 7 }]);
 });

@@ -63,7 +63,82 @@ BEGIN
 END
 $$;
 
+CREATE TABLE core.sent (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    channel text NOT NULL,
+    recipient text NOT NULL,
+    dedup_key text NOT NULL,
+    title text NOT NULL,
+    body text,
+    link text,
+    personal boolean NOT NULL DEFAULT false
+);
+
+CREATE FUNCTION core.check_message(dedup_key text, title text, body text, link text) RETURNS void
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+    IF dedup_key IS NULL OR length(dedup_key) NOT BETWEEN 1 AND 255 THEN
+        RAISE EXCEPTION 'Khóa chống trùng không hợp lệ';
+    END IF;
+    IF title IS NULL OR title !~ '[^[:space:]]' OR title ~ '[[:cntrl:]]' OR length(title) > 200 THEN
+        RAISE EXCEPTION 'Tiêu đề không hợp lệ';
+    END IF;
+    IF length(body) > 2000 THEN
+        RAISE EXCEPTION 'Nội dung dài quá 2000 ký tự';
+    END IF;
+    IF link !~ '^/([^/\\]|$)' OR link ~ '[[:cntrl:]]' OR length(link) > 1000 THEN
+        RAISE EXCEPTION 'Đường dẫn % không hợp lệ', quote_literal(link);
+    END IF;
+END
+$$;
+
+CREATE FUNCTION core.notify(
+    recipient text,
+    dedup_key text,
+    title text,
+    body text DEFAULT NULL,
+    link text DEFAULT NULL,
+    telegram boolean DEFAULT false,
+    telegram_personal boolean DEFAULT false
+) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+    PERFORM core.check_message(dedup_key, title, body, link);
+    INSERT INTO core.sent (channel, recipient, dedup_key, title, body, link, personal)
+    VALUES ('notify', recipient, dedup_key, title, body, link, telegram_personal);
+    RETURN gen_random_uuid();
+END
+$$;
+
+CREATE FUNCTION core.send_email(address text, dedup_key text, title text, body text DEFAULT NULL, link text DEFAULT NULL)
+RETURNS bigint
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+    found bigint;
+BEGIN
+    IF address IS NULL OR length(address) > 254 OR address !~ ('^[A-Za-z0-9.!#$%&''*+/=?^_`{|}~-]+'
+        '@[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$')
+    THEN
+        RAISE EXCEPTION 'Địa chỉ email % không hợp lệ', coalesce(quote_literal(address), 'NULL');
+    END IF;
+    PERFORM core.check_message(dedup_key, title, body, link);
+    INSERT INTO core.sent (channel, recipient, dedup_key, title, body, link)
+    VALUES ('email', address, dedup_key, title, body, link)
+    RETURNING id INTO found;
+    RETURN found;
+END
+$$;
+
 GRANT USAGE ON SCHEMA core TO authenticated, calendar, workflow;
+GRANT EXECUTE ON FUNCTION core.notify(text, text, text, text, text, boolean, boolean),
+    core.send_email(text, text, text, text, text) TO calendar, calendar_user, workflow;
+REVOKE EXECUTE ON FUNCTION core.check_message(text, text, text, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION core.audit(), core.append_only() TO calendar;
 
 CREATE SCHEMA calendar AUTHORIZATION calendar;

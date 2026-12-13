@@ -31,6 +31,24 @@ test("every day of every month from 1900 to 2100 fits in the grid", () => {
   }
 });
 
+test("the grid can start on Sunday and still holds every day of every month", () => {
+  const days = monthDays(2027, 9, 7);
+  assert.equal(days.length, GRID_CELLS);
+  assert.equal(days[0]!.key, "2027-08-29");
+  assert.equal(days[3]!.key, "2027-09-01");
+  for (let year = 1900; year <= 2100; year += 1) {
+    for (let month = 1; month <= 12; month += 1) {
+      const grid = monthDays(year, month, 7);
+      assert.equal(grid.filter((day) => day.inMonth).length, new Date(Date.UTC(year, month, 0)).getUTCDate(), `${month}/${year}`);
+      assert.equal(weekday(grid[0]!.key), 6);
+    }
+  }
+  assert.deepEqual(
+    monthWeeks(2026, 3, 7).map((week) => week.length),
+    [7, 7, 7, 7, 7, 2],
+  );
+});
+
 test("a 31-day month that starts on Sunday uses the last two cells", () => {
   const weeks = monthWeeks(2026, 3);
   assert.deepEqual(

@@ -80,3 +80,7 @@ export function shiftMonth(year: number, month: number, delta: number): { year: 
   const index = year * 12 + month - 1 + delta;
   return { year: Math.floor(index / 12), month: (index % 12) + 1 };
 }
+
+export function noticeTime(instant: string): string {
+  return `${vnTime(instant)} ${shortDate(vnDay(instant))}`;
+}

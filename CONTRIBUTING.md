@@ -44,13 +44,13 @@ Mã nguồn giao diện nằm trong thư mục `web`. File `web/index.html` là 
 | Thư mục | Nội dung |
 |---|---|
 | `app` | Thành phần gốc và danh sách trang |
-| `layout` | Menu trái, thanh trên, menu tài khoản, hộp báo hết phiên |
+| `layout` | Menu trái, thanh trên, chuông thông báo, menu tài khoản, hộp báo hết phiên |
 | `pages` | Mỗi trang một file |
 | `components` | Thành phần dùng lại, ví dụ tờ lịch tháng, hộp thêm và sửa sự kiện |
 | `hooks` | React hook dùng lại |
-| `services` | Đăng nhập bằng Keycloak, gọi API |
+| `services` | Đăng nhập bằng Keycloak, gọi API, nhận thông báo qua Centrifugo |
 | `model` | Kiểu dữ liệu, ảnh bìa và bộ màu theo mùa |
-| `utils` | Âm lịch, ngày giờ theo giờ Việt Nam, cách xếp sự kiện vào lưới tháng |
+| `utils` | Âm lịch, ngày giờ theo giờ Việt Nam, cách xếp sự kiện vào lưới tháng, cách đọc quy tắc lặp và mốc nhắc |
 | `styles` | Theme của Ant Design và CSS chung |
 
 Trang mới được thêm vào `app/routes.tsx`. Menu trái lấy tên, biểu tượng và nhóm của trang từ file này.

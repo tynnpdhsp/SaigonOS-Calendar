@@ -7,6 +7,24 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 
 ## [Chưa phát hành]
 
+## [0.2.0] - 2026-12-13
+
+### Thêm
+
+- Sự kiện lặp lại hằng ngày, hằng tuần vào các thứ đã chọn, hằng tháng, hằng năm, hằng tháng hoặc hằng năm theo âm lịch. Chuỗi lặp cứ một hoặc nhiều ngày, tuần, tháng hay năm một lần và kết thúc sau một số lần, tới một ngày hoặc không kết thúc. Lặp hằng tháng vào ngày 29, 30 hoặc 31 thì bỏ qua tháng không có ngày đó, theo RFC 5545. Lặp theo âm lịch vào ngày 30 thì tháng thiếu lùi về ngày 29. Lặp hằng năm theo âm lịch không rơi vào tháng nhuận.
+- Sửa hoặc xóa riêng một lần của chuỗi, hoặc cả chuỗi. Hàm `occurrences` trả về các lần của sự kiện trong một khoảng thời gian. Bảng `skipped_days` ghi các lần đã xóa, cột `series_id` và `replaces` ghi lần đã sửa riêng.
+- Mỗi sự kiện có tối đa 5 mốc nhắc, lấy sẵn từ mốc nhắc mặc định của danh mục. Sự kiện có giờ nhắc trước từ 0 phút tới 1 tuần. Sự kiện cả ngày nhắc vào một giờ của ngày đó hoặc của vài ngày trước. Các danh mục có sẵn nhắc trước 15 phút, riêng danh mục Ghi chú không nhắc.
+- Quy trình Operaton `calendar.reminders` chạy vào đầu mỗi phút, gửi lời nhắc tới chuông thông báo, chat Telegram riêng của người đã kết nối và email của người đã bật nhắc qua email. Lời nhắc được tính từ dữ liệu lúc gửi, nên sự kiện đã dời giờ hoặc đã xóa không còn lời nhắc cũ. Mỗi lời nhắc chỉ gửi một lần.
+- Tin buổi sáng gửi lịch trong ngày vào giờ người dùng chọn, gồm ngày âm, ngày lễ và các sự kiện, kể cả các lần của sự kiện lặp lại.
+- Chuông thông báo trên thanh trên của giao diện, nhận lời nhắc tức thời qua Centrifugo.
+- Trang Cài đặt để kết nối Telegram, chọn giờ nhận tin buổi sáng, bật nhắc qua email và chọn ngày đầu tuần của lịch tháng là thứ Hai hoặc Chủ Nhật.
+- Dữ liệu mẫu có sự kiện lặp lại, lần đã xóa, lần đã sửa riêng, mốc nhắc và cài đặt của hai tài khoản mẫu.
+- Trang tài liệu Sự kiện lặp lại và Nhắc lịch.
+
+### Thay đổi
+
+- Bấm vào một sự kiện thì mở khung chi tiết, có nút Sửa và nút Xóa, thay vì mở thẳng form sửa. Form sửa không còn nút xóa và vừa một màn hình máy tính.
+
 ## [0.1.0] - 2026-12-13
 
 ### Thêm
@@ -27,5 +45,6 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 - Lệnh `npm run sample-data` tạo hai tài khoản mẫu, một người dùng và một quản trị viên, cùng lịch của họ trong tháng trước, tháng này và tháng sau. Lịch của tháng này có đủ các trường hợp của lịch tháng. Chạy lại lệnh thì lịch được tạo lại theo ngày chạy mới.
 - Row-Level Security (RLS) cho mỗi người chỉ xem, sửa và xóa được danh mục, địa điểm, sự kiện và ghi chú của mình, kể cả khi gọi thẳng API. Các bảng này không ghi audit log, vì chỉ chủ sở hữu thay đổi được dữ liệu và dữ liệu đã xóa không được giữ lại.
 
-[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v0.1.0...HEAD
+[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.2.0
 [0.1.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.1.0

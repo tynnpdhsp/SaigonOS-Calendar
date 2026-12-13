@@ -32,7 +32,7 @@ Chạy lại lệnh thì mật khẩu được đặt lại, lịch của hai t�
 
 ## Lịch của tài khoản nthuong
 
-Lịch có 27 sự kiện trong tháng trước, tháng chạy lệnh và tháng sau. Sự kiện được xếp theo ngày trong tháng, từ ngày 2 đến ngày 25, nên lịch hợp lệ với mọi tháng. Tài khoản có bốn danh mục mặc định, danh mục Học tập do người dùng tự thêm và 8 địa điểm thường dùng.
+Lịch có 31 sự kiện trong tháng trước, tháng chạy lệnh và tháng sau, trong đó 6 sự kiện lặp lại và 12 sự kiện có mốc nhắc. Sự kiện được xếp theo ngày trong tháng, từ ngày 2 đến ngày 25, nên lịch hợp lệ với mọi tháng. Tài khoản có bốn danh mục mặc định, danh mục Học tập do người dùng tự thêm, 8 địa điểm thường dùng và nhận tin buổi sáng lúc 06:30.
 
 Lịch của tháng chạy lệnh có các trường hợp sau:
 
@@ -44,7 +44,10 @@ Lịch của tháng chạy lệnh có các trường hợp sau:
 - Sự kiện có tên dài ngày 22. Sự kiện ngày 5 và ngày 10 có ghi chú.
 - Ngày chạy lệnh có sự kiện "Gửi kế hoạch cho phòng Tổ chức".
 - Ghi chú cho tháng có ba dòng. Tháng sau cũng có ghi chú.
+- Chuỗi "Họp giao ban tuần" lặp mỗi thứ Hai lúc 07:30. Lần vào thứ Hai đầu tiên từ ngày 8 đã bị xóa. Lần vào thứ Hai đầu tiên từ ngày 19 được sửa riêng, dời sang 14:00 thứ Ba.
+- "Thắp hương ngày rằm" lặp ngày 15 âm lịch hằng tháng. "Giỗ ông nội" ngày 24 lặp hằng năm theo âm lịch.
+- "Hạn nộp báo cáo tháng" lặp ngày 25 hằng tháng, "Sinh nhật mẹ" lặp hằng năm, "Lớp kỹ năng mềm" lặp mỗi thứ Tư từ đầu tháng và dừng sau 6 lần.
 
 ## Lịch của tài khoản pmquang
 
-Tài khoản có 4 sự kiện và ghi chú cho tháng chạy lệnh. Tài khoản có role `calendar.quan-tri` nên thấy trang Lịch nghỉ lễ, tết để nhập lịch nghỉ, như ở trang [Ngày lễ và lịch nghỉ](holidays.md#lịch-nghỉ).
+Tài khoản có 5 sự kiện và ghi chú cho tháng chạy lệnh. Sự kiện "Sinh hoạt chi bộ" lặp ngày 3 hằng tháng. Lịch tháng của tài khoản bắt đầu tuần từ Chủ Nhật. Tài khoản có role `calendar.quan-tri` nên thấy trang Lịch nghỉ lễ, tết để nhập lịch nghỉ, như ở trang [Ngày lễ và lịch nghỉ](holidays.md#lịch-nghỉ).

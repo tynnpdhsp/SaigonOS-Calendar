@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { TestDatabase } from "./support/database.ts";
 
-const PERSONAL_TABLES = ["categories", "events", "month_notes", "places"];
+const PERSONAL_TABLES = ["categories", "events", "month_notes", "places", "settings", "skipped_days"];
 const REFERENCE_TABLES = ["holidays", "lunar_months", "solar_terms"];
+const STATE_TABLES = ["reminder_runs"];
 
 let db: TestDatabase;
 
@@ -24,14 +25,14 @@ test("every table has row-level security", async () => {
   assert.deepEqual(rows, []);
 });
 
-test("personal and reference tables stay out of the audit log and every other table writes to it", async () => {
+test("personal, reference and state tables stay out of the audit log and every other table writes to it", async () => {
   const rows = await db.superuser(
     `SELECT c.relname AS name, EXISTS (SELECT FROM pg_trigger AS t WHERE t.tgrelid = c.oid AND t.tgname = 'audit') AS audited
      FROM pg_class AS c JOIN pg_namespace AS n ON n.oid = c.relnamespace
      WHERE n.nspname = 'calendar' AND c.relkind = 'r' ORDER BY c.relname`,
   );
   for (const row of rows) {
-    const quiet = [...PERSONAL_TABLES, ...REFERENCE_TABLES].includes(String(row.name));
+    const quiet = [...PERSONAL_TABLES, ...REFERENCE_TABLES, ...STATE_TABLES].includes(String(row.name));
     assert.equal(row.audited, !quiet, String(row.name));
   }
 });
@@ -46,6 +47,23 @@ test("the api role only reads the reference tables", async () => {
     rows.map((row) => `${row.table_name} ${row.privilege_type}`),
     REFERENCE_TABLES.map((table) => `${table} SELECT`),
   );
+});
+
+test("the api role has no privilege on the state tables", async () => {
+  const rows = await db.superuser(
+    `SELECT table_name, privilege_type FROM information_schema.role_table_grants
+     WHERE grantee = 'calendar_user' AND table_schema = 'calendar' AND table_name = ANY ($1)`,
+    [STATE_TABLES],
+  );
+  assert.deepEqual(rows, []);
+});
+
+test("the workflow role runs only the reminder step", async () => {
+  const rows = await db.superuser(
+    `SELECT p.oid::regprocedure::text AS name FROM pg_proc AS p JOIN pg_namespace AS n ON n.oid = p.pronamespace
+     WHERE n.nspname = 'calendar' AND has_function_privilege('workflow', p.oid, 'EXECUTE')`,
+  );
+  assert.deepEqual(rows, [{ name: "send_reminders(jsonb)" }]);
 });
 
 test("the api role cannot truncate, reference or add triggers to any table", async () => {
@@ -72,7 +90,7 @@ test("the api role can call only the functions that the api needs", async () => 
   );
   assert.deepEqual(
     rows.map((row) => row.name),
-    ["holidays_between", "lunar_date", "prepare_calendar", "save_month_note", "solar_date"],
+    ["holidays_between", "lunar_date", "occurrences", "prepare_calendar", "repeat_days", "save_month_note", "save_settings", "solar_date"],
   );
 });
 

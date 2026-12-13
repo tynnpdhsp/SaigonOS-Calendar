@@ -15,6 +15,11 @@ const CONSTRAINTS: [RegExp, string][] = [
   [/"days_off_pkey"/, "Ngày này đã có trong lịch nghỉ."],
   [/"event_category" on table "events"/, "Danh mục này còn sự kiện nên chưa xóa được. Hãy chuyển các sự kiện sang danh mục khác trước."],
   [/"event_period"/, "Thời điểm kết thúc phải sau thời điểm bắt đầu. Một sự kiện kéo dài tối đa 366 ngày."],
+  [/"event_repeat_until"/, "Ngày kết thúc lặp lại phải từ ngày bắt đầu trở đi."],
+  [/"event_weekday"/, "Ngày bắt đầu phải là một trong các ngày đã chọn trong tuần."],
+  [/"(event|category|category_all_day)_reminders"/, "Mỗi sự kiện có tối đa 5 mốc nhắc, sớm nhất là 1 tuần trước khi bắt đầu."],
+  [/"skipped_day_key"/, "Lần này của chuỗi đã được xóa trước đó."],
+  [/"setting_email"/, "Email của tài khoản không dùng được để gửi lời nhắc."],
 ];
 
 const DATABASE: [RegExp, string][] = [

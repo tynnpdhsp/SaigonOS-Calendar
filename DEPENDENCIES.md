@@ -22,6 +22,15 @@ Các thư viện này được npm tải về và đóng gói vào giao diện k
 | @babel/runtime | 8.1.7 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@babel/runtime/v/8.1.7 |
 | @emotion/hash | 0.8.0 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@emotion/hash/v/0.8.0 |
 | @emotion/unitless | 0.7.5 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@emotion/unitless/v/0.7.5 |
+| @protobufjs/aspromise | 1.1.2 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@protobufjs/aspromise/v/1.1.2 |
+| @protobufjs/base64 | 1.1.2 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@protobufjs/base64/v/1.1.2 |
+| @protobufjs/codegen | 2.0.5 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@protobufjs/codegen/v/2.0.5 |
+| @protobufjs/eventemitter | 1.1.1 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@protobufjs/eventemitter/v/1.1.1 |
+| @protobufjs/fetch | 1.1.1 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@protobufjs/fetch/v/1.1.1 |
+| @protobufjs/float | 1.0.2 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@protobufjs/float/v/1.0.2 |
+| @protobufjs/path | 1.1.2 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@protobufjs/path/v/1.1.2 |
+| @protobufjs/pool | 1.1.0 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@protobufjs/pool/v/1.1.0 |
+| @protobufjs/utf8 | 1.1.2 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@protobufjs/utf8/v/1.1.2 |
 | @rc-component/async-validator | 6.0.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@rc-component/async-validator/v/6.0.1 |
 | @rc-component/cascader | 1.26.0 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@rc-component/cascader/v/1.26.0 |
 | @rc-component/checkbox | 2.0.0 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@rc-component/checkbox/v/2.0.0 |
@@ -65,14 +74,19 @@ Các thư viện này được npm tải về và đóng gói vào giao diện k
 | @rc-component/upload | 1.1.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@rc-component/upload/v/1.1.1 |
 | @rc-component/util | 1.14.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@rc-component/util/v/1.14.1 |
 | @rc-component/virtual-list | 1.6.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@rc-component/virtual-list/v/1.6.1 |
+| @types/node | 24.19.5 | MIT | Khai báo kiểu cho các API của Node.js | https://www.npmjs.com/package/@types/node/v/24.19.5 |
 | antd | 6.7.3 | MIT | Thành phần giao diện như bảng, form, menu và hộp thoại | https://www.npmjs.com/package/antd/v/6.7.3 |
+| centrifuge | 5.8.0 | MIT | Kết nối Centrifugo để nhận thông báo tức thời | https://www.npmjs.com/package/centrifuge/v/5.8.0 |
 | clsx | 2.1.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/clsx/v/2.1.1 |
 | compute-scroll-into-view | 3.2.2 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/compute-scroll-into-view/v/3.2.2 |
 | csstype | 3.2.4 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/csstype/v/3.2.4 |
 | dayjs | 1.11.23 | MIT | Định dạng ngày giờ theo tiếng Việt cho các thành phần của Ant Design | https://www.npmjs.com/package/dayjs/v/1.11.23 |
+| events | 3.3.0 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/events/v/3.3.0 |
 | is-mobile | 5.0.0 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/is-mobile/v/5.0.0 |
 | json2mq | 0.2.0 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/json2mq/v/0.2.0 |
 | keycloak-js | 26.2.5 | Apache-2.0 | Đăng nhập bằng Keycloak theo luồng Authorization Code với PKCE | https://www.npmjs.com/package/keycloak-js/v/26.2.5 |
+| long | 5.3.2 | Apache-2.0 | Phụ thuộc gián tiếp | https://www.npmjs.com/package/long/v/5.3.2 |
+| protobufjs | 7.6.6 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/protobufjs/v/7.6.6 |
 | react | 19.3.1 | MIT | Thư viện dựng giao diện | https://www.npmjs.com/package/react/v/19.3.1 |
 | react-dom | 19.3.1 | MIT | Hiển thị giao diện React trong trình duyệt | https://www.npmjs.com/package/react-dom/v/19.3.1 |
 | react-is | 19.3.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/react-is/v/19.3.1 |
@@ -81,6 +95,7 @@ Các thư viện này được npm tải về và đóng gói vào giao diện k
 | string-convert | 0.2.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/string-convert/v/0.2.1 |
 | stylis | 4.4.0 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/stylis/v/4.4.0 |
 | throttle-debounce | 5.0.2 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/throttle-debounce/v/5.0.2 |
+| undici-types | 7.24.6 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/undici-types/v/7.24.6 |
 
 ## Công cụ phát triển
 
@@ -88,7 +103,6 @@ Các công cụ này chỉ dùng khi phát triển và khi chạy CI. Chúng kh�
 
 | Công cụ | Phiên bản | Giấy phép | Mô tả | Nguồn |
 |---|---|---|---|---|
-| @types/node | 24.19.5 | MIT | Khai báo kiểu cho các API của Node.js | https://www.npmjs.com/package/@types/node/v/24.19.5 |
 | @types/pg | 8.23.1 | MIT | Khai báo kiểu cho thư viện pg | https://www.npmjs.com/package/@types/pg/v/8.23.1 |
 | @types/react | 19.3.3 | MIT | Khai báo kiểu cho React | https://www.npmjs.com/package/@types/react/v/19.3.3 |
 | @types/react-dom | 19.3.0 | MIT | Khai báo kiểu cho React DOM | https://www.npmjs.com/package/@types/react-dom/v/19.3.0 |

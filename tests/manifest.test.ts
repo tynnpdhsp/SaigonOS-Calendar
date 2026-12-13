@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 interface Rule {
@@ -12,6 +12,7 @@ interface Rule {
 interface Manifest {
   name: string;
   version: string;
+  processes?: string;
   roles: { name: string; description: string }[];
   access: Rule[];
 }
@@ -47,4 +48,14 @@ test("every api call needs one of the roles of the app", () => {
   for (const rule of manifest.access) {
     assert.ok(rule.roles.every((role) => ROLES.includes(role)), JSON.stringify(rule));
   }
+});
+
+test("the reminder process runs at the start of every minute and calls the reminder step of the app", () => {
+  assert.equal(manifest.processes, "processes");
+  const file = new URL("../processes/reminders.bpmn", import.meta.url);
+  assert.ok(existsSync(file));
+  const bpmn = readFileSync(file, "utf8");
+  assert.match(bpmn, /<bpmn:timeCycle>0 \* \* \* \* \?<\/bpmn:timeCycle>/);
+  assert.match(bpmn, /<operaton:property name="function" value="calendar\.send_reminders" \/>/);
+  assert.match(bpmn, /operaton:historyTimeToLive="P1D"/);
 });

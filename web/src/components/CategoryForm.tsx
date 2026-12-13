@@ -5,6 +5,7 @@ import { CATEGORY_COLORS } from "../model/colors";
 import type { Category } from "../model/types";
 import { saveCategory } from "../services/calendar";
 import { ColorPicker } from "./ColorPicker";
+import { ReminderPicker } from "./ReminderPicker";
 
 interface Props {
   category?: Category;
@@ -22,7 +23,12 @@ export function CategoryForm({ category, onClose, onSaved }: Props) {
   async function save(values: Omit<Category, "id">) {
     setBusy(true);
     try {
-      await saveCategory(category?.id, { name: values.name.trim(), color: values.color });
+      await saveCategory(category?.id, {
+        name: values.name.trim(),
+        color: values.color,
+        reminders: values.reminders,
+        all_day_reminders: values.all_day_reminders,
+      });
       message.success(category ? "Đã lưu danh mục." : "Đã thêm danh mục.");
       onSaved();
     } catch (error) {
@@ -36,7 +42,7 @@ export function CategoryForm({ category, onClose, onSaved }: Props) {
     <Modal
       open
       title={category ? "Sửa danh mục" : "Thêm danh mục"}
-      width={520}
+      width={600}
       okText={category ? "Lưu thay đổi" : "Thêm danh mục"}
       cancelText="Đóng"
       confirmLoading={busy}
@@ -48,7 +54,12 @@ export function CategoryForm({ category, onClose, onSaved }: Props) {
         form={form}
         layout="vertical"
         requiredMark={false}
-        initialValues={{ name: category?.name ?? "", color: category?.color ?? CATEGORY_COLORS[0]!.value }}
+        initialValues={{
+          name: category?.name ?? "",
+          color: category?.color ?? CATEGORY_COLORS[0]!.value,
+          reminders: category?.reminders ?? [15],
+          all_day_reminders: category?.all_day_reminders ?? [],
+        }}
         onFinish={save}
       >
         <Form.Item
@@ -71,6 +82,15 @@ export function CategoryForm({ category, onClose, onSaved }: Props) {
           <span className="time-sample">
             <strong style={{ color }}>08:00</strong> Sự kiện có giờ
           </span>
+        </div>
+        <p className="form-section">Nhắc lịch có sẵn khi thêm sự kiện vào danh mục này</p>
+        <div className="form-row two">
+          <Form.Item name="reminders" label="Sự kiện có giờ">
+            <ReminderPicker allDay={false} />
+          </Form.Item>
+          <Form.Item name="all_day_reminders" label="Sự kiện cả ngày">
+            <ReminderPicker allDay />
+          </Form.Item>
         </div>
       </Form>
     </Modal>

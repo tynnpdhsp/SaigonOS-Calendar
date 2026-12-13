@@ -126,6 +126,7 @@ export class KeycloakAdmin {
 export interface Person {
   id: string;
   username: string;
+  password: string;
   token: string;
 }
 
@@ -158,7 +159,7 @@ export class TemporaryUsers {
       const mapped = await this.keycloak.call("POST", `/users/${id}/role-mappings/realm`, found);
       assert.equal(mapped.status, 204, await mapped.text());
     }
-    return { id, username, token: await login(username, password) };
+    return { id, username, password, token: await login(username, password) };
   }
 
   async removeAll(): Promise<void> {

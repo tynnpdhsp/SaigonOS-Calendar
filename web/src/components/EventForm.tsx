@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
-import { DeleteOutlined } from "@ant-design/icons";
-import { App, AutoComplete, Button, Checkbox, DatePicker, Form, Input, Modal, Popconfirm, Select, TimePicker } from "antd";
+import { App, AutoComplete, Button, Checkbox, DatePicker, Form, Input, InputNumber, Modal, Select, TimePicker } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { useRef, useState } from "react";
-import type { CalendarEvent, Category, EventInput, Place } from "../model/types";
-import { addEvent, changeEvent, removeEvent } from "../services/calendar";
-import { addDays, lastDay, vnDay, vnInstant, vnTime } from "../utils/dates.ts";
+import type { CalendarEvent, Category, EventInput, Place, Repeat } from "../model/types";
+import { addEvent, changeEvent, changeOnce } from "../services/calendar";
+import { addDays, daysBetween, lastDay, longDate, shortDate, SHORT_WEEKDAYS, vnDay, vnInstant, vnTime } from "../utils/dates.ts";
+import { firstOn, isoWeekday, REPEATS, repeatText, weekdayOrder } from "../utils/repeat.ts";
 import { matches } from "../utils/text.ts";
+import { ReminderPicker } from "./ReminderPicker";
 
 export interface Draft {
   day: string;
   event?: CalendarEvent;
+  mode?: "once" | "series";
 }
+
+type Ending = "never" | "count" | "until";
 
 interface Values {
   title: string;
@@ -21,6 +25,13 @@ interface Values {
   start_time: Dayjs;
   end_day: Dayjs;
   end_time: Dayjs;
+  repeat: Repeat | "none";
+  repeat_every: number;
+  repeat_weekdays: number[];
+  ending: Ending;
+  repeat_count: number;
+  repeat_until?: Dayjs;
+  reminders: number[];
   place?: string;
   note?: string;
 }
@@ -29,12 +40,14 @@ interface Props {
   draft: Draft;
   categories: Category[];
   places: Place[];
+  weekStart: number;
   onClose: () => void;
   onSaved: () => void;
 }
 
 const DAY_FORMAT = "DD/MM/YYYY";
 const TIME_FORMAT = "HH:mm";
+const KEY_FORMAT = "YYYY-MM-DD";
 const LONGEST = 366 * 86_400_000;
 
 function at(day: string, time: string): Dayjs {
@@ -45,9 +58,21 @@ function moment(day: Dayjs, time: Dayjs): Dayjs {
   return day.hour(time.hour()).minute(time.minute()).second(0).millisecond(0);
 }
 
-function initial({ day, event }: Draft, categories: Category[]): Values {
+function defaults(category: Category | undefined, allDay: boolean): number[] {
+  return (allDay ? category?.all_day_reminders : category?.reminders) ?? [];
+}
+
+function initial({ day, event, mode }: Draft, categories: Category[]): Values {
+  const rule = {
+    repeat: "none" as const,
+    repeat_every: 1,
+    repeat_weekdays: [isoWeekday(day)],
+    ending: "never" as Ending,
+    repeat_count: 10,
+  };
   if (!event) {
     return {
+      ...rule,
       title: "",
       category_id: categories[0]?.id,
       all_day: false,
@@ -55,11 +80,22 @@ function initial({ day, event }: Draft, categories: Category[]): Values {
       start_time: at(day, "08:00"),
       end_day: dayjs(day),
       end_time: at(day, "09:00"),
+      reminders: defaults(categories[0], false),
     };
   }
   const start = vnDay(event.starts_at);
   const end = event.all_day ? lastDay(event.ends_at) : vnDay(event.ends_at);
+  const repeating = event.repeat !== null && mode !== "once";
   return {
+    ...rule,
+    ...(repeating && {
+      repeat: event.repeat!,
+      repeat_every: event.repeat_every,
+      repeat_weekdays: event.repeat_weekdays ?? rule.repeat_weekdays,
+      ending: event.repeat_count ? "count" : event.repeat_until ? "until" : "never",
+      repeat_count: event.repeat_count ?? rule.repeat_count,
+      repeat_until: event.repeat_until ? dayjs(event.repeat_until) : undefined,
+    }),
     title: event.title,
     category_id: event.category_id,
     all_day: event.all_day,
@@ -67,36 +103,65 @@ function initial({ day, event }: Draft, categories: Category[]): Values {
     start_time: at(start, event.all_day ? "08:00" : vnTime(event.starts_at)),
     end_day: dayjs(end),
     end_time: at(end, event.all_day ? "09:00" : vnTime(event.ends_at)),
+    reminders: event.reminders,
     place: event.place ?? undefined,
     note: event.note ?? undefined,
   };
 }
 
+function firstDay(values: Values): string {
+  const start = values.start_day.format(KEY_FORMAT);
+  return values.repeat === "week" && values.repeat_weekdays.length > 0 ? firstOn(start, values.repeat_weekdays) : start;
+}
+
 function toInput(values: Values): EventInput {
-  const start = values.start_day.format("YYYY-MM-DD");
-  const end = values.end_day.format("YYYY-MM-DD");
+  const repeating = values.repeat !== "none";
+  const first = firstDay(values);
+  const shift = daysBetween(values.start_day.format(KEY_FORMAT), first);
+  const end = addDays(values.end_day.format(KEY_FORMAT), shift);
   return {
     category_id: values.category_id!,
     title: values.title.trim(),
     all_day: values.all_day,
-    starts_at: values.all_day ? vnInstant(start) : vnInstant(start, values.start_time.format(TIME_FORMAT)),
+    starts_at: values.all_day ? vnInstant(first) : vnInstant(first, values.start_time.format(TIME_FORMAT)),
     ends_at: values.all_day ? vnInstant(addDays(end, 1)) : vnInstant(end, values.end_time.format(TIME_FORMAT)),
     place: values.place?.trim() || null,
     note: values.note?.trim() || null,
+    repeat: repeating ? (values.repeat as Repeat) : null,
+    repeat_every: repeating ? values.repeat_every : 1,
+    repeat_weekdays: values.repeat === "week" ? [...values.repeat_weekdays].sort((a, b) => a - b) : null,
+    repeat_count: repeating && values.ending === "count" ? values.repeat_count : null,
+    repeat_until: repeating && values.ending === "until" && values.repeat_until ? values.repeat_until.format(KEY_FORMAT) : null,
+    reminders: values.reminders,
   };
 }
 
-export function EventForm({ draft, categories, places, onClose, onSaved }: Props) {
+export function EventForm({ draft, categories, places, weekStart, onClose, onSaved }: Props) {
   const { message } = App.useApp();
   const [form] = Form.useForm<Values>();
   const [busy, setBusy] = useState(false);
   const start = initial(draft, categories);
-  const allDay = Form.useWatch("all_day", form) ?? start.all_day;
+  const watched = Form.useWatch((all: Values) => all, form);
+  const values = { ...start, ...watched };
   const length = useRef(moment(start.end_day, start.end_time).diff(moment(start.start_day, start.start_time)));
+  const touched = useRef(false);
   const editing = draft.event !== undefined;
+  const once = draft.mode === "once";
+  const series = draft.mode === "series";
+  const unit = REPEATS.find((item) => item.value === values.repeat)?.unit ?? "";
 
   function changed(change: Partial<Values>) {
     const value = (name: "start_day" | "start_time" | "end_day" | "end_time") => form.getFieldValue(name) as Dayjs;
+    if (change.reminders) {
+      touched.current = true;
+    }
+    if (!touched.current && (change.all_day !== undefined || (change.category_id !== undefined && !editing))) {
+      const category = categories.find((item) => item.id === form.getFieldValue("category_id"));
+      form.setFieldsValue({ reminders: defaults(category, form.getFieldValue("all_day") as boolean) });
+    }
+    if (change.repeat === "week" && (form.getFieldValue("repeat_weekdays") as number[]).length === 0) {
+      form.setFieldsValue({ repeat_weekdays: [isoWeekday(value("start_day").format(KEY_FORMAT))] });
+    }
     if (change.start_day || change.start_time) {
       const to = moment(value("start_day"), value("start_time")).add(length.current, "millisecond");
       form.setFieldsValue({ end_day: to.startOf("day"), end_time: to });
@@ -109,12 +174,12 @@ export function EventForm({ draft, categories, places, onClose, onSaved }: Props
   }
 
   function period(): Promise<void> {
-    const values = form.getFieldsValue();
-    if (!values.start_day || !values.end_day || (!values.all_day && (!values.start_time || !values.end_time))) {
+    const current = form.getFieldsValue();
+    if (!current.start_day || !current.end_day || (!current.all_day && (!current.start_time || !current.end_time))) {
       return Promise.resolve();
     }
-    const from = values.all_day ? values.start_day.startOf("day") : moment(values.start_day, values.start_time);
-    const to = values.all_day ? values.end_day.startOf("day").add(1, "day") : moment(values.end_day, values.end_time);
+    const from = current.all_day ? current.start_day.startOf("day") : moment(current.start_day, current.start_time);
+    const to = current.all_day ? current.end_day.startOf("day").add(1, "day") : moment(current.end_day, current.end_time);
     if (!to.isAfter(from)) {
       return Promise.reject(new Error("Thời điểm kết thúc phải sau thời điểm bắt đầu"));
     }
@@ -124,16 +189,20 @@ export function EventForm({ draft, categories, places, onClose, onSaved }: Props
     return Promise.resolve();
   }
 
-  async function save(values: Values) {
+  function until(_: unknown, value: Dayjs | undefined): Promise<void> {
+    const current = form.getFieldsValue();
+    if (!value || current.ending !== "until") {
+      return Promise.resolve();
+    }
+    const first = firstDay({ ...start, ...current });
+    return value.format(KEY_FORMAT) < first ? Promise.reject(new Error(`Hãy chọn từ ngày ${shortDate(first)} trở đi`)) : Promise.resolve();
+  }
+
+  async function run(action: () => Promise<unknown>, done: string) {
     setBusy(true);
     try {
-      if (draft.event) {
-        await changeEvent(draft.event.id, toInput(values));
-        message.success("Đã lưu thay đổi của sự kiện.");
-      } else {
-        await addEvent(toInput(values));
-        message.success("Đã thêm sự kiện.");
-      }
+      await action();
+      message.success(done);
       onSaved();
     } catch (error) {
       message.error((error as Error).message);
@@ -142,16 +211,15 @@ export function EventForm({ draft, categories, places, onClose, onSaved }: Props
     }
   }
 
-  async function drop() {
-    setBusy(true);
-    try {
-      await removeEvent(draft.event!.id);
-      message.success("Đã xóa sự kiện.");
-      onSaved();
-    } catch (error) {
-      message.error((error as Error).message);
-    } finally {
-      setBusy(false);
+  function save(submitted: Values) {
+    const input = toInput({ ...start, ...submitted });
+    const event = draft.event;
+    if (!event) {
+      void run(() => addEvent(input), "Đã thêm sự kiện.");
+    } else if (once) {
+      void run(() => changeOnce(event.id, draft.day, input), "Đã lưu thay đổi cho lần này.");
+    } else {
+      void run(() => changeEvent(event.id, input), series ? "Đã lưu thay đổi của cả chuỗi." : "Đã lưu thay đổi của sự kiện.");
     }
   }
 
@@ -173,20 +241,6 @@ export function EventForm({ draft, categories, places, onClose, onSaved }: Props
 
   const footer = (
     <div className="modal-actions">
-      {editing && (
-        <Popconfirm
-          title="Xóa sự kiện này?"
-          description="Sự kiện đã xóa không khôi phục được."
-          okText="Xóa"
-          cancelText="Không xóa"
-          okButtonProps={{ danger: true }}
-          onConfirm={() => void drop()}
-        >
-          <Button danger icon={<DeleteOutlined />} disabled={busy}>
-            Xóa
-          </Button>
-        </Popconfirm>
-      )}
       <span className="spacer" />
       <Button onClick={onClose}>Đóng</Button>
       <Button type="primary" loading={busy} onClick={() => form.submit()}>
@@ -195,8 +249,24 @@ export function EventForm({ draft, categories, places, onClose, onSaved }: Props
     </div>
   );
 
+  const title = once ? "Sửa một lần của chuỗi" : series ? "Sửa cả chuỗi sự kiện" : editing ? "Sửa sự kiện" : "Thêm sự kiện";
+  const first = firstDay(values);
+  const summary = values.repeat === "none" ? "" : repeatText({ ...toInput(values), repeat_every: values.repeat_every || 1 }, first);
+  const moved = values.repeat === "week" && first !== values.start_day.format(KEY_FORMAT);
+
   return (
-    <Modal open title={editing ? "Sửa sự kiện" : "Thêm sự kiện"} width={600} footer={footer} onCancel={onClose} destroyOnHidden>
+    <Modal
+      open
+      title={title}
+      width={720}
+      footer={footer}
+      onCancel={onClose}
+      destroyOnHidden
+      className="event-form"
+      style={{ top: 24 }}
+      styles={{ body: { maxHeight: "calc(100vh - 168px)", overflowY: "auto", paddingInlineEnd: 6 } }}
+    >
+      {once && <p className="form-note">Thay đổi chỉ áp dụng cho lần ngày {shortDate(draft.day)}. Các lần khác của chuỗi vẫn giữ nguyên.</p>}
       <Form form={form} layout="vertical" requiredMark={false} initialValues={start} onValuesChange={changed} onFinish={save}>
         <Form.Item
           name="title"
@@ -226,27 +296,90 @@ export function EventForm({ draft, categories, places, onClose, onSaved }: Props
             <Checkbox className="all-day">Cả ngày</Checkbox>
           </Form.Item>
         </div>
-        {allDay ? (
+        {values.all_day ? (
           <div className="form-row two">
             {startDay("Từ ngày")}
             {endDay("Đến ngày")}
           </div>
         ) : (
+          <div className="form-row four">
+            {startDay("Ngày bắt đầu")}
+            <Form.Item name="start_time" label="Giờ bắt đầu" rules={[{ required: true, message: "Hãy chọn giờ bắt đầu" }]}>
+              <TimePicker format={TIME_FORMAT} minuteStep={5} allowClear={false} needConfirm={false} className="full" />
+            </Form.Item>
+            {endDay("Ngày kết thúc")}
+            <Form.Item name="end_time" label="Giờ kết thúc" rules={[{ required: true, message: "Hãy chọn giờ kết thúc" }]}>
+              <TimePicker format={TIME_FORMAT} minuteStep={5} allowClear={false} needConfirm={false} className="full" />
+            </Form.Item>
+          </div>
+        )}
+        {!once && (
           <>
-            <div className="form-row two">
-              {startDay("Ngày bắt đầu")}
-              <Form.Item name="start_time" label="Giờ bắt đầu" rules={[{ required: true, message: "Hãy chọn giờ bắt đầu" }]}>
-                <TimePicker format={TIME_FORMAT} minuteStep={5} allowClear={false} needConfirm={false} className="full" />
+            <div className="form-row">
+              <Form.Item name="repeat" label="Lặp lại">
+                <Select options={[{ value: "none", label: "Không lặp lại" }, ...REPEATS.map(({ value, label }) => ({ value, label }))]} />
               </Form.Item>
+              {values.repeat !== "none" && (
+                <>
+                  <Form.Item name="repeat_every" label="Lặp lại sau mỗi" rules={[{ required: true, message: "Hãy nhập số từ 1 đến 99" }]}>
+                    <InputNumber min={1} max={99} precision={0} suffix={unit} className="full" />
+                  </Form.Item>
+                  <Form.Item name="ending" label="Kết thúc">
+                    <Select
+                      options={[
+                        { value: "never", label: "Không kết thúc" },
+                        { value: "count", label: "Sau một số lần" },
+                        { value: "until", label: "Đến một ngày" },
+                      ]}
+                    />
+                  </Form.Item>
+                </>
+              )}
             </div>
-            <div className="form-row two">
-              {endDay("Ngày kết thúc")}
-              <Form.Item name="end_time" label="Giờ kết thúc" rules={[{ required: true, message: "Hãy chọn giờ kết thúc" }]}>
-                <TimePicker format={TIME_FORMAT} minuteStep={5} allowClear={false} needConfirm={false} className="full" />
-              </Form.Item>
-            </div>
+            {values.repeat !== "none" && (values.repeat === "week" || values.ending !== "never") && (
+              <div className="form-row">
+                {values.repeat === "week" ? (
+                  <Form.Item
+                    name="repeat_weekdays"
+                    label="Vào các ngày"
+                    className="span-two"
+                    rules={[{ type: "array", min: 1, message: "Hãy chọn ít nhất một ngày trong tuần" }]}
+                  >
+                    <Checkbox.Group
+                      className="weekday-picks"
+                      options={weekdayOrder(weekStart).map((value) => ({ value, label: SHORT_WEEKDAYS[value - 1] }))}
+                    />
+                  </Form.Item>
+                ) : (
+                  <span className="span-two" />
+                )}
+                {values.ending === "count" && (
+                  <Form.Item name="repeat_count" label="Số lần" rules={[{ required: true, message: "Hãy nhập số từ 2 đến 999" }]}>
+                    <InputNumber min={2} max={999} precision={0} suffix="lần" className="full" />
+                  </Form.Item>
+                )}
+                {values.ending === "until" && (
+                  <Form.Item
+                    name="repeat_until"
+                    label="Đến hết ngày"
+                    dependencies={["start_day", "repeat_weekdays", "ending"]}
+                    rules={[{ required: true, message: "Hãy chọn ngày kết thúc lặp lại" }, { validator: until }]}
+                  >
+                    <DatePicker format={DAY_FORMAT} allowClear={false} className="full" />
+                  </Form.Item>
+                )}
+              </div>
+            )}
+            {summary && (
+              <p className="repeat-summary">
+                {summary}.{moved && ` Lần đầu vào ${longDate(first).replace("Thứ", "thứ")}.`}
+              </p>
+            )}
           </>
         )}
+        <Form.Item name="reminders" label="Nhắc lịch">
+          <ReminderPicker allDay={values.all_day} />
+        </Form.Item>
         <Form.Item name="place" label="Địa điểm" rules={[{ max: 300, message: "Địa điểm dài tối đa 300 ký tự" }]}>
           <AutoComplete
             options={places.map((place) => ({
@@ -264,7 +397,7 @@ export function EventForm({ draft, categories, places, onClose, onSaved }: Props
           />
         </Form.Item>
         <Form.Item name="note" label="Ghi chú" rules={[{ max: 4000, message: "Ghi chú dài tối đa 4000 ký tự" }]}>
-          <Input.TextArea autoSize={{ minRows: 3, maxRows: 8 }} maxLength={4000} />
+          <Input.TextArea autoSize={{ minRows: 2, maxRows: 6 }} maxLength={4000} />
         </Form.Item>
       </Form>
     </Modal>
