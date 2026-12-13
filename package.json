@@ -11,6 +11,7 @@
     "build": "vite build",
     "deps": "node scripts/dependencies.ts",
     "lunar-table": "node scripts/lunar-table.ts",
+    "sample-data": "node scripts/sample-data.ts",
     "typecheck": "tsc && tsc -p web",
     "test": "node --test tests/*.test.ts",
     "test:integration": "node --test --test-concurrency=1 tests/integration/*.test.ts"
