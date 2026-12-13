@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { TestDatabase } from "./support/database.ts";
 
 const ROOT = new URL("../", import.meta.url);
 const LICENCE_LINE = `<!-- ${["SPDX", "License", "Identifier"].join("-")}: Apache-2.0 -->`;
@@ -66,6 +67,26 @@ test("every page ends with a single newline", () => {
   for (const page of PAGES) {
     const text = read(page);
     assert.ok(text.endsWith("\n") && !text.endsWith("\n\n"), page);
+  }
+});
+
+test("the holidays page lists every holiday and every day off of the database with its basis", async () => {
+  const db = await TestDatabase.create();
+  try {
+    const rows = tableRows("docs/holidays.md");
+    const holidays = await db.superuser("SELECT name, basis FROM calendar.holidays");
+    for (const holiday of holidays) {
+      assert.ok(rows.some((cells) => cells[1] === holiday.name && cells[5] === holiday.basis), String(holiday.name));
+    }
+    const days = await db.superuser("SELECT to_char(day, 'DD/MM/YYYY') AS day, off, label, basis FROM calendar.days_off");
+    for (const day of days) {
+      const kind = day.off ? "Nghỉ" : "Làm bù";
+      assert.ok(rows.some((cells) => cells[0] === day.day && cells[1] === kind && cells[2] === day.label && cells[3] === day.basis), String(day.day));
+    }
+    assert.equal(rows.filter((cells) => cells.length === 6 && cells[0] !== "Ngày").length, holidays.length);
+    assert.equal(rows.filter((cells) => cells.length === 4 && cells[0] !== "Ngày").length, days.length);
+  } finally {
+    await db.drop();
   }
 });
 
