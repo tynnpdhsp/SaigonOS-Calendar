@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { CalendarEvent, Category, EventInput, Holiday, MonthNote, Place } from "../model/types";
+import type { CalendarEvent, Category, DayOff, EventInput, Holiday, MonthNote, Place } from "../model/types";
 import { vnInstant } from "../utils/dates.ts";
 import { ApiError, get, patch, post, remove, rpc } from "./api";
 
@@ -90,4 +90,23 @@ export async function savePlace(id: number | undefined, input: Omit<Place, "id">
 
 export function removePlace(id: number): Promise<void> {
   return remove(`places?id=eq.${id}`);
+}
+
+export function daysOff(): Promise<DayOff[]> {
+  return get<DayOff[]>("days_off?select=day,off,label,basis&order=day");
+}
+
+export async function addDaysOff(rows: DayOff[]): Promise<void> {
+  await post("days_off", rows);
+}
+
+export async function changeDayOff(day: string, row: DayOff): Promise<void> {
+  const changed = await patch<DayOff[]>(`days_off?day=eq.${day}`, row);
+  if (changed.length === 0) {
+    throw new ApiError("Không tìm thấy ngày này trong lịch nghỉ. Có thể ngày đã bị xóa ở nơi khác.", 404);
+  }
+}
+
+export function removeDayOff(day: string): Promise<void> {
+  return remove(`days_off?day=eq.${day}`);
 }

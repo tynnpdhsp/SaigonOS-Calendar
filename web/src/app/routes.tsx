@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { AppstoreOutlined, CalendarOutlined } from "@ant-design/icons";
+import { AppstoreOutlined, CalendarOutlined, ScheduleOutlined } from "@ant-design/icons";
 import type { ComponentType, ReactNode } from "react";
 import { Catalogs } from "../pages/Catalogs";
+import { DaysOff } from "../pages/DaysOff";
 import { MonthPage } from "../pages/MonthPage";
 
 export const BASE = "/apps/calendar/";
@@ -23,6 +24,7 @@ export interface Route {
 const ROUTES: Route[] = [
   { path: "", label: "Lịch tháng", icon: <CalendarOutlined />, group: "Lịch của tôi", page: MonthPage },
   { path: "catalogs", label: "Danh mục", icon: <AppstoreOutlined />, group: "Lịch của tôi", page: Catalogs },
+  { path: "days-off", label: "Lịch nghỉ lễ, tết", icon: <ScheduleOutlined />, group: "Quản trị", page: DaysOff, admin: true },
 ];
 
 export function currentPath(): string {

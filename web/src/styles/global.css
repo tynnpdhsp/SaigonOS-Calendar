@@ -286,6 +286,10 @@ body {
   width: 100%;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
 .sider-mask {
   position: fixed;
   inset: 0;
@@ -382,14 +386,16 @@ body {
   height: 14px;
 }
 
-.place-cell {
+.place-cell,
+.stack-cell {
   display: flex;
   flex-direction: column;
   line-height: 1.45;
   text-wrap: balance;
 }
 
-.place-cell .muted {
+.place-cell .muted,
+.stack-cell .muted {
   font-size: 14px;
 }
 
@@ -398,6 +404,54 @@ body {
 .ant-popconfirm-description,
 .ant-empty-description {
   text-wrap: balance;
+}
+
+.stack-cell a {
+  font-weight: 600;
+}
+
+.period-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.period-head > span {
+  flex-shrink: 0;
+}
+
+.day-off-date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.day-off-date .ant-tag,
+.day-off-when .ant-tag {
+  margin-inline-end: 0;
+}
+
+.day-off-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 4px;
+}
+
+.year-picker {
+  width: 130px;
+}
+
+.day-list {
+  margin: -8px 0 20px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: justify;
+  text-wrap: pretty;
 }
 
 .color-picker {
@@ -464,11 +518,16 @@ body {
   gap: 12px;
 }
 
-.month-tools {
+.month-tools,
+.page-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.page-tools {
+  margin-bottom: 16px;
 }
 
 .month-picker {
