@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import type { CalendarEvent, Category, EventInput, Place } from "../model/types";
 import { addEvent, changeEvent, removeEvent } from "../services/calendar";
 import { addDays, lastDay, vnDay, vnInstant, vnTime } from "../utils/dates.ts";
+import { matches } from "../utils/text.ts";
 
 export interface Draft {
   day: string;
@@ -83,10 +84,6 @@ function toInput(values: Values): EventInput {
     place: values.place?.trim() || null,
     note: values.note?.trim() || null,
   };
-}
-
-function plain(text: string): string {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
 }
 
 export function EventForm({ draft, categories, places, onClose, onSaved }: Props) {
@@ -261,7 +258,7 @@ export function EventForm({ draft, categories, places, onClose, onSaved }: Props
                 </span>
               ),
             }))}
-            filterOption={(input, option) => plain(String(option?.value ?? "")).includes(plain(input))}
+            filterOption={(input, option) => matches(input, String(option?.value ?? ""))}
             placeholder="Nhập địa điểm hoặc chọn địa điểm thường dùng"
             maxLength={300}
           />
