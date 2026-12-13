@@ -4,6 +4,7 @@ import { after, before, test } from "node:test";
 import { TestDatabase } from "./support/database.ts";
 
 const PERSONAL_TABLES = ["categories", "events", "month_notes", "places"];
+const REFERENCE_TABLES = ["lunar_months", "solar_terms"];
 
 let db: TestDatabase;
 
@@ -23,15 +24,28 @@ test("every table has row-level security", async () => {
   assert.deepEqual(rows, []);
 });
 
-test("personal tables stay out of the audit log and every other table writes to it", async () => {
+test("personal and reference tables stay out of the audit log and every other table writes to it", async () => {
   const rows = await db.superuser(
     `SELECT c.relname AS name, EXISTS (SELECT FROM pg_trigger AS t WHERE t.tgrelid = c.oid AND t.tgname = 'audit') AS audited
      FROM pg_class AS c JOIN pg_namespace AS n ON n.oid = c.relnamespace
      WHERE n.nspname = 'calendar' AND c.relkind = 'r' ORDER BY c.relname`,
   );
   for (const row of rows) {
-    assert.equal(row.audited, !PERSONAL_TABLES.includes(String(row.name)), String(row.name));
+    const quiet = [...PERSONAL_TABLES, ...REFERENCE_TABLES].includes(String(row.name));
+    assert.equal(row.audited, !quiet, String(row.name));
   }
+});
+
+test("the api role only reads the reference tables", async () => {
+  const rows = await db.superuser(
+    `SELECT table_name, privilege_type FROM information_schema.role_table_grants
+     WHERE grantee = 'calendar_user' AND table_schema = 'calendar' AND table_name = ANY ($1) ORDER BY table_name`,
+    [REFERENCE_TABLES],
+  );
+  assert.deepEqual(
+    rows.map((row) => `${row.table_name} ${row.privilege_type}`),
+    REFERENCE_TABLES.map((table) => `${table} SELECT`),
+  );
 });
 
 test("the api role cannot truncate, reference or add triggers to any table", async () => {
@@ -58,7 +72,7 @@ test("the api role can call only the functions that the api needs", async () => 
   );
   assert.deepEqual(
     rows.map((row) => row.name),
-    ["prepare_calendar", "save_month_note"],
+    ["lunar_date", "prepare_calendar", "save_month_note", "solar_date"],
   );
 });
 

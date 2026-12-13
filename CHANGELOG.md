@@ -15,4 +15,5 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 - Sự kiện có giờ hoặc cả ngày, kéo dài một hoặc nhiều ngày, tối đa 366 ngày, kèm địa điểm và ghi chú. Sự kiện cả ngày tính từ 0 giờ theo giờ Việt Nam. Mỗi sự kiện thuộc một danh mục của chính người đó. Danh mục còn sự kiện thì không xóa được.
 - Ghi chú tháng của từng người, mỗi tháng một ghi chú tối đa 2000 ký tự. Hàm `save_month_note` lưu ghi chú, lưu nội dung trống thì xóa ghi chú.
 - Âm lịch Việt Nam theo giờ UTC+7 cho các năm 1900–2100, tính từ thuật toán thiên văn đã công bố, kèm tên năm theo can chi và ngày tiết Thanh minh.
+- Bảng tháng âm và ngày tiết Thanh minh 1900–2100 trong cơ sở dữ liệu. Hàm `lunar_date` đổi ngày dương sang ngày âm, hàm `solar_date` đổi ngày âm sang ngày dương. Lệnh `npm run lunar-table` tạo lại file SQL của bảng từ cách tính âm lịch.
 - Row-Level Security (RLS) cho mỗi người chỉ xem, sửa và xóa được danh mục, địa điểm, sự kiện và ghi chú của mình, kể cả khi gọi thẳng API. Các bảng này không ghi audit log, vì chỉ chủ sở hữu thay đổi được dữ liệu và dữ liệu đã xóa không được giữ lại.
