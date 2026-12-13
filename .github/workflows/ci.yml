@@ -137,7 +137,7 @@ jobs:
       - name: In log của các service khi có lỗi
         if: failure()
         working-directory: ${{ runner.temp }}/saigonos
-        run: docker compose logs --no-color --tail 200 postgres postgrest apisix keycloak core
+        run: docker compose logs --no-color --tail 200 postgres postgrest apisix keycloak core operaton
 
   required:
     if: always()
