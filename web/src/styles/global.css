@@ -1040,6 +1040,147 @@ body {
   padding: 12px 16px;
 }
 
+.form-note {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border-left: 3px solid #047857;
+  background: #f0fdf4;
+  color: #334155;
+  font-size: 14px;
+  text-align: justify;
+  text-wrap: pretty;
+}
+
+.form-section {
+  margin: 8px 0 12px;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.repeat-summary {
+  margin: -8px 0 16px;
+  color: #475569;
+  font-size: 14px;
+  text-align: justify;
+  text-wrap: pretty;
+}
+
+.form-row.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.form-row .span-two {
+  grid-column: span 2;
+}
+
+.event-form .ant-form-item {
+  margin-bottom: 14px;
+}
+
+.event-form .ant-form-item-label {
+  padding-bottom: 4px;
+}
+
+.event-details {
+  display: grid;
+  grid-template-columns: 16px max-content minmax(0, 1fr);
+  gap: 12px 10px;
+  align-items: start;
+}
+
+.detail-line {
+  display: contents;
+}
+
+.detail-icon {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+  color: #475569;
+}
+
+.detail-icon .swatch {
+  margin-top: 1px;
+}
+
+.detail-label {
+  color: #475569;
+}
+
+.detail-text {
+  color: #0f172a;
+  overflow-wrap: anywhere;
+  text-align: justify;
+  text-wrap: pretty;
+}
+
+.detail-note {
+  white-space: pre-line;
+}
+
+.weekday-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.weekday-picks .ant-checkbox-wrapper {
+  margin-inline-end: 0;
+}
+
+.weekday-picks .ant-checkbox + span,
+.weekday-picks .ant-checkbox-label {
+  padding-inline-end: 0;
+}
+
+.reminders {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.reminders > .muted {
+  line-height: 32px;
+}
+
+.reminder-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reminder-offset {
+  width: 180px;
+}
+
+.reminder-day {
+  width: 160px;
+}
+
+.reminder-time {
+  width: 96px;
+}
+
+.reminder-add.ant-btn {
+  height: auto;
+  padding-inline: 0;
+}
+
+.choice-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.day-events .repeats {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #475569;
+  font-size: 13px;
+}
+
 @media (min-width: 768px) {
   .month-page {
     height: calc(100vh - 116px);
@@ -1170,5 +1311,17 @@ body {
   .form-row,
   .form-row.two {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-row.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .form-row .span-two {
+    grid-column: auto;
+  }
+
+  .form-row span.span-two {
+    display: none;
   }
 }

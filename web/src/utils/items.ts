@@ -19,7 +19,7 @@ export function dayItems(holidays: Holiday[], events: CalendarEvent[]): DayItem[
   const spans = events.map((event) => {
     const from = vnDay(event.starts_at);
     const to = lastDay(event.ends_at) < from ? from : lastDay(event.ends_at);
-    return { key: `e${event.id}`, from, to, bar: event.all_day || to > from, event };
+    return { key: event.repeat ? `e${event.id}@${from}` : `e${event.id}`, from, to, bar: event.all_day || to > from, event };
   });
   const bars = spans
     .filter((item) => item.bar)

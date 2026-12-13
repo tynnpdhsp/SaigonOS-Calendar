@@ -13,10 +13,15 @@ import { ConfirmRemove, noRows, RowActions } from "../components/RowActions";
 import { useLoad } from "../hooks/useLoad";
 import type { Category, Place } from "../model/types";
 import { type CategoryUsage, categoryUsage, places, removeCategory, removePlace } from "../services/calendar";
+import { reminderText } from "../utils/repeat.ts";
 import { matches } from "../utils/text.ts";
 
 function used(category: CategoryUsage): number {
   return category.events[0]?.count ?? 0;
+}
+
+function remindersOf(values: number[], allDay: boolean): string {
+  return values.length > 0 ? values.map((value) => reminderText(value, allDay)).join(", ") : "Không nhắc";
 }
 
 export function Catalogs(_: PageProps) {
@@ -81,6 +86,24 @@ export function Catalogs(_: PageProps) {
         </span>
       ),
     },
+    ...(narrow
+      ? []
+      : [
+          {
+            title: "Nhắc lịch",
+            key: "reminders",
+            render: (_: unknown, row: CategoryUsage) => (
+              <div className="stack-cell">
+                <span>
+                  <span className="muted">Có giờ:</span> {remindersOf(row.reminders, false)}
+                </span>
+                <span>
+                  <span className="muted">Cả ngày:</span> {remindersOf(row.all_day_reminders, true)}
+                </span>
+              </div>
+            ),
+          },
+        ]),
     { title: narrow ? "Sự kiện" : "Số sự kiện", key: "count", width: narrow ? 100 : 120, align: "right", render: (_, row) => used(row) },
     {
       title: "Thao tác",

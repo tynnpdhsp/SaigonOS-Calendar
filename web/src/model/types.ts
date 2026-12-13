@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
+export type Repeat = "day" | "week" | "month" | "year" | "lunar-month" | "lunar-year";
+
 export interface Category {
   id: number;
   name: string;
   color: string;
+  reminders: number[];
+  all_day_reminders: number[];
 }
 
 export interface Place {
@@ -20,9 +24,18 @@ export interface CalendarEvent {
   ends_at: string;
   place: string | null;
   note: string | null;
+  repeat: Repeat | null;
+  repeat_every: number;
+  repeat_weekdays: number[] | null;
+  repeat_count: number | null;
+  repeat_until: string | null;
+  repeat_last: string | null;
+  series_id: number | null;
+  replaces: string | null;
+  reminders: number[];
 }
 
-export type EventInput = Omit<CalendarEvent, "id">;
+export type EventInput = Omit<CalendarEvent, "id" | "repeat_last" | "series_id" | "replaces">;
 
 export type HolidayKind = "nghi-le" | "le-lon" | "ky-niem" | "truyen-thong" | "nghi" | "lam-bu";
 
@@ -43,4 +56,27 @@ export interface DayOff {
 export interface MonthNote {
   content: string;
   updated_at: string;
+}
+
+export interface Settings {
+  morning_at: string | null;
+  week_start: 1 | 7;
+  email_reminders: boolean;
+  email: string | null;
+}
+
+export interface TelegramLink {
+  available: boolean;
+  linked: boolean;
+  telegram_name: string | null;
+  linked_at: string | null;
+}
+
+export interface Notice {
+  id: string;
+  title: string;
+  body: string | null;
+  link: string | null;
+  created_at: string;
+  read_at: string | null;
 }

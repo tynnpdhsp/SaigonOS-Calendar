@@ -9,6 +9,7 @@ import { SHORT_WEEKDAYS, todayKey, vnTime, WEEKDAYS } from "../utils/dates.ts";
 import { type DayItem, dayOff, itemsOn } from "../utils/items.ts";
 import { lunarMonths, lunarOf, lunarShort } from "../utils/lunarText.ts";
 import { fitWeek, type GridDay, monthWeeks, placeWeek } from "../utils/month.ts";
+import { weekdayOrder } from "../utils/repeat.ts";
 
 const HEAD_SPACE = 32;
 const LINE_HEIGHT = 20;
@@ -22,6 +23,8 @@ interface Props {
   colors: Map<number, string>;
   note: string | undefined;
   compact: boolean;
+  weekStart: number;
+  focus?: string;
   selected: string;
   details: (day: string, close: () => void) => ReactNode;
   onOpen: (event: CalendarEvent) => void;
@@ -35,15 +38,15 @@ function lunarLabel(day: GridDay, first: boolean): { text: string; marked: boole
 }
 
 export function MonthSheet(props: Props) {
-  const { year, month, items, colors, note, compact, selected, details, onOpen, onSelect, onNote } = props;
-  const [open, setOpen] = useState<string>();
+  const { year, month, items, colors, note, compact, weekStart, focus, selected, details, onOpen, onSelect, onNote } = props;
+  const [open, setOpen] = useState<string | undefined>(compact ? undefined : focus);
   const [lines, setLines] = useState(3);
   const [noteLines, setNoteLines] = useState(3);
   const sheet = useRef<HTMLElement>(null);
   const palette = SEASONS[seasonOf(month)];
   const banner = BANNERS[month - 1]!;
   const today = todayKey();
-  const weeks = monthWeeks(year, month);
+  const weeks = monthWeeks(year, month, weekStart);
   useEffect(() => {
     const element = sheet.current;
     if (!element || compact) {
@@ -275,9 +278,10 @@ export function MonthSheet(props: Props) {
           />
         </div>
         <div className="weekdays">
-          {(compact ? SHORT_WEEKDAYS : WEEKDAYS).map((name) => (
-            <div key={name}>{name}</div>
-          ))}
+          {weekdayOrder(weekStart).map((value) => {
+            const name = (compact ? SHORT_WEEKDAYS : WEEKDAYS)[value - 1]!;
+            return <div key={name}>{name}</div>;
+          })}
         </div>
       {weeks.map(week)}
     </section>

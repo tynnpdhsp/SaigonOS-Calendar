@@ -63,3 +63,8 @@ export async function rpc<T>(name: string, body: Record<string, unknown>): Promi
 export async function remove(path: string): Promise<void> {
   await send(API + path, { method: "DELETE" });
 }
+
+export async function core<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const text = await (await send(`/core/${path}`, init)).text();
+  return (text ? JSON.parse(text) : undefined) as T;
+}

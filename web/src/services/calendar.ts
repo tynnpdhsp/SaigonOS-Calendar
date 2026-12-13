@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { CalendarEvent, Category, DayOff, EventInput, Holiday, MonthNote, Place } from "../model/types";
+import type { CalendarEvent, Category, DayOff, EventInput, Holiday, MonthNote, Place, Settings, TelegramLink } from "../model/types";
 import { vnInstant } from "../utils/dates.ts";
-import { ApiError, get, patch, post, remove, rpc } from "./api";
+import { ApiError, core, get, patch, post, remove, rpc } from "./api";
 
-const EVENT_FIELDS = "id,category_id,title,all_day,starts_at,ends_at,place,note";
+const EVENT_FIELDS = [
+  "id,category_id,title,all_day,starts_at,ends_at,place,note",
+  "repeat,repeat_every,repeat_weekdays,repeat_count,repeat_until,repeat_last,series_id,replaces,reminders",
+].join(",");
+const CATEGORY_FIELDS = "id,name,color,reminders,all_day_reminders";
+const NO_SETTINGS: Settings = { morning_at: null, week_start: 1, email_reminders: false, email: null };
 const GONE = "Không tìm thấy sự kiện. Có thể sự kiện đã bị xóa ở nơi khác.";
 
 function only<T>(rows: T[]): T {
@@ -18,17 +23,16 @@ export async function prepare(): Promise<void> {
 }
 
 export function categories(): Promise<Category[]> {
-  return get<Category[]>("categories?select=id,name,color&order=id");
+  return get<Category[]>(`categories?select=${CATEGORY_FIELDS}&order=id`);
 }
 
-export function eventsBetween(from: string, to: string): Promise<CalendarEvent[]> {
-  const query = new URLSearchParams({
-    select: EVENT_FIELDS,
-    starts_at: `lt.${vnInstant(to)}`,
-    ends_at: `gt.${vnInstant(from)}`,
-    order: "starts_at,id",
-  });
-  return get<CalendarEvent[]>(`events?${query}`);
+export function occurrencesBetween(from: string, to: string): Promise<CalendarEvent[]> {
+  const query = new URLSearchParams({ from_at: vnInstant(from), to_at: vnInstant(to), select: EVENT_FIELDS });
+  return get<CalendarEvent[]>(`rpc/occurrences?${query}`);
+}
+
+export async function seriesOf(id: number): Promise<CalendarEvent> {
+  return only(await get<CalendarEvent[]>(`events?id=eq.${id}&select=${EVENT_FIELDS}`));
 }
 
 export function holidaysBetween(from: string, to: string): Promise<Holiday[]> {
@@ -45,6 +49,15 @@ export async function changeEvent(id: number, input: EventInput): Promise<Calend
 
 export function removeEvent(id: number): Promise<void> {
   return remove(`events?id=eq.${id}`);
+}
+
+export async function changeOnce(seriesId: number, day: string, input: EventInput): Promise<CalendarEvent> {
+  const single = { ...input, repeat: null, repeat_every: 1, repeat_weekdays: null, repeat_count: null, repeat_until: null };
+  return only(await post<CalendarEvent[]>(`events?select=${EVENT_FIELDS}`, { ...single, series_id: seriesId, replaces: day }));
+}
+
+export async function skipOnce(seriesId: number, day: string): Promise<void> {
+  await post("skipped_days", { event_id: seriesId, day });
 }
 
 export async function monthNote(month: string): Promise<MonthNote | undefined> {
@@ -65,7 +78,7 @@ export interface CategoryUsage extends Category {
 }
 
 export function categoryUsage(): Promise<CategoryUsage[]> {
-  return get<CategoryUsage[]>("categories?select=id,name,color,events(count)&order=id");
+  return get<CategoryUsage[]>(`categories?select=${CATEGORY_FIELDS},events(count)&order=id`);
 }
 
 export async function saveCategory(id: number | undefined, input: Omit<Category, "id">): Promise<void> {
@@ -109,4 +122,25 @@ export async function changeDayOff(day: string, row: DayOff): Promise<void> {
 
 export function removeDayOff(day: string): Promise<void> {
   return remove(`days_off?day=eq.${day}`);
+}
+
+export async function settings(): Promise<Settings> {
+  const [row] = await get<Settings[]>("settings?select=morning_at,week_start,email_reminders,email");
+  return row ?? NO_SETTINGS;
+}
+
+export function saveSettings(value: Pick<Settings, "morning_at" | "week_start" | "email_reminders">): Promise<void> {
+  return rpc("save_settings", { ...value });
+}
+
+export function telegramLink(): Promise<TelegramLink> {
+  return core<TelegramLink>("telegram/link");
+}
+
+export async function startTelegramLink(): Promise<string> {
+  return (await core<{ url: string }>("telegram/link", { method: "POST" })).url;
+}
+
+export function removeTelegramLink(): Promise<void> {
+  return core<void>("telegram/link", { method: "DELETE" });
 }

@@ -5,7 +5,25 @@ import type { CalendarEvent, Holiday } from "../web/src/model/types.ts";
 import { dayItems, dayOff, itemsOn, timeText } from "../web/src/utils/items.ts";
 
 function event(id: number, starts_at: string, ends_at: string, all_day = false): CalendarEvent {
-  return { id, category_id: 1, title: `Sự kiện ${id}`, all_day, starts_at, ends_at, place: null, note: null };
+  return {
+    id,
+    category_id: 1,
+    title: `Sự kiện ${id}`,
+    all_day,
+    starts_at,
+    ends_at,
+    place: null,
+    note: null,
+    repeat: null,
+    repeat_every: 1,
+    repeat_weekdays: null,
+    repeat_count: null,
+    repeat_until: null,
+    repeat_last: null,
+    series_id: null,
+    replaces: null,
+    reminders: [],
+  };
 }
 
 const HOLIDAYS: Holiday[] = [
@@ -53,4 +71,13 @@ test("times are told for each day of an event", () => {
   assert.equal(timeText(trip, "2026-09-03"), "Đến 10:00");
   assert.equal(timeText(event(2, "2026-09-02T08:30:00+07:00", "2026-09-02T11:00:00+07:00"), "2026-09-02"), "08:30–11:00");
   assert.equal(timeText(event(3, "2026-09-02T00:00:00+07:00", "2026-09-03T00:00:00+07:00", true), "2026-09-02"), "Cả ngày");
+});
+
+test("each time of a series is its own item", () => {
+  const series = (starts_at: string, ends_at: string) => ({ ...event(7, starts_at, ends_at), repeat: "week" as const, repeat_weekdays: [1, 3] });
+  const items = dayItems([], [series("2026-12-14T08:00:00+07:00", "2026-12-14T09:00:00+07:00"), series("2026-12-16T08:00:00+07:00", "2026-12-16T09:00:00+07:00")]);
+  assert.deepEqual(
+    items.map((item) => item.key),
+    ["e7@2026-12-14", "e7@2026-12-16"],
+  );
 });

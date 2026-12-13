@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import { PlusOutlined } from "@ant-design/icons";
+import { PlusOutlined, RetweetOutlined } from "@ant-design/icons";
 import { Button } from "antd";
 import type { CalendarEvent, Holiday } from "../model/types";
 import { longDate } from "../utils/dates.ts";
 import { type DayItem, itemsOn, timeText } from "../utils/items.ts";
 import { lunarLong, lunarOf } from "../utils/lunarText.ts";
+import { repeatLabel } from "../utils/repeat.ts";
 
 interface Props {
   day: string;
@@ -50,7 +51,7 @@ export function DayDetails({ day, items, colors, onAdd, onOpen }: Props) {
       {events.length > 0 ? (
         <ul className="day-events">
           {events.map((event) => (
-            <li key={event.id}>
+            <li key={`${event.id}@${event.starts_at}`}>
               <button type="button" onClick={() => onOpen(event)}>
                 <span className="when" style={{ color: colors.get(event.category_id) ?? "#475569" }}>
                   {timeText(event, day)}
@@ -58,6 +59,11 @@ export function DayDetails({ day, items, colors, onAdd, onOpen }: Props) {
                 <span className="what">
                   <span className="name">{event.title}</span>
                   {event.place && <span className="where">{event.place}</span>}
+                  {event.repeat && (
+                    <span className="repeats">
+                      <RetweetOutlined aria-hidden="true" /> {repeatLabel(event)}
+                    </span>
+                  )}
                 </span>
               </button>
             </li>
