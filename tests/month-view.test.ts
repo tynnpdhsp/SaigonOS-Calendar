@@ -43,7 +43,8 @@ test("lunar days show the month on the first day and in full in the day details"
   assert.equal(lunarLong(lunarOf("2027-02-06")), "Ngày 1 tháng 1 năm Đinh Mùi");
 });
 
-test("the month title names the lunar months it covers", () => {
-  assert.equal(lunarMonths(2026, 12), "Âm lịch: tháng 10 – tháng 11 năm Bính Ngọ");
-  assert.equal(lunarMonths(2027, 2), "Âm lịch: tháng 12 năm Bính Ngọ – tháng 1 năm Đinh Mùi");
+test("the month title names the lunar months it covers, a month or a year name never split over two lines", () => {
+  const kept = (text: string) => text.replaceAll("_", "\u00a0");
+  assert.equal(lunarMonths(2026, 12), kept("Âm lịch: tháng_10 – tháng_11 năm_Bính_Ngọ"));
+  assert.equal(lunarMonths(2027, 2), kept("Âm lịch: tháng_12 năm_Bính_Ngọ – tháng_1 năm_Đinh_Mùi"));
 });

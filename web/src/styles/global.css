@@ -386,10 +386,18 @@ body {
   display: flex;
   flex-direction: column;
   line-height: 1.45;
+  text-wrap: balance;
 }
 
 .place-cell .muted {
   font-size: 14px;
+}
+
+.ant-form-item-explain-error,
+.ant-popconfirm-title,
+.ant-popconfirm-description,
+.ant-empty-description {
+  text-wrap: balance;
 }
 
 .color-picker {
@@ -506,6 +514,7 @@ body {
 .sheet-titles p {
   margin: 6px 0 0;
   color: #475569;
+  text-wrap: balance;
 }
 
 .sheet-banner {
@@ -787,6 +796,7 @@ body {
   font-size: 13px;
   line-height: 18px;
   text-align: right;
+  text-wrap: balance;
 }
 
 .day-details {
