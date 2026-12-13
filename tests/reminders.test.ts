@@ -119,13 +119,22 @@ test("a reminder goes out in the minute it is due with the time and the place of
   const notice = (minutes: number, day: string) => ({
     channel: "notify",
     dedup_key: `nhac:${id}:20300107T0100:${minutes}`,
-    title: "Họp giao ban",
+    title: "Nhắc lịch: Họp giao ban",
     body: `${day}, thứ Hai, 07/01/2030: 08:00–09:30.\nĐịa điểm: Phòng họp tầng 3.`,
     link: "/apps/calendar/?ngay=2030-01-07",
     personal: true,
   });
   assert.deepEqual(await sent("user-ha"), [notice(1440, "Ngày mai"), notice(15, "Hôm nay"), notice(0, "Hôm nay")]);
   assert.deepEqual(await keys("ha@example.com"), [`nhac:${id}:20300107T0100:1440`, `nhac:${id}:20300107T0100:15`, `nhac:${id}:20300107T0100:0`]);
+});
+
+test("the reminder title starts with Nhắc lịch and still fits 200 characters", async () => {
+  const minh = await person("ten-dai");
+  await add(minh, "Tên rất dài ".repeat(20).slice(0, 200).trim(), "2030-01-15 08:00+07", "2030-01-15 09:00+07", [0]);
+  await run("2030-01-15 07:59:00+07", "2030-01-15 08:00:00+07");
+  const [notice] = await sent("user-ten-dai");
+  assert.ok(String(notice!.title).startsWith("Nhắc lịch: Tên rất dài"));
+  assert.equal(String(notice!.title).length, 200);
 });
 
 test("a moved or deleted event does not send its old reminder", async () => {

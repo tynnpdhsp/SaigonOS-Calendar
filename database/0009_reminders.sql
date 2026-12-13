@@ -279,6 +279,7 @@ DECLARE
     today date := (send_reminders_at.to_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date;
     due record;
     dedup text;
+    heading text;
     message text;
     target text;
     sent_reminders integer := 0;
@@ -312,12 +313,13 @@ BEGIN
         ORDER BY o.starts_at - make_interval(mins => r.minutes), e.id, r.minutes
     LOOP
         dedup := format('nhac:%s:%s:%s', due.id, to_char(due.starts_at AT TIME ZONE 'UTC', 'YYYYMMDD"T"HH24MI'), due.minutes);
+        heading := left('Nhắc lịch: ' || due.title, 200);
         message := calendar.when_text(due.starts_at, due.ends_at, due.all_day, today)
             || coalesce(E'\nĐịa điểm: ' || due.place || '.', '');
         target := '/apps/calendar/?ngay=' || to_char(due.starts_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD');
-        PERFORM core.notify(due.owner, dedup, due.title, message, target, telegram_personal => true);
+        PERFORM core.notify(due.owner, dedup, heading, message, target, telegram_personal => true);
         IF due.email IS NOT NULL THEN
-            PERFORM core.send_email(due.email, dedup, due.title, message, target);
+            PERFORM core.send_email(due.email, dedup, heading, message, target);
         END IF;
         sent_reminders := sent_reminders + 1;
     END LOOP;

@@ -20,10 +20,10 @@ Mỗi danh mục có mốc nhắc mặc định cho sự kiện có giờ ở c�
 | Chat Telegram riêng | Khi người dùng đã kết nối Telegram ở trang Cài đặt |
 | Email | Khi người dùng bật Nhắc qua email ở trang Cài đặt và tài khoản có email đã xác minh |
 
-Kết nối Telegram dùng bot của SaigonOS, cấu hình theo trang [Telegram và email](https://github.com/tynnpdhsp/SaigonOS/blob/main/docs/admin/notifications.md) của SaigonOS. Địa chỉ email được lấy từ access token của người dùng mỗi khi lưu cài đặt. Một lời nhắc gồm tên sự kiện, ngày, giờ và địa điểm, ví dụ:
+Kết nối Telegram dùng bot của SaigonOS, cấu hình theo trang [Telegram và email](https://github.com/tynnpdhsp/SaigonOS/blob/main/docs/admin/notifications.md) của SaigonOS. Địa chỉ email được lấy từ access token của người dùng mỗi khi lưu cài đặt. Một lời nhắc có tiêu đề bắt đầu bằng chữ "Nhắc lịch" và tên sự kiện, rồi tới ngày, giờ và địa điểm, ví dụ:
 
 ```text
-Họp giao ban
+Nhắc lịch: Họp giao ban
 Hôm nay, thứ Hai, 14/12/2026: 08:00–09:30.
 Địa điểm: Phòng họp tầng 3.
 ```

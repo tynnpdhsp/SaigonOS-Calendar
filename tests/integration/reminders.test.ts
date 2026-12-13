@@ -63,10 +63,10 @@ test("reminders reach the bell within the minute they are due, once, and not for
   if (due - now < 20_000) {
     due += MINUTE;
   }
-  await add("Nhắc đúng phút", due + 10 * MINUTE, [10]);
-  await add("Nhắc chuỗi lặp", due + 5 * MINUTE, [5], { repeat: "day", repeat_count: 3 });
-  const moved = await add("Nhắc sự kiện đã dời giờ", due + 10 * MINUTE, [10]);
-  const dropped = await add("Nhắc sự kiện đã xóa", due + 10 * MINUTE, [10]);
+  await add("Đúng phút", due + 10 * MINUTE, [10]);
+  await add("Chuỗi lặp", due + 5 * MINUTE, [5], { repeat: "day", repeat_count: 3 });
+  const moved = await add("Sự kiện đã dời giờ", due + 10 * MINUTE, [10]);
+  const dropped = await add("Sự kiện đã xóa", due + 10 * MINUTE, [10]);
   const later = await api("PATCH", `/events?id=eq.${moved}`, reminded.token, {
     starts_at: new Date(due + 70 * MINUTE).toISOString(),
     ends_at: new Date(due + 100 * MINUTE).toISOString(),
@@ -79,11 +79,11 @@ test("reminders reach the bell within the minute they are due, once, and not for
     await sleep(2000);
     found = await notices(reminded);
   }
-  assert.deepEqual(found.map((notice) => notice.title).sort(), ["Nhắc chuỗi lặp", "Nhắc đúng phút"]);
+  assert.deepEqual(found.map((notice) => notice.title).sort(), ["Nhắc lịch: Chuỗi lặp", "Nhắc lịch: Đúng phút"]);
   for (const notice of found) {
     const late = Date.parse(notice.created_at) - due;
     assert.ok(late >= -1000 && late < MINUTE, `${notice.title} tới sau mốc ${late} ms`);
   }
   await sleep(Math.max(0, due + MINUTE + 15_000 - Date.now()));
-  assert.deepEqual((await notices(reminded)).map((notice) => notice.title).sort(), ["Nhắc chuỗi lặp", "Nhắc đúng phút"]);
+  assert.deepEqual((await notices(reminded)).map((notice) => notice.title).sort(), ["Nhắc lịch: Chuỗi lặp", "Nhắc lịch: Đúng phút"]);
 });
