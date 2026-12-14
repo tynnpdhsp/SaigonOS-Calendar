@@ -1928,9 +1928,10 @@ button.tl-day-link:hover .tl-weekday {
 
 .setting-text {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
-  max-width: 680px;
+  min-width: 0;
 }
 
 .setting-text span {
