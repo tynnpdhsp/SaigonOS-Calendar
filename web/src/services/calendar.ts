@@ -5,7 +5,7 @@ import { ApiError, core, get, patch, post, remove, rpc } from "./api";
 
 const EVENT_FIELDS = [
   "id,category_id,title,all_day,starts_at,ends_at,place,note",
-  "repeat,repeat_every,repeat_weekdays,repeat_count,repeat_until,repeat_last,series_id,replaces,reminders",
+  "repeat,repeat_every,repeat_weekdays,repeat_count,repeat_until,repeat_last,series_id,replaces,reminders,time_unknown",
 ].join(",");
 const CATEGORY_FIELDS = "id,name,color,reminders,all_day_reminders";
 const NO_SETTINGS: Settings = { morning_at: null, week_start: 1, email_reminders: false, email: null };
@@ -29,6 +29,10 @@ export function categories(): Promise<Category[]> {
 export function occurrencesBetween(from: string, to: string): Promise<CalendarEvent[]> {
   const query = new URLSearchParams({ from_at: vnInstant(from), to_at: vnInstant(to), select: EVENT_FIELDS });
   return get<CalendarEvent[]>(`rpc/occurrences?${query}`);
+}
+
+export function searchEvents(words: string): Promise<CalendarEvent[]> {
+  return get<CalendarEvent[]>(`rpc/search_events?${new URLSearchParams({ q: words, select: EVENT_FIELDS, limit: "50" })}`);
 }
 
 export async function seriesOf(id: number): Promise<CalendarEvent> {

@@ -133,6 +133,7 @@ function toInput(values: Values): EventInput {
     repeat_count: repeating && values.ending === "count" ? values.repeat_count : null,
     repeat_until: repeating && values.ending === "until" && values.repeat_until ? values.repeat_until.format(KEY_FORMAT) : null,
     reminders: values.reminders,
+    time_unknown: false,
   };
 }
 

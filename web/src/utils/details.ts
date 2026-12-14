@@ -11,6 +11,9 @@ function inSentence(key: string): string {
 export function whenText(event: CalendarEvent): string {
   const first = vnDay(event.starts_at);
   const last = lastDay(event.ends_at) < first ? first : lastDay(event.ends_at);
+  if (event.time_unknown) {
+    return `${longDate(first)}, chưa rõ giờ`;
+  }
   if (event.all_day) {
     return first === last ? `${longDate(first)}, cả ngày` : `Từ ${inSentence(first)} đến hết ${inSentence(last)}`;
   }

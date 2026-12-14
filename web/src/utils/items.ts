@@ -19,7 +19,7 @@ export function dayItems(holidays: Holiday[], events: CalendarEvent[]): DayItem[
   const spans = events.map((event) => {
     const from = vnDay(event.starts_at);
     const to = lastDay(event.ends_at) < from ? from : lastDay(event.ends_at);
-    return { key: event.repeat ? `e${event.id}@${from}` : `e${event.id}`, from, to, bar: event.all_day || to > from, event };
+    return { key: event.repeat ? `e${event.id}@${from}` : `e${event.id}`, from, to, bar: (event.all_day && !event.time_unknown) || to > from, event };
   });
   const bars = spans
     .filter((item) => item.bar)
@@ -39,6 +39,9 @@ export function dayOff(items: DayItem[], day: string): boolean {
 export function timeText(event: CalendarEvent, day: string): string {
   const from = vnDay(event.starts_at);
   const to = lastDay(event.ends_at);
+  if (event.time_unknown) {
+    return "Chưa rõ giờ";
+  }
   if (event.all_day || (from < day && day < to)) {
     return "Cả ngày";
   }
