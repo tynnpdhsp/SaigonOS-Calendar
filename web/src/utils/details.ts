@@ -8,18 +8,22 @@ function inSentence(key: string): string {
   return longDate(key).replace(/^Thứ/, "thứ");
 }
 
+function kept(text: string): string {
+  return text.replaceAll(" ", NBSP);
+}
+
 export function whenText(event: CalendarEvent): string {
   const first = vnDay(event.starts_at);
   const last = lastDay(event.ends_at) < first ? first : lastDay(event.ends_at);
   if (event.time_unknown) {
-    return `${longDate(first)}, chưa rõ giờ`;
+    return `${longDate(first)},${NBSP}${kept("chưa rõ giờ")}`;
   }
   if (event.all_day) {
-    return first === last ? `${longDate(first)}, cả ngày` : `Từ ${inSentence(first)} đến hết ${inSentence(last)}`;
+    return first === last ? `${longDate(first)},${NBSP}${kept("cả ngày")}` : `Từ ${inSentence(first)} đến hết ${kept(inSentence(last))}`;
   }
   const from = vnTime(event.starts_at);
   const to = vnTime(event.ends_at);
-  return first === last ? `${longDate(first)}, ${from}–${to}` : `Từ ${from} ${inSentence(first)} đến ${to} ${inSentence(last)}`;
+  return first === last ? `${longDate(first)},${NBSP}${from}–${to}` : `Từ ${from} ${inSentence(first)} đến ${kept(`${to} ${inSentence(last)}`)}`;
 }
 
 export function seriesText(event: CalendarEvent): string {
@@ -38,12 +42,12 @@ export function seriesText(event: CalendarEvent): string {
 
 function hoursText(event: CalendarEvent): string {
   if (event.time_unknown) {
-    return "chưa rõ giờ";
+    return kept("chưa rõ giờ");
   }
   if (event.all_day) {
     const first = vnDay(event.starts_at);
     const last = lastDay(event.ends_at);
-    return first === last ? "cả ngày" : `cả ngày, đến hết ngày${NBSP}${shortDate(last)}`;
+    return first === last ? kept("cả ngày") : `cả ngày, đến hết ngày${NBSP}${shortDate(last)}`;
   }
   return `${vnTime(event.starts_at)}–${vnTime(event.ends_at)}`;
 }
@@ -52,5 +56,5 @@ export function foundTime(event: CalendarEvent): string[] {
   if (!event.repeat) {
     return [whenText(event)];
   }
-  return [seriesText(event), `Từ ngày${NBSP}${shortDate(vnDay(event.starts_at))}, ${hoursText(event)}`];
+  return [seriesText(event), `Từ ngày${NBSP}${shortDate(vnDay(event.starts_at))},${NBSP}${hoursText(event)}`];
 }

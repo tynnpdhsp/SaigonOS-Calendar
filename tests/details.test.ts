@@ -36,16 +36,16 @@ function spaced(text: string): string {
 }
 
 test("the time of an event is told with its days", () => {
-  assert.equal(whenText(event("2026-12-14T08:00:00+07:00", "2026-12-14T09:30:00+07:00")), "Thứ Hai, 14/12/2026, 08:00–09:30");
-  assert.equal(whenText(event("2026-12-13T20:00:00+07:00", "2026-12-14T08:00:00+07:00")), "Từ 20:00 Chủ Nhật, 13/12/2026 đến 08:00 thứ Hai, 14/12/2026");
-  assert.equal(whenText(event("2026-12-14T22:00:00+07:00", "2026-12-15T00:00:00+07:00")), "Thứ Hai, 14/12/2026, 22:00–00:00");
-  assert.equal(whenText(event("2026-12-14T00:00:00+07:00", "2026-12-15T00:00:00+07:00", { all_day: true })), "Thứ Hai, 14/12/2026, cả ngày");
+  assert.equal(whenText(event("2026-12-14T08:00:00+07:00", "2026-12-14T09:30:00+07:00")), `Thứ Hai, 14/12/2026,${NBSP}08:00–09:30`);
+  assert.equal(whenText(event("2026-12-13T20:00:00+07:00", "2026-12-14T08:00:00+07:00")), `Từ 20:00 Chủ Nhật, 13/12/2026 đến 08:00${NBSP}thứ${NBSP}Hai,${NBSP}14/12/2026`);
+  assert.equal(spaced(whenText(event("2026-12-14T22:00:00+07:00", "2026-12-15T00:00:00+07:00"))), "Thứ Hai, 14/12/2026, 22:00–00:00");
+  assert.equal(whenText(event("2026-12-14T00:00:00+07:00", "2026-12-15T00:00:00+07:00", { all_day: true })), `Thứ Hai, 14/12/2026,${NBSP}cả${NBSP}ngày`);
   assert.equal(
     whenText(event("2026-12-14T00:00:00+07:00", "2026-12-17T00:00:00+07:00", { all_day: true })),
-    "Từ thứ Hai, 14/12/2026 đến hết thứ Tư, 16/12/2026",
+    `Từ thứ Hai, 14/12/2026 đến hết thứ${NBSP}Tư,${NBSP}16/12/2026`,
   );
   assert.equal(
-    whenText(event("2026-12-17T00:00:00+07:00", "2026-12-18T00:00:00+07:00", { all_day: true, time_unknown: true })),
+    spaced(whenText(event("2026-12-17T00:00:00+07:00", "2026-12-18T00:00:00+07:00", { all_day: true, time_unknown: true }))),
     "Thứ Năm, 17/12/2026, chưa rõ giờ",
   );
 });
@@ -71,7 +71,7 @@ test("the reminders are listed one per line or said to be none", () => {
 });
 
 test("a search result tells the time of a single event or the rule and the first time of a series", () => {
-  assert.deepEqual(foundTime(event("2026-12-14T08:00:00+07:00", "2026-12-14T09:30:00+07:00")), ["Thứ Hai, 14/12/2026, 08:00–09:30"]);
+  assert.deepEqual(foundTime(event("2026-12-14T08:00:00+07:00", "2026-12-14T09:30:00+07:00")).map(spaced), ["Thứ Hai, 14/12/2026, 08:00–09:30"]);
   const weekly = { repeat: "week" as const, repeat_weekdays: [1] };
   assert.deepEqual(foundTime(event("2026-12-14T08:00:00+07:00", "2026-12-14T09:00:00+07:00", weekly)).map(spaced), [
     "Hằng tuần vào thứ Hai",

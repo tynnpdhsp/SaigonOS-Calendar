@@ -82,5 +82,5 @@ export function shiftMonth(year: number, month: number, delta: number): { year: 
 }
 
 export function noticeTime(instant: string): string {
-  return `${vnTime(instant)} ${shortDate(vnDay(instant))}`;
+  return `${vnTime(instant)}\u00a0${shortDate(vnDay(instant))}`;
 }
