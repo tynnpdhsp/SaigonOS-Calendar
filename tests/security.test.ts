@@ -3,7 +3,18 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { TestDatabase } from "./support/database.ts";
 
-const PERSONAL_TABLES = ["attachments", "banners", "categories", "events", "month_notes", "places", "settings", "skipped_days"];
+const PERSONAL_TABLES = [
+  "attachments",
+  "banners",
+  "categories",
+  "events",
+  "month_notes",
+  "places",
+  "settings",
+  "skipped_days",
+  "task_completions",
+  "tasks",
+];
 const REFERENCE_TABLES = ["holidays", "lunar_months", "solar_terms"];
 const STATE_TABLES = ["reminder_runs"];
 
@@ -92,12 +103,14 @@ test("the api role can call only the functions that the api needs", async () => 
     rows.map((row) => row.name),
     [
       "agent_usage",
+      "complete_task",
       "holidays_between",
       "import_events",
       "lunar_date",
       "occurrences",
       "prepare_calendar",
       "record_agent_call",
+      "reopen_task",
       "repeat_days",
       "save_attachments",
       "save_banner",
@@ -117,4 +130,10 @@ test("calls without a token see no row and change nothing", async () => {
   const refused = /row-level security policy|null value in column "owner"/;
   await assert.rejects(db.as(null, "INSERT INTO categories (name, color) VALUES ('Không chủ', '#047857')"), refused);
   await assert.rejects(db.as(null, "SELECT save_month_note('2026-12-01', 'Không chủ')"), refused);
+  const [work] = await db.as({ sub: "user-an", roles: ["calendar.nguoi-dung"] }, "SELECT id FROM categories ORDER BY id LIMIT 1");
+  await assert.rejects(db.as(null, "INSERT INTO tasks (category_id, title) VALUES ($1, 'Không chủ')", [work!.id]), refused);
+  const [task] = await db.as({ sub: "user-an", roles: ["calendar.nguoi-dung"] }, "INSERT INTO tasks (category_id, title) VALUES ($1, 'Việc của An') RETURNING id", [
+    work!.id,
+  ]);
+  await assert.rejects(db.as(null, "SELECT * FROM complete_task($1, NULL)", [task!.id]), /Không tìm thấy việc/);
 });
