@@ -7,6 +7,25 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Việc cần làm có hạn theo ngày, có hạn theo ngày và giờ, hoặc chưa có hạn. Trang Việc cần làm chia việc theo hạn, có ô thêm nhanh, đánh dấu xong có nút Hoàn tác và nhóm các việc đã xong trong 30 ngày qua.
+- Việc lặp lại theo các kiểu lặp của sự kiện. Đánh dấu xong thì việc chuyển sang hạn kế tiếp, tính từ hạn cũ.
+- Việc có hạn hiện trên lịch tháng, lịch tuần, lịch ngày, danh sách sắp tới và bản in. Khung chi tiết của ngày có nút Thêm việc.
+- Lời nhắc hạn của việc qua chuông, Telegram riêng và email. Tin buổi sáng có các việc tới hạn trong ngày và các việc trễ hạn.
+- Tìm việc theo tên và ghi chú ở trang Tìm kiếm.
+
+### Thay đổi
+
+- Khung chi tiết của ngày xếp sự kiện và việc theo giờ, và luôn nằm trọn trong màn hình.
+- Trang Danh mục ghi số sự kiện và số việc của từng danh mục. Danh mục còn việc thì không xóa được. Trên màn hình rộng dưới 1600 px, hai bảng của trang nằm chồng lên nhau.
+- Dữ liệu mẫu có việc cần làm. Sự kiện "Hạn nộp báo cáo tháng" của tài khoản nthuong được thay bằng việc "Nộp báo cáo tháng" lặp ngày 25 hằng tháng.
+
+### Sửa lỗi
+
+- Ở trang Cài đặt, câu mô tả không còn xuống dòng khi bên phải còn chỗ trống.
+- Ở trang Danh mục, câu nhắc lịch không còn đè lên nút Sửa.
+
 ## [1.0.0] - 2026-12-14
 
 ### Thêm

@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # SaigonOS Calendar
 
-SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch của mình, có âm lịch và ngày lễ Việt Nam. Ứng dụng nhắc lịch qua Telegram và gửi lịch trong ngày vào mỗi buổi sáng. Ứng dụng chạy trên [SaigonOS](https://github.com/tynnpdhsp/SaigonOS) và được cài đặt bằng lệnh `saigonos apply`.
+SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch và công việc của mình, có âm lịch và ngày lễ Việt Nam. Ứng dụng nhắc lịch, nhắc hạn qua Telegram và gửi lịch trong ngày vào mỗi buổi sáng. Trợ lý AI Agent giúp tạo sự kiện và trả lời câu hỏi về lịch. Ứng dụng chạy trên [SaigonOS](https://github.com/tynnpdhsp/SaigonOS) và được cài đặt bằng lệnh `saigonos apply`.
 
-![Lịch tháng 12/2026 trên dữ liệu mẫu, có ảnh bìa, ngày âm, ngày lễ và các sự kiện](docs/images/month.png)
+![Lịch tháng 12/2026 trên dữ liệu mẫu, có ảnh bìa, ngày âm, ngày lễ, các sự kiện và công việc](docs/images/month.png)
 
 ## Yêu cầu
 
@@ -55,9 +55,10 @@ Các tài khoản và các trường hợp có trong dữ liệu được trình
 - [Âm lịch](docs/lunar-calendar.md): quy tắc, cách tính, các nguồn đối chiếu và hàm đổi ngày âm dương.
 - [Ngày lễ và lịch nghỉ](docs/holidays.md): danh mục ngày lễ kèm căn cứ, lịch nghỉ năm 2026 và năm 2027, cách quản trị viên nhập lịch nghỉ.
 - [Sự kiện lặp lại](docs/recurrence.md): các kiểu lặp, sửa hoặc xóa riêng một lần của chuỗi, gọi qua API.
+- [Công việc](docs/tasks.md): kiểu hạn, công việc lặp lại, đánh dấu xong, nhắc hạn, công việc trên lịch và gọi qua API.
 - [Nhắc lịch](docs/reminders.md): mốc nhắc, kênh nhận, tin buổi sáng và cách Operaton gửi lời nhắc.
 - [Các kiểu xem](docs/views.md): lịch tháng, tuần, ngày, danh sách sắp tới, sự kiện chưa rõ giờ, kéo thả và lọc theo danh mục.
-- [Tìm kiếm](docs/search.md): tìm sự kiện không cần gõ dấu, cách gõ và cách gọi qua API.
+- [Tìm kiếm](docs/search.md): tìm sự kiện và công việc không cần gõ dấu, cách gõ và cách gọi qua API.
 - [File đính kèm](docs/attachments.md): loại file, quét mã độc, cách gắn và tải file, gọi qua API.
 - [Ảnh bìa](docs/banners.md): ảnh bìa mặc định, ảnh bìa riêng của từng tháng và phần ảnh hiện trên lịch.
 - [Trợ lý AI](docs/agent.md): điền form từ một câu, đọc giấy mời, khung Trợ lý, dữ liệu gửi tới service AI và cách tắt trợ lý.

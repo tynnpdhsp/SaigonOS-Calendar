@@ -46,13 +46,13 @@ Mã nguồn giao diện nằm trong thư mục `web`. File `web/index.html` là 
 | `app` | Thành phần gốc và danh sách trang |
 | `layout` | Menu trái, thanh trên, chuông thông báo, menu tài khoản, hộp báo hết phiên |
 | `pages` | Mỗi trang một file |
-| `components` | Thành phần dùng lại, ví dụ tờ lịch tháng, hộp thêm và sửa sự kiện |
+| `components` | Thành phần dùng lại, ví dụ tờ lịch tháng, hộp thêm và sửa sự kiện, hộp thêm và sửa việc |
 | `hooks` | React hook dùng lại |
 | `agent` | Phần lõi của trợ lý AI: vòng gọi model, câu lệnh hệ thống, bảng ngày tham khảo, kiểm tra kết quả điền form, công cụ chỉ đọc |
 | `ical` | Đọc và tạo file lịch .ics theo RFC 5545: dòng nội dung, múi giờ, quy tắc lặp, lần đã xóa, lần sửa riêng và mốc nhắc |
 | `services` | Đăng nhập bằng Keycloak, gọi API, gọi service AI, đọc giấy mời, nhập và xuất lịch, tải file lên và tải file về qua SaigonOS, nhận thông báo qua Centrifugo |
 | `model` | Kiểu dữ liệu, ảnh bìa và bộ màu theo mùa |
-| `utils` | Âm lịch, ngày giờ theo giờ Việt Nam, cách xếp sự kiện vào lưới tháng, cách đọc quy tắc lặp và mốc nhắc, loại file và cách thu nhỏ ảnh bìa |
+| `utils` | Âm lịch, ngày giờ theo giờ Việt Nam, cách xếp sự kiện và việc vào lưới tháng, cách chia việc theo hạn, cách đọc quy tắc lặp và mốc nhắc, loại file và cách thu nhỏ ảnh bìa |
 | `styles` | Theme của Ant Design và CSS chung |
 
 Trang mới được thêm vào `app/routes.tsx`. Menu trái lấy tên, biểu tượng và nhóm của trang từ file này.

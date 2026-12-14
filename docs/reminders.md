@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Nhắc lịch
 
-Ứng dụng nhắc trước các sự kiện và gửi lịch trong ngày vào mỗi buổi sáng. Lời nhắc tới chuông thông báo của ứng dụng, chat Telegram riêng và email.
+Ứng dụng nhắc trước các sự kiện, nhắc hạn của [việc cần làm](tasks.md#nhắc-hạn) và gửi lịch trong ngày vào mỗi buổi sáng. Lời nhắc tới chuông thông báo của ứng dụng, chat Telegram riêng và email.
 
 ## Mốc nhắc
 
@@ -31,11 +31,11 @@ Hôm nay, thứ Hai, 14/12/2026: 08:00–09:30.
 
 ## Tin buổi sáng
 
-Người dùng chọn giờ nhận tin ở trang Cài đặt. Tin gồm thứ, ngày dương, ngày âm, ngày lễ và các sự kiện trong ngày, kể cả các lần của sự kiện lặp lại. Sự kiện chưa rõ giờ đứng sau các sự kiện cả ngày và trước các sự kiện có giờ trong ngày. Ngày không có sự kiện vẫn có tin. Tin dài quá 2000 ký tự thì được cắt bớt và ghi số sự kiện còn lại.
+Người dùng chọn giờ nhận tin ở trang Cài đặt. Tin gồm thứ, ngày dương, ngày âm, ngày lễ và các sự kiện trong ngày, kể cả các lần của sự kiện lặp lại. Sự kiện chưa rõ giờ đứng sau các sự kiện cả ngày và trước các sự kiện có giờ trong ngày. Sau các sự kiện là các việc tới hạn trong ngày và các việc trễ hạn chưa xong. Ngày không có sự kiện vẫn có tin. Tin dài quá 2000 ký tự thì được cắt bớt và ghi số sự kiện, số việc còn lại.
 
 ## Cách gửi
 
-Quy trình Operaton `calendar.reminders` trong file `processes/reminders.bpmn` chạy vào giây 0 của mỗi phút. Bước máy làm của quy trình gọi hàm `send_reminders` bằng role `workflow`. Hàm tìm các lời nhắc và tin buổi sáng tới mốc kể từ lần chạy trước, rồi gọi `core.notify` và `core.send_email` của SaigonOS.
+Quy trình Operaton `calendar.reminders` trong file `processes/reminders.bpmn` chạy vào giây 0 của mỗi phút. Bước máy làm của quy trình gọi hàm `send_reminders` bằng role `workflow`. Hàm tìm các lời nhắc của sự kiện, lời nhắc hạn của việc và tin buổi sáng tới mốc kể từ lần chạy trước, rồi gọi `core.notify` và `core.send_email` của SaigonOS.
 
 - Lời nhắc được tính từ dữ liệu lúc gửi, nên sự kiện đã dời giờ hoặc đã xóa không còn lời nhắc cũ.
 - Khóa chống trùng gồm mã sự kiện, thời điểm của lần đó và mốc nhắc, nên mỗi lời nhắc chỉ gửi một lần.
