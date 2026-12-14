@@ -17,7 +17,8 @@
   "processes": "processes",
   "ui": "ui",
   "search": [
-    { "table": "events", "columns": ["title", "place", "note"] }
+    { "table": "events", "columns": ["title", "place", "note"] },
+    { "table": "tasks", "columns": ["title", "note"] }
   ],
   "services": [
     {

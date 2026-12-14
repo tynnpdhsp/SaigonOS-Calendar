@@ -66,8 +66,11 @@ test("the AI service goes to OpenRouter with a key of the app, only for model ca
   ]);
 });
 
-test("the core searches the title, the place and the note of the events", () => {
-  assert.deepEqual(manifest.search, [{ table: "events", columns: ["title", "place", "note"] }]);
+test("the core searches the events by title, place and note, and the tasks by title and note", () => {
+  assert.deepEqual(manifest.search, [
+    { table: "events", columns: ["title", "place", "note"] },
+    { table: "tasks", columns: ["title", "note"] },
+  ]);
 });
 
 test("every api call needs one of the roles of the app", () => {
