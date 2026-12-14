@@ -406,6 +406,23 @@ body {
   font-weight: 600;
 }
 
+.category-filter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 200px;
+}
+
+.category-filter > .ant-btn {
+  margin-top: 4px;
+}
+
+.ant-btn.filtered {
+  border-color: #047857;
+  color: #047857;
+}
+
 .period-head {
   display: flex;
   align-items: baseline;
