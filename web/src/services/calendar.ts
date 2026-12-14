@@ -72,6 +72,10 @@ export function attachmentsOf(eventId: number): Promise<Attachment[]> {
   return get<Attachment[]>(`attachments?event_id=eq.${eventId}&select=file_id,name,type,size&order=ordinal`);
 }
 
+export function attachmentNames(eventIds: number[]): Promise<{ event_id: number; name: string }[]> {
+  return get(`attachments?event_id=in.(${eventIds.join(",")})&select=event_id,name&order=event_id,ordinal`);
+}
+
 export async function saveAttachments(eventId: number, files: string[]): Promise<void> {
   await rpc("save_attachments", { event_id: eventId, files });
 }
@@ -91,6 +95,10 @@ export function removeBanner(month: number): Promise<void> {
 export async function monthNote(month: string): Promise<MonthNote | undefined> {
   const [note] = await get<MonthNote[]>(`month_notes?select=content,updated_at&month=eq.${month}`);
   return note;
+}
+
+export function monthNotesBetween(from: string, to: string): Promise<{ month: string; content: string }[]> {
+  return get(`month_notes?select=month,content&month=gte.${from}&month=lte.${to}&order=month`);
 }
 
 export function saveMonthNote(month: string, content: string): Promise<void> {

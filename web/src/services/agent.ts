@@ -9,8 +9,9 @@ import type { Category, Place } from "../model/types";
 import { todayKey } from "../utils/dates";
 import { get, rpc } from "./api";
 import { expire, token } from "./auth";
-import { holidaysBetween, occurrencesBetween, searchEvents } from "./calendar";
+import { attachmentNames, holidaysBetween, monthNotesBetween, occurrencesBetween, places, searchEvents } from "./calendar";
 import type { Invitation } from "./invitation";
+import { completionsDueBetween, completionsSince, openTasks, searchTasks } from "./tasks";
 
 export type Feature = "sentence" | "invitation" | "assistant";
 
@@ -69,6 +70,8 @@ export const TESTED_MODELS = [{ value: DEFAULT_MODEL, note: "Mặc định. Đ�
 
 export const TOOL_LABELS: Record<string, string> = {
   lich_trong_khoang: "lịch trong khoảng ngày",
+  cong_viec: "công việc",
+  tim_kiem: "tìm kiếm",
   tim_su_kien: "tìm sự kiện",
   ngay_le: "ngày lễ",
   doi_ngay: "đổi ngày âm dương",
@@ -265,14 +268,29 @@ export function fillFromInvitation(settings: AgentSettings, invitation: Invitati
 }
 
 export async function askAssistant(settings: AgentSettings, question: string, history: ChatTurn[], categories: Category[], onStep?: (step: Step) => void): Promise<ChatTurn> {
-  const today = todayKey();
+  const now = Date.now();
+  const today = todayKey(now);
   const result = await runAgent({
     model: settings.model,
     system: promptText(assistantPrompt, { bang_ngay: await referenceTable(today), danh_muc: names(categories, categories.length) }),
     history: history.map(({ role, content }) => ({ role, content })),
     question: question.trim(),
     tools: READ_TOOLS,
-    execute: readExecutor({ today, categories, occurrences: occurrencesBetween, search: searchEvents, holidays: holidaysBetween }),
+    execute: readExecutor({
+      today,
+      now,
+      categories,
+      occurrences: occurrencesBetween,
+      search: searchEvents,
+      holidays: holidaysBetween,
+      openTasks,
+      completionsDue: completionsDueBetween,
+      completionsSince,
+      searchTasks,
+      files: attachmentNames,
+      monthNotes: monthNotesBetween,
+      places,
+    }),
     complete: completion,
     onStep: record("assistant", settings.model, onStep),
   });

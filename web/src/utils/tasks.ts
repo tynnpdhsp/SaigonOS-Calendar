@@ -68,7 +68,7 @@ export function groupOf(task: Pick<Task, "due_date" | "due_time">, now = Date.no
   return days === 0 ? "today" : days <= 7 ? "week" : "later";
 }
 
-function byDue(a: Task, b: Task): number {
+export function byDue(a: Task, b: Task): number {
   const left = a.due_date === null ? Number.POSITIVE_INFINITY : dueMoment(a.due_date, a.due_time);
   const right = b.due_date === null ? Number.POSITIVE_INFINITY : dueMoment(b.due_date, b.due_time);
   return left - right || a.title.localeCompare(b.title, "vi") || a.id - b.id;
