@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { dayRange, type ImportEvent, importChunks, importRows, PROBLEMS, readCalendar, REMARKS } from "../web/src/ical/read.ts";
+import { dayRange, findCategory, type ImportEvent, importChunks, importRows, PROBLEMS, readCalendar, REMARKS } from "../web/src/ical/read.ts";
 
 const FILES = new URL("files/", import.meta.url);
 const SINGLE = {
@@ -347,6 +347,7 @@ test("events go to the category with the same name, the rest to the chosen categ
     { id: 3, name: "Gia đình", color: "#b45309", reminders: [15], all_day_reminders: [] },
     { id: 4, name: "Ghi chú", color: "#475569", reminders: [], all_day_reminders: [] },
   ];
+  assert.deepEqual([findCategory(["Không có", " gia đình "], categories), findCategory(["Không có"], categories)], [3, undefined]);
   const rows = importRows(file.events, categories, 4);
   assert.deepEqual(
     rows.map((row) => [row.uid, row.category_id, row.changed.map((change) => change.category_id)]),

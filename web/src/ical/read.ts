@@ -575,9 +575,13 @@ function categoryKey(name: string): string {
   return name.normalize("NFC").trim().toLocaleLowerCase("vi");
 }
 
-export function importRows(events: ImportEvent[], categories: Category[], fallback: number): ImportRow[] {
+export function findCategory(names: string[], categories: Pick<Category, "id" | "name">[]): number | undefined {
   const byName = new Map(categories.map((category) => [categoryKey(category.name), category.id]));
-  const pick = (names: string[], otherwise: number) => names.map((name) => byName.get(categoryKey(name))).find((id) => id !== undefined) ?? otherwise;
+  return names.map((name) => byName.get(categoryKey(name))).find((id) => id !== undefined);
+}
+
+export function importRows(events: ImportEvent[], categories: Pick<Category, "id" | "name">[], fallback: number): ImportRow[] {
+  const pick = (names: string[], otherwise: number) => findCategory(names, categories) ?? otherwise;
   return events.map((event) => {
     const category = pick(event.categories, fallback);
     return {
