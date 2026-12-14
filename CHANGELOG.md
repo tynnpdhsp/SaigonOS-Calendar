@@ -7,6 +7,17 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Xuất lịch ra file .ics theo RFC 5545 ở trang Cài đặt, chọn được các danh mục cần xuất. File mở được bằng Google Calendar, Outlook và các ứng dụng lịch khác. Mỗi lần của sự kiện lặp theo âm lịch được xuất thành một sự kiện riêng, lặp hằng năm thì trong 10 năm tới, lặp hằng tháng thì trong 2 năm tới.
+- Nhập lịch từ file .ics kiểu Google Calendar, Outlook hoặc file do ứng dụng xuất ra. Bản xem trước cho biết số sự kiện, danh mục nhận sự kiện, các sự kiện không nhập được kèm lý do. Sự kiện nhập giữ UID của file nên nhập lại không tạo bản trùng. Cột `uid` của bảng `events` và hàm `import_events` lưu UID và nhập sự kiện.
+- Nút In ở lịch tháng in tháng đang xem ra một trang A4 ngang.
+- Trang tài liệu Nhập, xuất lịch và In lịch tháng.
+
+### Sửa lỗi
+
+- Giờ Việt Nam được tính là UTC+7 cho mọi năm. Trước đây cơ sở dữ liệu dùng múi giờ `Asia/Ho_Chi_Minh`, có giờ +08 trước ngày 13/6/1975. Vì vậy không lưu được sự kiện cả ngày trước ngày này, ví dụ sinh nhật lặp hằng năm tính từ năm sinh, và giờ của chuỗi lặp bắt đầu trước ngày này lệch 1 giờ.
+
 ## [0.5.0] - 2026-12-14
 
 ### Thêm
