@@ -322,11 +322,6 @@ body {
   gap: 8px;
 }
 
-.all-day {
-  height: 40px;
-  align-items: center;
-}
-
 .swatch {
   display: inline-block;
   flex-shrink: 0;

@@ -161,7 +161,7 @@ export function MonthSheet(props: Props) {
         }}
       >
         <span className="time" style={{ color }}>
-          {vnTime(event.starts_at)}
+          {event.time_unknown ? "--:--" : vnTime(event.starts_at)}
         </span>
         <span className="name">{event.title}</span>
       </button>

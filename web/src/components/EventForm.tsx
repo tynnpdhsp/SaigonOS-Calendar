@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { App, AutoComplete, Button, Checkbox, DatePicker, Form, Input, InputNumber, Modal, Select, TimePicker } from "antd";
+import { App, AutoComplete, Button, Checkbox, DatePicker, Form, Input, InputNumber, Modal, Radio, Select, TimePicker } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { useRef, useState } from "react";
 import type { CalendarEvent, Category, EventInput, Place, Repeat } from "../model/types";
@@ -16,11 +16,12 @@ export interface Draft {
 }
 
 type Ending = "never" | "count" | "until";
+type Timing = "timed" | "all_day" | "unknown";
 
 interface Values {
   title: string;
   category_id: number | undefined;
-  all_day: boolean;
+  timing: Timing;
   start_day: Dayjs;
   start_time: Dayjs;
   end_day: Dayjs;
@@ -49,6 +50,11 @@ const DAY_FORMAT = "DD/MM/YYYY";
 const TIME_FORMAT = "HH:mm";
 const KEY_FORMAT = "YYYY-MM-DD";
 const LONGEST = 366 * 86_400_000;
+const TIMINGS: { value: Timing; label: string }[] = [
+  { value: "timed", label: "Có giờ" },
+  { value: "all_day", label: "Cả ngày" },
+  { value: "unknown", label: "Chưa rõ giờ" },
+];
 
 function at(day: string, time: string): Dayjs {
   return dayjs(`${day}T${time}`);
@@ -58,8 +64,12 @@ function moment(day: Dayjs, time: Dayjs): Dayjs {
   return day.hour(time.hour()).minute(time.minute()).second(0).millisecond(0);
 }
 
-function defaults(category: Category | undefined, allDay: boolean): number[] {
-  return (allDay ? category?.all_day_reminders : category?.reminders) ?? [];
+function defaults(category: Category | undefined, timing: Timing): number[] {
+  return (timing === "timed" ? category?.reminders : category?.all_day_reminders) ?? [];
+}
+
+function timingOf(event: CalendarEvent): Timing {
+  return event.time_unknown ? "unknown" : event.all_day ? "all_day" : "timed";
 }
 
 function initial({ day, event, mode }: Draft, categories: Category[]): Values {
@@ -75,12 +85,12 @@ function initial({ day, event, mode }: Draft, categories: Category[]): Values {
       ...rule,
       title: "",
       category_id: categories[0]?.id,
-      all_day: false,
+      timing: "timed",
       start_day: dayjs(day),
       start_time: at(day, "08:00"),
       end_day: dayjs(day),
       end_time: at(day, "09:00"),
-      reminders: defaults(categories[0], false),
+      reminders: defaults(categories[0], "timed"),
     };
   }
   const start = vnDay(event.starts_at);
@@ -98,7 +108,7 @@ function initial({ day, event, mode }: Draft, categories: Category[]): Values {
     }),
     title: event.title,
     category_id: event.category_id,
-    all_day: event.all_day,
+    timing: timingOf(event),
     start_day: dayjs(start),
     start_time: at(start, event.all_day ? "08:00" : vnTime(event.starts_at)),
     end_day: dayjs(end),
@@ -118,13 +128,14 @@ function toInput(values: Values): EventInput {
   const repeating = values.repeat !== "none";
   const first = firstDay(values);
   const shift = daysBetween(values.start_day.format(KEY_FORMAT), first);
-  const end = addDays(values.end_day.format(KEY_FORMAT), shift);
+  const allDay = values.timing !== "timed";
+  const end = values.timing === "unknown" ? first : addDays(values.end_day.format(KEY_FORMAT), shift);
   return {
     category_id: values.category_id!,
     title: values.title.trim(),
-    all_day: values.all_day,
-    starts_at: values.all_day ? vnInstant(first) : vnInstant(first, values.start_time.format(TIME_FORMAT)),
-    ends_at: values.all_day ? vnInstant(addDays(end, 1)) : vnInstant(end, values.end_time.format(TIME_FORMAT)),
+    all_day: allDay,
+    starts_at: allDay ? vnInstant(first) : vnInstant(first, values.start_time.format(TIME_FORMAT)),
+    ends_at: allDay ? vnInstant(addDays(end, 1)) : vnInstant(end, values.end_time.format(TIME_FORMAT)),
     place: values.place?.trim() || null,
     note: values.note?.trim() || null,
     repeat: repeating ? (values.repeat as Repeat) : null,
@@ -133,7 +144,7 @@ function toInput(values: Values): EventInput {
     repeat_count: repeating && values.ending === "count" ? values.repeat_count : null,
     repeat_until: repeating && values.ending === "until" && values.repeat_until ? values.repeat_until.format(KEY_FORMAT) : null,
     reminders: values.reminders,
-    time_unknown: false,
+    time_unknown: values.timing === "unknown",
   };
 }
 
@@ -156,9 +167,9 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
     if (change.reminders) {
       touched.current = true;
     }
-    if (!touched.current && (change.all_day !== undefined || (change.category_id !== undefined && !editing))) {
+    if (!touched.current && (change.timing !== undefined || (change.category_id !== undefined && !editing))) {
       const category = categories.find((item) => item.id === form.getFieldValue("category_id"));
-      form.setFieldsValue({ reminders: defaults(category, form.getFieldValue("all_day") as boolean) });
+      form.setFieldsValue({ reminders: defaults(category, form.getFieldValue("timing") as Timing) });
     }
     if (change.repeat === "week" && (form.getFieldValue("repeat_weekdays") as number[]).length === 0) {
       form.setFieldsValue({ repeat_weekdays: [isoWeekday(value("start_day").format(KEY_FORMAT))] });
@@ -176,11 +187,12 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
 
   function period(): Promise<void> {
     const current = form.getFieldsValue();
-    if (!current.start_day || !current.end_day || (!current.all_day && (!current.start_time || !current.end_time))) {
+    const timed = current.timing === "timed";
+    if (!current.start_day || !current.end_day || (timed && (!current.start_time || !current.end_time))) {
       return Promise.resolve();
     }
-    const from = current.all_day ? current.start_day.startOf("day") : moment(current.start_day, current.start_time);
-    const to = current.all_day ? current.end_day.startOf("day").add(1, "day") : moment(current.end_day, current.end_time);
+    const from = timed ? moment(current.start_day, current.start_time) : current.start_day.startOf("day");
+    const to = timed ? moment(current.end_day, current.end_time) : current.end_day.startOf("day").add(1, "day");
     if (!to.isAfter(from)) {
       return Promise.reject(new Error("Thời điểm kết thúc phải sau thời điểm bắt đầu"));
     }
@@ -233,7 +245,7 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
     <Form.Item
       name="end_day"
       label={label}
-      dependencies={["start_day", "start_time", "end_time", "all_day"]}
+      dependencies={["start_day", "start_time", "end_time", "timing"]}
       rules={[{ required: true, message: "Hãy chọn ngày kết thúc" }, { validator: period }]}
     >
       <DatePicker format={DAY_FORMAT} allowClear={false} className="full" />
@@ -293,11 +305,13 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
               }))}
             />
           </Form.Item>
-          <Form.Item name="all_day" label="Thời gian" valuePropName="checked">
-            <Checkbox className="all-day">Cả ngày</Checkbox>
+          <Form.Item name="timing" label="Thời gian">
+            <Radio.Group optionType="button" options={TIMINGS} className="timing" />
           </Form.Item>
         </div>
-        {values.all_day ? (
+        {values.timing === "unknown" ? (
+          <div className="form-row two">{startDay("Ngày")}</div>
+        ) : values.timing === "all_day" ? (
           <div className="form-row two">
             {startDay("Từ ngày")}
             {endDay("Đến ngày")}
@@ -379,7 +393,7 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
           </>
         )}
         <Form.Item name="reminders" label="Nhắc lịch">
-          <ReminderPicker allDay={values.all_day} />
+          <ReminderPicker allDay={values.timing !== "timed"} />
         </Form.Item>
         <Form.Item name="place" label="Địa điểm" rules={[{ max: 300, message: "Địa điểm dài tối đa 300 ký tự" }]}>
           <AutoComplete
