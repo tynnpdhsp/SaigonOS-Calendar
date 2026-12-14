@@ -23,6 +23,10 @@ export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export type FileKind = "pdf" | "image" | "word" | "excel" | "text";
 
+export type ViewKind = "image" | "text" | "pdf";
+
+export const LONGEST_TEXT = 200_000;
+
 export function fileType(name: string): string | undefined {
   const dot = name.lastIndexOf(".");
   return dot > 0 ? FILE_TYPES[name.slice(dot + 1).toLowerCase()] : undefined;
@@ -42,6 +46,21 @@ export function fileKind(type: string): FileKind {
     return "excel";
   }
   return "text";
+}
+
+export function viewKind(type: string): ViewKind | undefined {
+  if (type === "application/pdf") {
+    return "pdf";
+  }
+  if (IMAGE_TYPES.includes(type)) {
+    return "image";
+  }
+  return type === "text/plain" || type === "text/csv" ? "text" : undefined;
+}
+
+export function readText(bytes: ArrayBuffer): { text: string; cut: boolean } {
+  const text = new TextDecoder("utf-8").decode(bytes);
+  return text.length > LONGEST_TEXT ? { text: text.slice(0, LONGEST_TEXT), cut: true } : { text, cut: false };
 }
 
 export function sizeText(bytes: number): string {

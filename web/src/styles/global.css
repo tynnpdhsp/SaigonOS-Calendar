@@ -1743,6 +1743,38 @@ button.tl-day-link:hover .tl-weekday {
   color: inherit;
 }
 
+.file-download.ant-btn {
+  flex: none;
+  align-self: center;
+  margin-inline-start: auto;
+}
+
+.viewer-wait {
+  padding: 24px 0;
+  color: #475569;
+  text-align: center;
+}
+
+.viewer-image {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 220px);
+  margin: 0 auto;
+}
+
+.viewer-text {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .reminder-cell {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);

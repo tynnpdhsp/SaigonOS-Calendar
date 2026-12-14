@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FILE_ACCEPT, fileKind, fileType, sameFiles, sizeText } from "../web/src/utils/files.ts";
+import { FILE_ACCEPT, fileKind, fileType, LONGEST_TEXT, readText, sameFiles, sizeText, viewKind } from "../web/src/utils/files.ts";
 import { coverBand, fitWidth } from "../web/src/utils/image.ts";
 import { NBSP } from "../web/src/utils/text.ts";
 
@@ -23,6 +23,24 @@ test("each type has a kind for its icon", () => {
   assert.equal(fileKind("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"), "excel");
   assert.equal(fileKind("text/csv"), "excel");
   assert.equal(fileKind("text/plain"), "text");
+});
+
+test("images and text open in a dialog, PDF in a new tab, Word and Excel only download", () => {
+  assert.equal(viewKind("image/jpeg"), "image");
+  assert.equal(viewKind("image/webp"), "image");
+  assert.equal(viewKind("text/plain"), "text");
+  assert.equal(viewKind("text/csv"), "text");
+  assert.equal(viewKind("application/pdf"), "pdf");
+  assert.equal(viewKind("application/vnd.openxmlformats-officedocument.wordprocessingml.document"), undefined);
+  assert.equal(viewKind("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"), undefined);
+});
+
+test("text files read as UTF-8 without the byte order mark, long ones are cut", () => {
+  const bom = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode("Nội dung,Số tiền")]);
+  assert.deepEqual(readText(bom.buffer), { text: "Nội dung,Số tiền", cut: false });
+  const long = readText(new TextEncoder().encode("ă".repeat(LONGEST_TEXT + 5)).buffer);
+  assert.equal(long.text.length, LONGEST_TEXT);
+  assert.equal(long.cut, true);
 });
 
 test("sizes read in B, KB and MB with a decimal comma", () => {

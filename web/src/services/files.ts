@@ -49,12 +49,23 @@ export async function downloadFile(id: string): Promise<void> {
   window.location.assign(await downloadUrl(id));
 }
 
-async function loadImage(id: string): Promise<string> {
+export async function fileBlob(id: string): Promise<Blob> {
   const reply = await fetch(await downloadUrl(id));
   if (!reply.ok) {
-    throw new Error("Không tải được ảnh bìa. Hãy tải lại trang rồi thử lại.");
+    throw new Error("Không tải được file. Hãy tải lại trang rồi thử lại.");
   }
-  return URL.createObjectURL(await reply.blob());
+  return reply.blob();
+}
+
+export async function showPdf(id: string, tab: Window): Promise<void> {
+  const blob = await fileBlob(id);
+  const url = URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
+  tab.location.href = url;
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+async function loadImage(id: string): Promise<string> {
+  return URL.createObjectURL(await fileBlob(id));
 }
 
 export function imageUrl(id: string): Promise<string> {
