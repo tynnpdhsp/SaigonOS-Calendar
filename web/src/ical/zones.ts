@@ -288,7 +288,10 @@ function labelZone(name: string): Zone | null {
 
 export function findZone(tzid: string, definitions: Map<string, Component>): Zone | null {
   const name = tzid.trim();
-  const region = /(?:^|\/)((?:Africa|America|Antarctica|Asia|Atlantic|Australia|Europe|Indian|Pacific|Etc)\/[A-Za-z0-9_+\-/]+)$/.exec(name)?.[1];
+  if (/(?:^|\/)Asia\/(?:Ho_Chi_Minh|Saigon)$/.test(name)) {
+    return VIETNAM_ZONE;
+  }
+  const region =/(?:^|\/)((?:Africa|America|Antarctica|Asia|Atlantic|Australia|Europe|Indian|Pacific|Etc)\/[A-Za-z0-9_+\-/]+)$/.exec(name)?.[1];
   const windows = WINDOWS_ZONES[name];
   return (
     (name.includes("/") || name === "UTC" || name === "GMT" ? intlZone(name) : null) ??

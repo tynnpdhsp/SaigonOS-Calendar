@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Category } from "../model/types.ts";
-import { addDays, dayKey, daysBetween, shortDate, vnDay, weekday } from "../utils/dates.ts";
+import { addDays, dayKey, daysBetween, vnDay, weekday } from "../utils/dates.ts";
 import { all, type Component, contentLines, findAll, first, param, parseComponents, type Property, splitText, unescapeText } from "./text.ts";
 import { findZone, parseWall, utcOf, VIETNAM_ZONE, type Wall, wallOf, wallTime, WEEKDAY_CODES, type Zone } from "./zones.ts";
 
@@ -85,7 +85,6 @@ const VIETNAM = 420;
 const WEEK_MINUTES = 10_080;
 const MAX_REMINDERS = 5;
 const MAX_SPAN_DAYS = 366;
-const FIRST_DAY = "1976-01-01";
 const LAST_DAY = "2100-12-31";
 const UTC_ZONE: Zone = { offsetAt: () => 0 };
 const NO_TITLE = "Không có tiêu đề";
@@ -106,7 +105,6 @@ export const PROBLEMS = {
   tooLong: "Sự kiện dài hơn 366 ngày",
   cancelled: "Sự kiện đã bị hủy",
   duplicate: "Trùng mã với một sự kiện khác trong file",
-  tooOld: "Ứng dụng chưa lưu được sự kiện trước năm 1976",
   longUid: "Mã sự kiện trong file dài quá 1000 byte",
 };
 
@@ -393,36 +391,6 @@ function readRule(value: string, times: Times, firstDay: string): Rule | null | 
   return { repeat, every, weekdays: weekdays && [...new Set(weekdays)].sort((a, b) => a - b), count, until };
 }
 
-function exists(year: number, month: number, day: number): boolean {
-  return new Date(Date.UTC(year, month - 1, day)).getUTCDate() === day;
-}
-
-function moveYearly(times: Times, rule: Rule): { times: Times; count: number | null; day: string } | null {
-  const local = times.start.wall;
-  let year = local.year;
-  let passed = 0;
-  while (year < Number(FIRST_DAY.slice(0, 4)) || !exists(year, local.month, local.day)) {
-    if (exists(year, local.month, local.day)) {
-      passed += 1;
-    }
-    year += rule.every;
-    if (year > 2100) {
-      return null;
-    }
-  }
-  const count = rule.count === null ? null : rule.count - passed;
-  if (count !== null && count < 1) {
-    return null;
-  }
-  const wall = { ...local, year };
-  const startsAt = times.allDay ? midnight(dayKey(year, local.month, local.day)) : utcOf(times.start.zone, wall);
-  const day = vnDay(startsAt);
-  if (rule.until !== null && rule.until < day) {
-    return null;
-  }
-  return { times: { ...times, start: { ...times.start, wall }, startsAt, endsAt: startsAt + (times.endsAt - times.startsAt) }, count, day };
-}
-
 function syncWeekly(times: Times, weekdays: number[]): Times {
   for (let offset = 0; offset < 7; offset += 1) {
     if (weekdays.includes(weekday(vnDay(times.startsAt + offset * DAY)) + 1)) {
@@ -504,19 +472,6 @@ function readMaster(master: Parsed, overrides: Parsed[], definitions: Map<string
     times = syncWeekly(times, rule.weekdays);
     firstDay = vnDay(times.startsAt);
   }
-  if (firstDay < FIRST_DAY) {
-    const moved = rule?.repeat === "year" ? moveYearly(times, rule) : null;
-    if (!moved) {
-      return fail(PROBLEMS.tooOld);
-    }
-    times = moved.times;
-    firstDay = moved.day;
-    rule = { ...rule!, count: moved.count };
-    remarks.add(`Lặp từ ngày ${shortDate(firstDay)} vì ứng dụng chưa lưu được ngày trước năm 1976`);
-  }
-  if (rule && rule.count === 1) {
-    rule = null;
-  }
   if (rule && all(master.component, "RDATE").length > 0) {
     remarks.add(REMARKS.extraDays);
   }
@@ -541,10 +496,6 @@ function readMaster(master: Parsed, overrides: Parsed[], definitions: Map<string
     const changeTimes = readTimes(item.component, definitions);
     if (typeof changeTimes === "string") {
       problems.push({ title: item.title, reason: changeTimes });
-      continue;
-    }
-    if (vnDay(changeTimes.startsAt) < FIRST_DAY) {
-      problems.push({ title: item.title, reason: PROBLEMS.tooOld });
       continue;
     }
     skipped.delete(day);

@@ -40,6 +40,12 @@ test("IANA names follow the summer time of their region", () => {
   assert.equal(iso(findZone("/mozilla.org/20070129_1/Europe/London", new Map())!, "20270705T090000"), "2027-07-05T08:00:00.000Z");
 });
 
+test("Vietnam time is always UTC+7 like the rest of the app, also before 13/6/1975", () => {
+  for (const name of ["Asia/Ho_Chi_Minh", "Asia/Saigon"]) {
+    assert.equal(iso(findZone(name, new Map())!, "19700104T080000"), "1970-01-04T01:00:00.000Z", name);
+  }
+});
+
 test("common Windows names map to the matching IANA region", () => {
   assert.equal(iso(findZone("SE Asia Standard Time", new Map())!, "20270115T090000"), "2027-01-15T02:00:00.000Z");
   assert.equal(iso(findZone("Pacific Standard Time", new Map())!, "20270615T090000"), "2027-06-15T16:00:00.000Z");

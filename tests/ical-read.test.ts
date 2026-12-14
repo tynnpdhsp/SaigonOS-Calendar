@@ -107,10 +107,9 @@ test("a file exported from Google Calendar is read with its series, changed time
       uid: "5e6f7a8b9c0d1e2f@google.com",
       title: "Sinh nhật mẹ",
       all_day: true,
-      starts_at: "1976-05-15T00:00:00+07:00",
-      ends_at: "1976-05-16T00:00:00+07:00",
+      starts_at: "1968-05-15T00:00:00+07:00",
+      ends_at: "1968-05-16T00:00:00+07:00",
       repeat: "year",
-      remarks: ["Lặp từ ngày 15/05/1976 vì ứng dụng chưa lưu được ngày trước năm 1976"],
     },
     {
       ...SINGLE,
@@ -127,7 +126,7 @@ test("a file exported from Google Calendar is read with its series, changed time
     { title: "Sự kiện thiếu giờ", reason: PROBLEMS.noStart },
     { title: "Buổi họp đã hủy", reason: PROBLEMS.cancelled },
   ]);
-  assert.deepEqual(dayRange(file.events), { first: "1976-05-15", last: "2027-01-11" });
+  assert.deepEqual(dayRange(file.events), { first: "1968-05-15", last: "2027-01-11" });
 });
 
 test("a file exported from Outlook is read with Windows time zones, categories and its own time zone definitions", () => {
@@ -289,6 +288,12 @@ test("texts are cleaned to fit the rules of the app", () => {
   assert.equal(only("UID:k", "DTSTART:20270104T080000", "SUMMARY:Họp tổ").title, "Họp tổ");
 });
 
+test("an old date such as a birthday from the year of birth is read as it is", () => {
+  const birthday = only("UID:cu", "DTSTART;VALUE=DATE:19600515", "RRULE:FREQ=YEARLY", "SUMMARY:Sinh nhật bố");
+  assert.deepEqual([birthday.starts_at, birthday.repeat, birthday.remarks], ["1960-05-15T00:00:00+07:00", "year", []]);
+  assert.equal(only("UID:cu2", "DTSTART;TZID=Asia/Ho_Chi_Minh:19700104T080000").starts_at, "1970-01-04T08:00:00+07:00");
+});
+
 test("an event of unknown time from the app comes back as an event of unknown time", () => {
   const event = only("UID:l", "DTSTART;VALUE=DATE:20270104", "DTEND;VALUE=DATE:20270105", "X-SAIGONOS-TIME-UNKNOWN:TRUE");
   assert.deepEqual([event.all_day, event.time_unknown], [true, true]);
@@ -304,7 +309,6 @@ test("broken events are listed with a reason and the rest are read", () => {
       ["UID:p1", "SUMMARY:Bản mới", "SEQUENCE:2", "DTSTART:20270104T090000"],
       ["UID:p2", "SUMMARY:Ngày sai", "DTSTART;VALUE=DATE:20270230"],
       ["UID:p3", "SUMMARY:Quá dài", "DTSTART;VALUE=DATE:20270101", "DTEND;VALUE=DATE:20280105"],
-      ["UID:p4", "SUMMARY:Quá cũ", "DTSTART:19700104T080000"],
       [`UID:${"u".repeat(1001)}`, "SUMMARY:Mã quá dài", "DTSTART:20270104T080000"],
       ["UID:p5", "SUMMARY:Lần sửa riêng", "RECURRENCE-ID:20270111T080000", "DTSTART:20270112T080000"],
       ["SUMMARY:Không có mã", "DTSTART:20270115T080000"],
@@ -314,7 +318,6 @@ test("broken events are listed with a reason and the rest are read", () => {
     { title: "Bản cũ", reason: PROBLEMS.duplicate },
     { title: "Ngày sai", reason: PROBLEMS.badStart },
     { title: "Quá dài", reason: PROBLEMS.tooLong },
-    { title: "Quá cũ", reason: PROBLEMS.tooOld },
     { title: "Mã quá dài", reason: PROBLEMS.longUid },
   ]);
   assert.deepEqual(
