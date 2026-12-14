@@ -111,3 +111,20 @@ test("one user cannot read, change or delete the data of another user through th
     ["Tổng kết năm"],
   );
 });
+
+test("an event of unknown time is saved through the api as one whole day", async () => {
+  const [work] = rows<Category>(await api("GET", "/categories?select=id&name=eq.Công việc", an.token));
+  const event = {
+    category_id: work!.id,
+    title: "Họp chi bộ",
+    all_day: true,
+    time_unknown: true,
+    starts_at: "2027-03-18T00:00:00+07:00",
+    ends_at: "2027-03-19T00:00:00+07:00",
+  };
+  const [saved] = rows<{ all_day: boolean; time_unknown: boolean }>(await api("POST", "/events?select=all_day,time_unknown", an.token, event), 201);
+  assert.deepEqual(saved, { all_day: true, time_unknown: true });
+  const wrong = await api("POST", "/events", an.token, { ...event, title: "Hai ngày chưa rõ giờ", ends_at: "2027-03-20T00:00:00+07:00" });
+  assert.equal(wrong.status, 400, wrong.body);
+  assert.match(wrong.body, /event_time_unknown/);
+});

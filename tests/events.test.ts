@@ -74,6 +74,26 @@ test("an all-day event runs from midnight to midnight in Vietnam time and may la
   await assert.rejects(add(AN, [family, "Nửa đêm giờ UTC", true, "2026-12-24 00:00+00", "2026-12-25 00:00+00", null, null]), /event_all_day/);
 });
 
+test("an event of unknown time is one whole day and keeps that mark on every time of its series", async () => {
+  const unknown = `INSERT INTO events (category_id, title, all_day, time_unknown, starts_at, ends_at, repeat, repeat_weekdays)
+      VALUES ($1, $2, $3, true, $4, $5, $6, $7) RETURNING id`;
+  await db.as(AN, unknown, [work, "Họp chi bộ", true, "2026-12-17 00:00+07", "2026-12-18 00:00+07", null, null]);
+  await db.as(AN, unknown, [work, "Sinh hoạt chi đoàn", true, "2026-12-07 00:00+07", "2026-12-08 00:00+07", "week", [1]]);
+  await assert.rejects(db.as(AN, unknown, [work, "Có giờ", false, "2026-12-17 08:00+07", "2026-12-17 09:00+07", null, null]), /event_time_unknown/);
+  await assert.rejects(db.as(AN, unknown, [work, "Hai ngày", true, "2026-12-17 00:00+07", "2026-12-19 00:00+07", null, null]), /event_time_unknown/);
+  const rows = await db.as(
+    AN,
+    "SELECT title, to_char(starts_at, 'DD/MM') AS day, time_unknown FROM occurrences('2026-12-14 00:00+07', '2026-12-22 00:00+07') WHERE all_day",
+  );
+  assert.deepEqual(rows, [
+    { title: "Sinh hoạt chi đoàn", day: "14/12", time_unknown: true },
+    { title: "Họp chi bộ", day: "17/12", time_unknown: true },
+    { title: "Sinh hoạt chi đoàn", day: "21/12", time_unknown: true },
+  ]);
+  const [timed] = await db.as(AN, "SELECT time_unknown FROM events WHERE title = 'Họp giao ban'");
+  assert.equal(timed!.time_unknown, false);
+});
+
 test("an event ends after it starts and lasts at most 366 days", async () => {
   await assert.rejects(add(AN, [work, "Ngược giờ", false, "2026-12-17 10:00+07", "2026-12-17 09:00+07", null, null]), /event_period/);
   await assert.rejects(add(AN, [work, "Không có thời lượng", false, "2026-12-17 10:00+07", "2026-12-17 10:00+07", null, null]), /event_period/);

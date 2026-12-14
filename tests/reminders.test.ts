@@ -203,6 +203,27 @@ test("all-day and multi-day events are told with their days", async () => {
   );
 });
 
+test("an event of unknown time is told as chưa rõ giờ in its reminder and in the morning message", async () => {
+  const tam = await person("tam");
+  await db.as(tam, "SELECT save_settings('06:00', 1::smallint, false)");
+  await db.as(
+    tam,
+    `INSERT INTO events (category_id, title, all_day, time_unknown, starts_at, ends_at, reminders)
+     VALUES ((SELECT id FROM categories ORDER BY id LIMIT 1), 'Họp chi bộ', true, true, '2030-03-05 00:00+07', '2030-03-06 00:00+07', '{-420}')`,
+  );
+  await add(tam, "Khám sức khỏe", "2030-03-05 08:00+07", "2030-03-05 09:00+07", []);
+  await add(tam, "Trực cơ quan", "2030-03-05 00:00+07", "2030-03-06 00:00+07", [], { allDay: true });
+  assert.deepEqual(await run("2030-03-05 05:59:00+07", "2030-03-05 06:00:00+07"), { reminders: 0, mornings: 1 });
+  assert.deepEqual(await run("2030-03-05 06:59:00+07", "2030-03-05 07:00:00+07"), { reminders: 1, mornings: 0 });
+  const [morning, reminder] = await sent("user-tam");
+  assert.deepEqual(String(morning!.body).split("\n").slice(-3), [
+    "Cả ngày: Trực cơ quan",
+    "Chưa rõ giờ: Họp chi bộ",
+    "08:00–09:00: Khám sức khỏe",
+  ]);
+  assert.equal(reminder!.body, "Hôm nay, thứ Ba, 05/03/2030: chưa rõ giờ.");
+});
+
 test("the morning message lists the lunar day, the holidays and the events of the day", async () => {
   const oanh = await person("oanh");
   await db.as(oanh, "SELECT save_settings('06:30', 1::smallint, false)");
