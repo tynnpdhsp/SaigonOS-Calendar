@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { PictureOutlined } from "@ant-design/icons";
+import { BorderOutlined, CheckSquareOutlined, PictureOutlined } from "@ant-design/icons";
 import { Button, Popover } from "antd";
 import { type CSSProperties, type DragEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { BASE } from "../app/routes";
@@ -11,6 +11,7 @@ import { type DayItem, dayOff, itemsOn } from "../utils/items.ts";
 import { lunarMonths, lunarOf, lunarShort } from "../utils/lunarText.ts";
 import { fitWeek, type GridDay, monthWeeks, placeWeek } from "../utils/month.ts";
 import { weekdayOrder } from "../utils/repeat.ts";
+import { isLate, type TaskMark } from "../utils/tasks.ts";
 
 const HEAD_SPACE = 32;
 const LINE_HEIGHT = 20;
@@ -30,6 +31,7 @@ interface Props {
   selected: string;
   details: (day: string, close: () => void) => ReactNode;
   onOpen: (event: CalendarEvent) => void;
+  onOpenTask?: (mark: TaskMark) => void;
   onSelect: (day: string) => void;
   onNote: () => void;
   onMove?: (event: CalendarEvent, minutes: number) => void;
@@ -50,7 +52,7 @@ function lunarLabel(day: GridDay, first: boolean): { text: string; marked: boole
 }
 
 export function MonthSheet(props: Props) {
-  const { year, month, items, colors, note, compact, weekStart, focus, selected, details, onOpen, onSelect, onNote, onMove, cover, onCover, print = false } = props;
+  const { year, month, items, colors, note, compact, weekStart, focus, selected, details, onOpen, onOpenTask, onSelect, onNote, onMove, cover, onCover, print = false } = props;
   const dragging = useRef<{ event: CalendarEvent; day: string } | undefined>(undefined);
   const [target, setTarget] = useState<string>();
   const movable = !compact && onMove !== undefined;
@@ -135,7 +137,7 @@ export function MonthSheet(props: Props) {
         open={open === day.key}
         onOpenChange={(value) => setOpen((current) => (value ? day.key : current === day.key ? undefined : current))}
         trigger="click"
-        placement="rightTop"
+        placement="right"
         content={details(day.key, () => setOpen(undefined))}
         destroyOnHidden
       >
@@ -178,6 +180,34 @@ export function MonthSheet(props: Props) {
         <div key={entry.key} className={kind} style={place} title={holiday.name}>
           {holiday.name}
         </div>
+      );
+    }
+    if (entry.task) {
+      const mark = entry.task;
+      const color = colors.get(mark.task.category_id) ?? "#475569";
+      const late = !mark.done && isLate(mark.due, mark.time);
+      return (
+        <button
+          key={entry.key}
+          type="button"
+          className={`timed task-line${mark.done ? " done" : ""}${late ? " late" : ""}`}
+          style={place}
+          title={mark.done ? `${mark.task.title}, đã xong` : mark.task.title}
+          onClick={(click) => {
+            click.stopPropagation();
+            onOpenTask?.(mark);
+          }}
+        >
+          <span className="task-box" style={late ? undefined : { color }} aria-hidden="true">
+            {mark.done ? <CheckSquareOutlined /> : <BorderOutlined />}
+          </span>
+          {mark.time && (
+            <span className="time" style={{ color }}>
+              {mark.time}
+            </span>
+          )}
+          <span className="name">{mark.task.title}</span>
+        </button>
       );
     }
     const event = entry.event!;
@@ -250,7 +280,7 @@ export function MonthSheet(props: Props) {
         <div key={index} className="week compact">
           {days.map((day) => {
             const lunar = lunarLabel(day, index === 0 && day.weekday === 0);
-            const dots = itemsOn(items, day.key).filter((entry) => entry.event || !entry.holiday?.day_off);
+            const dots = itemsOn(items, day.key).filter((entry) => entry.event || entry.task || !entry.holiday?.day_off);
             return (
               <button
                 key={day.key}
@@ -265,8 +295,12 @@ export function MonthSheet(props: Props) {
                   {dots.slice(0, 3).map((entry) => (
                     <span
                       key={entry.key}
-                      className={entry.holiday ? "dot hollow" : "dot"}
-                      style={entry.event ? { background: colors.get(entry.event.category_id) ?? "#475569" } : undefined}
+                      className={entry.holiday ? "dot hollow" : entry.task ? "dot square" : "dot"}
+                      style={
+                        entry.event || entry.task
+                          ? { background: colors.get((entry.event ?? entry.task!.task).category_id) ?? "#475569" }
+                          : undefined
+                      }
                     />
                   ))}
                 </span>

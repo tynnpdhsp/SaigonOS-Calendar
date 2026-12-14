@@ -16,14 +16,17 @@ import { useEventDialogs } from "../hooks/useEventDialogs";
 import { useHiddenCategories } from "../hooks/useHiddenCategories";
 import { useLoad } from "../hooks/useLoad";
 import { useMoveEvent } from "../hooks/useMoveEvent";
+import { useTaskDialogs } from "../hooks/useTaskDialogs";
 import { BANNERS } from "../model/banners";
 import { banners, categories, holidaysBetween, monthNote, occurrencesBetween, places, settings } from "../services/calendar";
 import { imageUrl } from "../services/files";
+import { completionsDueBetween, tasksDueBetween } from "../services/tasks";
 import { addDays, dayKey, parseDay, shiftMonth, todayKey } from "../utils/dates.ts";
 import { shown as visible } from "../utils/filter.ts";
 import { dayItems } from "../utils/items.ts";
 import { rememberView } from "../utils/view.ts";
 import { monthDays } from "../utils/month.ts";
+import { taskMarks } from "../utils/tasks.ts";
 
 const FIRST_YEAR = 1900;
 const LAST_YEAR = 2100;
@@ -92,7 +95,7 @@ export function MonthPage({ go }: PageProps) {
   const today = todayKey();
 
   const loaded = useLoad(async () => {
-    const [kinds, spots, events, holidays, note, chosen, covers] = await Promise.all([
+    const [kinds, spots, events, holidays, note, chosen, covers, tasks, done] = await Promise.all([
       categories(),
       places(),
       occurrencesBetween(first, addDays(last, 1)),
@@ -100,13 +103,16 @@ export function MonthPage({ go }: PageProps) {
       monthNote(dayKey(year, month, 1)),
       settings(),
       banners(),
+      tasksDueBetween(first, last),
+      completionsDueBetween(first, last),
     ]);
-    return { month: monthParam(shown), kinds, spots, events, holidays, note, weekStart: chosen.week_start, covers };
+    return { month: monthParam(shown), kinds, spots, events, holidays, note, weekStart: chosen.week_start, covers, marks: taskMarks(tasks, done) };
   }, [year, month, version]);
   const weekStart = loaded.data?.weekStart ?? 1;
   const reload = () => setVersion((value) => value + 1);
   const editor = useEventDialogs({ categories: loaded.data?.kinds ?? [], places: loaded.data?.spots ?? [], weekStart, onSaved: reload });
   const move = useMoveEvent(reload);
+  const jobs = useTaskDialogs({ categories: loaded.data?.kinds ?? [], weekStart, onSaved: reload });
   const days = monthDays(year, month, weekStart);
   const selected = picked && days.some((day) => day.key === picked) ? picked : today.startsWith(monthParam(shown)) ? today : dayKey(year, month, 1);
   const custom = loaded.data?.covers.find((item) => item.month === month);
@@ -168,7 +174,8 @@ export function MonthPage({ go }: PageProps) {
   }
   const current = data?.month === monthParam(shown) ? data : undefined;
   printable.current = current !== undefined && !compact;
-  const items = data ? dayItems(data.holidays, visible(data.events, hidden)) : [];
+  const marks = (data?.marks ?? []).filter((mark) => !hidden.includes(mark.task.category_id));
+  const items = data ? dayItems(data.holidays, visible(data.events, hidden), marks) : [];
   const colors = new Map((data?.kinds ?? []).map((kind) => [kind.id, kind.color]));
   const { open, add } = editor;
   const details = (day: string, close: () => void) => (
@@ -180,9 +187,17 @@ export function MonthPage({ go }: PageProps) {
         close();
         add(key);
       }}
+      onAddTask={(key) => {
+        close();
+        jobs.add(key);
+      }}
       onOpen={(event) => {
         close();
         open(event);
+      }}
+      onOpenTask={(mark) => {
+        close();
+        jobs.openMark(mark);
       }}
     />
   );
@@ -243,6 +258,7 @@ export function MonthPage({ go }: PageProps) {
           selected={selected}
           details={details}
           onOpen={open}
+          onOpenTask={jobs.openMark}
           onSelect={setPicked}
           onNote={() => setNoting(true)}
           onMove={move}
@@ -260,6 +276,7 @@ export function MonthPage({ go }: PageProps) {
       {compact && data && <div className="day-panel">{details(selected, () => undefined)}</div>}
       {data && !custom && <BannerCredit banner={BANNERS[month - 1]!} />}
       {data && editor.dialogs}
+      {data && jobs.dialogs}
       {covering !== undefined && (
         <BannerDialog
           month={month}

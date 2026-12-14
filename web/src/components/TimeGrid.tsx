@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
+import { BorderOutlined, CheckSquareOutlined } from "@ant-design/icons";
 import { type CSSProperties, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 import { SEASONS, seasonOf } from "../model/seasons";
 import type { CalendarEvent, Holiday } from "../model/types";
 import { longDate, parseDay, SHORT_WEEKDAYS, todayKey, vnTime, weekday } from "../utils/dates.ts";
 import { lunarLong, lunarOf, lunarShort } from "../utils/lunarText.ts";
 import { placeWeek } from "../utils/month.ts";
+import { isLate, type TaskMark } from "../utils/tasks.ts";
 import { type Block, DAY_MINUTES, dayBlocks, laneItems, shiftBy, snap, STEP } from "../utils/timeline.ts";
 
 const HOUR = 48;
@@ -16,10 +18,12 @@ const VN_OFFSET = 7 * 3_600_000;
 interface Props {
   days: string[];
   events: CalendarEvent[];
+  tasks?: TaskMark[];
   holidays: Holiday[];
   colors: Map<number, string>;
   draggable: boolean;
   onOpen: (event: CalendarEvent) => void;
+  onOpenTask?: (mark: TaskMark) => void;
   onAdd: (day: string, minute?: number) => void;
   onMove: (event: CalendarEvent, minutes: number) => void;
   onDay?: (day: string) => void;
@@ -52,7 +56,7 @@ function tint(hex: string, amount: number): string {
   return `rgb(${mix((value >> 16) & 255)}, ${mix((value >> 8) & 255)}, ${mix(value & 255)})`;
 }
 
-export function TimeGrid({ days, events, holidays, colors, draggable, onOpen, onAdd, onMove, onDay }: Props) {
+export function TimeGrid({ days, events, tasks = [], holidays, colors, draggable, onOpen, onOpenTask, onAdd, onMove, onDay }: Props) {
   const body = useRef<HTMLDivElement>(null);
   const columns = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | undefined>(undefined);
@@ -62,7 +66,12 @@ export function TimeGrid({ days, events, holidays, colors, draggable, onOpen, on
   const today = todayKey(now);
   const nowMinute = Math.floor(((now + VN_OFFSET) % 86_400_000) / 60_000);
   const palette = SEASONS[seasonOf(parseDay(days[0]!).month)];
-  const lane = placeWeek(days, laneItems(events));
+  const lane = placeWeek<{ key: string; from: string; to: string; event?: CalendarEvent; task?: TaskMark }>(days, [
+    ...laneItems(events),
+    ...[...tasks]
+      .sort((a, b) => a.due.localeCompare(b.due) || (a.time ?? "").localeCompare(b.time ?? "") || a.task.title.localeCompare(b.task.title, "vi"))
+      .map((task) => ({ key: task.key, from: task.due, to: task.due, task })),
+  ]);
   const lanes = Math.max(1, ...lane.map((entry) => entry.lane + 1));
   const single = days.length === 1;
 
@@ -240,7 +249,35 @@ export function TimeGrid({ days, events, holidays, colors, draggable, onOpen, on
           <div key={day} className="tl-lane-cell" style={{ gridColumn: index + 2, gridRow: `1 / ${lanes + 1}` }} />
         ))}
         {lane.map((entry) => {
-          const event = entry.item.event;
+          const mark = entry.item.task;
+          if (mark) {
+            const color = colors.get(mark.task.category_id) ?? "#475569";
+            const late = !mark.done && isLate(mark.due, mark.time);
+            return (
+              <button
+                key={`${entry.item.key}#lane`}
+                type="button"
+                className={`tl-task${mark.done ? " done" : ""}${late ? " late" : ""}`}
+                style={{ gridColumn: `${entry.first + 2} / ${entry.last + 3}`, gridRow: entry.lane + 1 }}
+                title={mark.done ? `${mark.task.title}, đã xong` : mark.task.title}
+                onClick={(click) => {
+                  click.stopPropagation();
+                  onOpenTask?.(mark);
+                }}
+              >
+                <span className="task-box" style={late ? undefined : { color }} aria-hidden="true">
+                  {mark.done ? <CheckSquareOutlined /> : <BorderOutlined />}
+                </span>
+                {mark.time && (
+                  <span className="time" style={{ color }}>
+                    {mark.time}
+                  </span>
+                )}
+                <span className="name">{mark.task.title}</span>
+              </button>
+            );
+          }
+          const event = entry.item.event!;
           const key = `${entry.item.key}#lane`;
           const color = colors.get(event.category_id) ?? "#475569";
           const shift = moving?.key === key ? moving : undefined;

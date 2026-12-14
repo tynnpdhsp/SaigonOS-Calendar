@@ -11,10 +11,13 @@ import { useEventDialogs } from "../hooks/useEventDialogs";
 import { useHiddenCategories } from "../hooks/useHiddenCategories";
 import { useLoad } from "../hooks/useLoad";
 import { useMoveEvent } from "../hooks/useMoveEvent";
+import { useTaskDialogs } from "../hooks/useTaskDialogs";
 import { categories, holidaysBetween, occurrencesBetween, places, settings } from "../services/calendar";
+import { completionsDueBetween, tasksDueBetween } from "../services/tasks";
 import { addDays, shortDate, todayKey } from "../utils/dates.ts";
 import { shown } from "../utils/filter.ts";
 import { dayItems } from "../utils/items.ts";
+import { taskMarks } from "../utils/tasks.ts";
 import { weekOf } from "../utils/timeline.ts";
 import { dateFromUrl, rememberView } from "../utils/view.ts";
 
@@ -31,18 +34,21 @@ export function TimelinePage({ go, path }: PageProps) {
   const loaded = useLoad(async () => {
     const chosen = await settings();
     const days = daily ? [anchor] : weekOf(anchor, chosen.week_start);
-    const [kinds, spots, events, holidays] = await Promise.all([
+    const [kinds, spots, events, holidays, tasks, done] = await Promise.all([
       categories(),
       places(),
       occurrencesBetween(days[0]!, addDays(days.at(-1)!, 1)),
       holidaysBetween(days[0]!, days.at(-1)!),
+      tasksDueBetween(days[0]!, days.at(-1)!),
+      completionsDueBetween(days[0]!, days.at(-1)!),
     ]);
-    return { anchor, days, kinds, spots, events, holidays, weekStart: chosen.week_start };
+    return { anchor, days, kinds, spots, events, holidays, weekStart: chosen.week_start, marks: taskMarks(tasks, done) };
   }, [anchor, version]);
   const reload = () => setVersion((value) => value + 1);
   const data = loaded.data;
   const editor = useEventDialogs({ categories: data?.kinds ?? [], places: data?.spots ?? [], weekStart: data?.weekStart ?? 1, onSaved: reload });
   const move = useMoveEvent(reload);
+  const jobs = useTaskDialogs({ categories: data?.kinds ?? [], weekStart: data?.weekStart ?? 1, onSaved: reload });
 
   useEffect(() => {
     rememberView(path);
@@ -59,6 +65,7 @@ export function TimelinePage({ go, path }: PageProps) {
   const step = daily ? 1 : 7;
   const days = data?.days ?? [anchor];
   const events = data ? shown(data.events, hidden) : [];
+  const marks = (data?.marks ?? []).filter((mark) => !hidden.includes(mark.task.category_id));
   const colors = new Map((data?.kinds ?? []).map((kind) => [kind.id, kind.color]));
   const picked = days.includes(today) ? today : days[0]!;
   const range = `${shortDate(days[0]!).slice(0, 5)} – ${compact ? shortDate(days.at(-1)!).slice(0, 5) : shortDate(days.at(-1)!)}`;
@@ -101,7 +108,7 @@ export function TimelinePage({ go, path }: PageProps) {
         <div className="agenda">
           {days.map((day) => (
             <section key={day} className={day === today ? "agenda-day is-today" : "agenda-day"}>
-              <DayDetails day={day} items={dayItems(data.holidays, events)} colors={colors} onOpen={editor.open} />
+              <DayDetails day={day} items={dayItems(data.holidays, events, marks)} colors={colors} onOpen={editor.open} onOpenTask={jobs.openMark} />
             </section>
           ))}
         </div>
@@ -109,16 +116,19 @@ export function TimelinePage({ go, path }: PageProps) {
         <TimeGrid
           days={days}
           events={events}
+          tasks={marks}
           holidays={data.holidays}
           colors={colors}
           draggable={!compact}
           onOpen={editor.open}
+          onOpenTask={jobs.openMark}
           onAdd={editor.add}
           onMove={move}
           onDay={daily ? undefined : (day) => go(`day?date=${day}`)}
         />
       )}
       {data && editor.dialogs}
+      {data && jobs.dialogs}
     </div>
   );
 }
