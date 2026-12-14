@@ -63,6 +63,7 @@ Các tài khoản và các trường hợp có trong dữ liệu được trình
 - [Dữ liệu mẫu](docs/sample-data.md): lệnh tạo dữ liệu mẫu, các tài khoản và các trường hợp có trong dữ liệu.
 - [Phát hành phiên bản mới](docs/release.md): các bước phát hành dành cho maintainer.
 - [CHANGELOG.md](CHANGELOG.md): các thay đổi của từng phiên bản.
+- [ROADMAP.md](ROADMAP.md): các việc dự kiến làm sau.
 
 ## Đóng góp
 
