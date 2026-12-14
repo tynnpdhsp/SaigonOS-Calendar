@@ -32,6 +32,7 @@ export interface SampleEvent {
   note: string | null;
   repeat: SampleRule | null;
   reminders: number[];
+  timeUnknown: boolean;
 }
 
 export interface SampleMove {
@@ -88,11 +89,15 @@ function monthText({ year, month }: Month): string {
 }
 
 function timed(category: string, title: string, day: string, from: string, to: string, place: string | null = null, note: string | null = null, endDay = day): SampleEvent {
-  return { category, title, allDay: false, start: vnInstant(day, from), end: vnInstant(endDay, to), place, note, repeat: null, reminders: [] };
+  return { category, title, allDay: false, start: vnInstant(day, from), end: vnInstant(endDay, to), place, note, repeat: null, reminders: [], timeUnknown: false };
 }
 
 function allDay(category: string, title: string, first: string, last: string, place: string | null = null, note: string | null = null): SampleEvent {
-  return { category, title, allDay: true, start: vnInstant(first), end: vnInstant(addDays(last, 1)), place, note, repeat: null, reminders: [] };
+  return { category, title, allDay: true, start: vnInstant(first), end: vnInstant(addDays(last, 1)), place, note, repeat: null, reminders: [], timeUnknown: false };
+}
+
+function unknown(category: string, title: string, day: string, place: string | null = null): SampleEvent {
+  return { ...allDay(category, title, day, day, place), timeUnknown: true };
 }
 
 function every(event: SampleEvent, kind: Repeat, rule: Partial<SampleRule> = {}): SampleEvent {
@@ -160,7 +165,9 @@ export function buildPlan(today: string): Plan {
       timed("Gia đình", "Đón con", on(15), "17:00", "17:30", "Trường tiểu học của con"),
       timed("Học tập", "Học tiếng Anh", on(15), "19:30", "21:00", "Câu lạc bộ tiếng Anh"),
       timed("Công việc", "Đi công tác", on(16), "06:00", "20:00", null, "Xe đón lúc 05:45 tại trụ sở cơ quan.", on(17)),
+      remind(unknown("Công việc", "Họp chi bộ", on(17), "Phòng họp tầng 3"), allDayValue(0, 7 * 60)),
       allDay("Cá nhân", "Nghỉ phép về quê", on(18), on(20), "Nhà ngoại"),
+      unknown("Gia đình", "Đưa con đi tiêm phòng", on(19)),
       allDay("Gia đình", "Đám cưới em họ", on(20), on(21), "Nhà ngoại"),
       timed("Công việc", LONG_TITLE, on(22), "09:00", "11:30", "Hội trường A"),
       remind(every(allDay("Ghi chú", "Hạn nộp báo cáo tháng", before(25), before(25)), "month"), allDayValue(1, 17 * 60)),
@@ -216,6 +223,7 @@ export function buildPlan(today: string): Plan {
       `Ngày ${shortDate(on(15))} có 5 sự kiện có giờ. Ô ngày không đủ chỗ thì hiện dòng "+N mục khác".`,
       `Hai sự kiện cả ngày "Nghỉ phép về quê" và "Đám cưới em họ" chồng lên nhau ngày ${shortDate(on(20))}.`,
       `Sự kiện "Đi công tác" có giờ, kéo qua nửa đêm từ ${shortDate(on(16))} đến ${shortDate(on(17))}.`,
+      `Sự kiện "Họp chi bộ" ngày ${shortDate(on(17))} và "Đưa con đi tiêm phòng" ngày ${shortDate(on(19))} chưa rõ giờ.`,
       `Sự kiện "Chuẩn bị báo cáo tổng kết" kéo từ tháng ${shown} sang tháng ${monthText(next)}.`,
       `Sự kiện có tên dài ngày ${shortDate(on(22))} và sự kiện có ghi chú "Làm việc với Sở Tài chính" ngày ${shortDate(on(10))}.`,
       `Hôm nay có sự kiện "Gửi kế hoạch cho phòng Tổ chức".`,
@@ -253,12 +261,14 @@ function row(event: SampleEvent): string {
     rule?.count ?? "NULL",
     text(rule?.until ?? null),
     list(event.reminders),
+    event.timeUnknown,
   ].join(", ")})`;
 }
 
-const EVENT_COLUMNS = "category, title, all_day, starts_at, ends_at, place, note, repeat, repeat_every, repeat_weekdays, repeat_count, repeat_until, reminders";
+const EVENT_COLUMNS = "category, title, all_day, starts_at, ends_at, place, note, repeat, repeat_every, repeat_weekdays, repeat_count, repeat_until, reminders, time_unknown";
 const EVENT_VALUES = `sample.title, sample.all_day, sample.starts_at::timestamptz, sample.ends_at::timestamptz, sample.place, sample.note,
-    sample.repeat, sample.repeat_every::smallint, sample.repeat_weekdays::smallint[], sample.repeat_count::smallint, sample.repeat_until::date, sample.reminders::integer[]`;
+    sample.repeat, sample.repeat_every::smallint, sample.repeat_weekdays::smallint[], sample.repeat_count::smallint, sample.repeat_until::date, sample.reminders::integer[],
+    sample.time_unknown`;
 
 export function renderSql(plan: Plan, ids: Map<string, string>): string {
   return plan.calendars
@@ -282,7 +292,7 @@ FROM (VALUES
 JOIN events AS series ON series.title = sample.title AND series.repeat IS NOT NULL;`
         : "";
       const moves = calendar.moves.length
-        ? `INSERT INTO events (category_id, title, all_day, starts_at, ends_at, place, note, repeat, repeat_every, repeat_weekdays, repeat_count, repeat_until, reminders, series_id, replaces)
+        ? `INSERT INTO events (category_id, title, all_day, starts_at, ends_at, place, note, repeat, repeat_every, repeat_weekdays, repeat_count, repeat_until, reminders, time_unknown, series_id, replaces)
 SELECT categories.id, ${EVENT_VALUES}, series.id, sample.day::date
 FROM (VALUES
     ${calendar.moves.map((move) => `(${text(move.series)}, ${text(move.day)}, ${row(move.event).slice(1)}`).join(",\n    ")}
@@ -302,7 +312,7 @@ DELETE FROM places;
 ${categories}
 INSERT INTO places (name, address) VALUES
     ${places};
-INSERT INTO events (category_id, title, all_day, starts_at, ends_at, place, note, repeat, repeat_every, repeat_weekdays, repeat_count, repeat_until, reminders)
+INSERT INTO events (category_id, title, all_day, starts_at, ends_at, place, note, repeat, repeat_every, repeat_weekdays, repeat_count, repeat_until, reminders, time_unknown)
 SELECT categories.id, ${EVENT_VALUES}
 FROM (VALUES
     ${events}

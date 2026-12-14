@@ -32,7 +32,7 @@ Chạy lại lệnh thì mật khẩu được đặt lại, lịch của hai t�
 
 ## Lịch của tài khoản nthuong
 
-Lịch có 31 sự kiện trong tháng trước, tháng chạy lệnh và tháng sau, trong đó 6 sự kiện lặp lại và 12 sự kiện có mốc nhắc. Sự kiện được xếp theo ngày trong tháng, từ ngày 2 đến ngày 25, nên lịch hợp lệ với mọi tháng. Tài khoản có bốn danh mục mặc định, danh mục Học tập do người dùng tự thêm, 8 địa điểm thường dùng và nhận tin buổi sáng lúc 06:30.
+Lịch có 33 sự kiện trong tháng trước, tháng chạy lệnh và tháng sau, trong đó 6 sự kiện lặp lại và 13 sự kiện có mốc nhắc. Sự kiện được xếp theo ngày trong tháng, từ ngày 2 đến ngày 25, nên lịch hợp lệ với mọi tháng. Tài khoản có bốn danh mục mặc định, danh mục Học tập do người dùng tự thêm, 8 địa điểm thường dùng và nhận tin buổi sáng lúc 06:30.
 
 Lịch của tháng chạy lệnh có các trường hợp sau:
 
@@ -40,6 +40,7 @@ Lịch của tháng chạy lệnh có các trường hợp sau:
 - Sự kiện cả ngày "Tập huấn chuyển đổi số" kéo dài 5 ngày, từ ngày 8 đến ngày 12.
 - Hai sự kiện cả ngày "Nghỉ phép về quê" từ ngày 18 đến ngày 20 và "Đám cưới em họ" từ ngày 20 đến ngày 21 chồng lên nhau.
 - Sự kiện có giờ "Đi công tác" kéo qua nửa đêm, từ 06:00 ngày 16 đến 20:00 ngày 17.
+- Sự kiện "Họp chi bộ" ngày 17 và "Đưa con đi tiêm phòng" ngày 19 chưa rõ giờ. "Họp chi bộ" nhắc lúc 07:00 cùng ngày.
 - Sự kiện "Chuẩn bị báo cáo tổng kết" kéo từ hai ngày cuối tháng sang ngày 2 của tháng sau.
 - Sự kiện có tên dài ngày 22. Sự kiện ngày 5 và ngày 10 có ghi chú.
 - Ngày chạy lệnh có sự kiện "Gửi kế hoạch cho phòng Tổ chức".
