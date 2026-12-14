@@ -16,6 +16,7 @@ const HEAD_SPACE = 32;
 const LINE_HEIGHT = 20;
 const NOTE_SPACE = 38;
 const NOTE_LINE = 21;
+const PRINT_LINES = 4;
 
 interface Props {
   year: number;
@@ -34,6 +35,7 @@ interface Props {
   onMove?: (event: CalendarEvent, minutes: number) => void;
   cover?: { url?: string; focus: number };
   onCover?: () => void;
+  print?: boolean;
 }
 
 function dayAt(pointer: DragEvent<HTMLElement>, keys: string[]): string | undefined {
@@ -48,34 +50,36 @@ function lunarLabel(day: GridDay, first: boolean): { text: string; marked: boole
 }
 
 export function MonthSheet(props: Props) {
-  const { year, month, items, colors, note, compact, weekStart, focus, selected, details, onOpen, onSelect, onNote, onMove, cover, onCover } = props;
+  const { year, month, items, colors, note, compact, weekStart, focus, selected, details, onOpen, onSelect, onNote, onMove, cover, onCover, print = false } = props;
   const dragging = useRef<{ event: CalendarEvent; day: string } | undefined>(undefined);
   const [target, setTarget] = useState<string>();
   const movable = !compact && onMove !== undefined;
   const [open, setOpen] = useState<string | undefined>(compact ? undefined : focus);
-  const [lines, setLines] = useState(3);
-  const [noteLines, setNoteLines] = useState(3);
+  const [measured, setMeasured] = useState(3);
+  const [measuredNote, setMeasuredNote] = useState(3);
   const sheet = useRef<HTMLElement>(null);
   const palette = SEASONS[seasonOf(month)];
   const banner = BANNERS[month - 1]!;
   const today = todayKey();
   const weeks = monthWeeks(year, month, weekStart);
+  const lines = print ? PRINT_LINES : measured;
+  const noteLines = print ? lines : measuredNote;
   useEffect(() => {
     const element = sheet.current;
-    if (!element || compact) {
+    if (!element || compact || print) {
       return;
     }
     const observer = new ResizeObserver(() => {
       const row = element.querySelector<HTMLElement>(".week");
       if (row) {
         const height = row.getBoundingClientRect().height;
-        setLines(Math.max(1, Math.floor((height - HEAD_SPACE) / LINE_HEIGHT)));
-        setNoteLines(Math.max(1, Math.floor((height - NOTE_SPACE) / NOTE_LINE)));
+        setMeasured(Math.max(1, Math.floor((height - HEAD_SPACE) / LINE_HEIGHT)));
+        setMeasuredNote(Math.max(1, Math.floor((height - NOTE_SPACE) / NOTE_LINE)));
       }
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [compact]);
+  }, [compact, print]);
 
   const style = { "--title": palette.title, "--head": palette.head, "--line": palette.line, "--tint": palette.tint } as CSSProperties;
 
@@ -87,7 +91,7 @@ export function MonthSheet(props: Props) {
     if (dayOff(items, day.key)) {
       names.push("off");
     }
-    if (day.key === today) {
+    if (day.key === today && !print) {
       names.push("is-today");
     }
     if (compact && day.key === selected) {
@@ -101,6 +105,16 @@ export function MonthSheet(props: Props) {
 
   function head(day: GridDay, index: number) {
     const lunar = lunarLabel(day, index === 0);
+    if (print) {
+      return (
+        <div key={`head-${day.key}`} className={cellClass(day, "day-head-slot")} style={{ gridColumn: day.weekday + 1, gridRow: 1 }}>
+          <span className="day-head">
+            <span className={lunar.marked ? "lunar marked" : "lunar"}>{lunar.text}</span>
+            <span className="solar">{day.day}</span>
+          </span>
+        </div>
+      );
+    }
     const content = (
       <button
         type="button"

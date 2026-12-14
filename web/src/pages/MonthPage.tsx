@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { CompressOutlined, ExpandOutlined } from "@ant-design/icons";
+import { CompressOutlined, ExpandOutlined, PrinterOutlined } from "@ant-design/icons";
 import { Button, DatePicker, Grid, Skeleton } from "antd";
 import dayjs from "dayjs";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal, flushSync } from "react-dom";
 import type { PageProps } from "../app/routes";
 import { BannerCredit } from "../components/BannerCredit";
 import { BannerDialog } from "../components/BannerDialog";
@@ -83,6 +84,8 @@ export function MonthPage({ go }: PageProps) {
   const [zoomed, setZoomed] = useState(false);
   const [covering, setCovering] = useState<number>();
   const [image, setImage] = useState<{ id: string; url: string }>();
+  const [printing, setPrinting] = useState(false);
+  const printable = useRef(false);
   const zoom = zoomed && !compact;
   const { year, month } = shown;
   const [first, last] = fetchRange(year, month);
@@ -130,6 +133,26 @@ export function MonthPage({ go }: PageProps) {
     return () => document.documentElement.classList.remove("calendar-zoom");
   }, [zoom]);
 
+  useEffect(() => {
+    const before = () => {
+      if (printable.current) {
+        flushSync(() => setPrinting(true));
+        document.documentElement.classList.add("printing-sheet");
+      }
+    };
+    const after = () => {
+      document.documentElement.classList.remove("printing-sheet");
+      setPrinting(false);
+    };
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+      document.documentElement.classList.remove("printing-sheet");
+    };
+  }, []);
+
   function show(next: Month) {
     if (next.year < FIRST_YEAR || next.year > LAST_YEAR) {
       return;
@@ -144,6 +167,7 @@ export function MonthPage({ go }: PageProps) {
     return <LoadError message={loaded.error} onRetry={loaded.reload} />;
   }
   const current = data?.month === monthParam(shown) ? data : undefined;
+  printable.current = current !== undefined && !compact;
   const items = data ? dayItems(data.holidays, visible(data.events, hidden)) : [];
   const colors = new Map((data?.kinds ?? []).map((kind) => [kind.id, kind.color]));
   const { open, add } = editor;
@@ -194,9 +218,14 @@ export function MonthPage({ go }: PageProps) {
         onHidden={setHidden}
         extra={
           !compact && (
-            <Button icon={zoom ? <CompressOutlined /> : <ExpandOutlined />} onClick={() => setZoomed(!zoom)}>
-              {zoom ? "Thu nhỏ" : "Phóng to"}
-            </Button>
+            <>
+              <Button icon={<PrinterOutlined />} disabled={!current} onClick={() => window.print()}>
+                In
+              </Button>
+              <Button icon={zoom ? <CompressOutlined /> : <ExpandOutlined />} onClick={() => setZoomed(!zoom)}>
+                {zoom ? "Thu nhỏ" : "Phóng to"}
+              </Button>
+            </>
           )
         }
         onAdd={data ? () => add(selected) : undefined}
@@ -243,6 +272,30 @@ export function MonthPage({ go }: PageProps) {
           }}
         />
       )}
+      {printing &&
+        current &&
+        createPortal(
+          <div className="print-sheet">
+            <MonthSheet
+              print
+              year={year}
+              month={month}
+              items={items}
+              colors={colors}
+              note={current.note?.content}
+              compact={false}
+              weekStart={weekStart}
+              selected={selected}
+              details={details}
+              onOpen={open}
+              onSelect={setPicked}
+              onNote={() => undefined}
+              cover={custom && { url: image?.id === custom.file_id ? image.url : undefined, focus: custom.focus }}
+            />
+            {!custom && <BannerCredit banner={BANNERS[month - 1]!} />}
+          </div>,
+          document.body,
+        )}
       {noting && current && (
         <NoteForm
           year={year}

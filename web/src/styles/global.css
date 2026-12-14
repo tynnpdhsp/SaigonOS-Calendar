@@ -2338,3 +2338,151 @@ button.tl-day-link:hover .tl-weekday {
 .reason-list li + li {
   margin-top: 4px;
 }
+
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  html.printing-sheet body {
+    margin: 0;
+    background: #ffffff;
+  }
+
+  html.printing-sheet #root,
+  html.printing-sheet .ant-message,
+  html.printing-sheet .ant-popover,
+  html.printing-sheet .ant-modal-root,
+  html.printing-sheet .ant-drawer {
+    display: none !important;
+  }
+
+  html.printing-sheet .print-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 2mm;
+    box-sizing: border-box;
+    width: 297mm;
+    height: 210mm;
+    padding: 8mm;
+    overflow: hidden;
+    color: #1f2937;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-sheet .sheet {
+    --cell-head: 24px;
+    --line-height: 16px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    border-color: #cbd5e1;
+    border-radius: 0;
+  }
+
+  .print-sheet .sheet-head {
+    flex-direction: row;
+    min-height: 30mm;
+  }
+
+  .print-sheet .sheet-cover {
+    flex: 1;
+    height: auto;
+  }
+
+  .print-sheet .sheet-cover::before {
+    position: absolute;
+    inset: 0 auto 0 -2px;
+    width: 182px;
+    background: linear-gradient(to right, #ffffff 2px, rgb(255 255 255 / 0));
+    content: "";
+  }
+
+  .print-sheet .sheet-banner {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .print-sheet .sheet-titles {
+    padding: 8px 14px 8px 20px;
+  }
+
+  .print-sheet .sheet-titles h1 {
+    font-size: 28px;
+  }
+
+  .print-sheet .sheet-titles p {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+
+  .print-sheet .weekdays div {
+    padding: 4px;
+    font-size: 13px;
+  }
+
+  .print-sheet .week {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .print-sheet .day-head-slot {
+    padding: 2px 4px 0 6px;
+  }
+
+  .print-sheet .solar {
+    min-width: 20px;
+    height: 20px;
+    font-size: 13px;
+  }
+
+  .print-sheet .lunar {
+    font-size: 11px;
+  }
+
+  .print-sheet .mark,
+  .print-sheet .bar,
+  .print-sheet .timed,
+  .print-sheet .more {
+    height: 14px;
+    margin: 1px 3px;
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .print-sheet .note-label {
+    font-size: 13px;
+  }
+
+  .print-sheet .note-text {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .print-sheet .note-empty {
+    display: none;
+  }
+
+  .print-sheet .month-footer {
+    margin: 0;
+    font-size: 10px;
+    line-height: 12px;
+    text-align: right;
+  }
+
+  .print-sheet .month-footer a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
