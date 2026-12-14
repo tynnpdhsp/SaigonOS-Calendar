@@ -75,6 +75,9 @@ test("reminder times are told before the start or at a time of the day", () => {
   for (const [value, expected] of allDay) {
     assert.equal(spaced(reminderText(value, true)), expected);
   }
+  assert.equal(spaced(reminderText(0, false, "hạn")), "Đúng giờ hạn");
+  assert.equal(spaced(reminderText(60, false, "hạn")), "Trước giờ hạn 1 giờ");
+  assert.equal(spaced(reminderText(-420, true, "hạn")), "Lúc 07:00 cùng ngày");
 });
 
 test("an all-day reminder keeps its day and time when stored as minutes", () => {

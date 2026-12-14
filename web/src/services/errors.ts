@@ -19,6 +19,12 @@ const CONSTRAINTS: [RegExp, string][] = [
   [/"event_weekday"/, "Ngày bắt đầu phải là một trong các ngày đã chọn trong tuần."],
   [/"(event|category|category_all_day)_reminders"/, "Mỗi sự kiện có tối đa 5 mốc nhắc, sớm nhất là 1 tuần trước khi bắt đầu."],
   [/"skipped_day_key"/, "Lần này của chuỗi đã được xóa trước đó."],
+  [/"task_category" on table "tasks"/, "Danh mục này còn việc nên chưa xóa được. Hãy chuyển các việc sang danh mục khác trước."],
+  [/"task_due"/, "Hãy chọn ngày hạn trước khi chọn giờ hạn."],
+  [/"task_reminders"/, "Mỗi việc có tối đa 5 mốc nhắc, sớm nhất là 1 tuần trước hạn. Việc chưa có hạn thì không nhắc."],
+  [/"task_rule"/, "Việc lặp lại cần có hạn và quy tắc lặp hợp lệ."],
+  [/"task_repeat_until"/, "Ngày kết thúc lặp lại phải từ hạn đầu tiên trở đi."],
+  [/"task_weekday"/, "Hạn đầu tiên phải là một trong các ngày đã chọn trong tuần."],
   [/"setting_email"/, "Email của tài khoản không dùng được để gửi lời nhắc."],
 ];
 

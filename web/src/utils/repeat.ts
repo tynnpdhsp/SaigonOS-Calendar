@@ -123,19 +123,21 @@ export function daysBeforeText(days: number): string {
   return days % 7 === 0 ? kept(`Trước ${days / 7} tuần`) : kept(`Trước ${days} ngày`);
 }
 
-export function reminderLines(values: number[], allDay: boolean): string[] {
-  return values.length > 0 ? values.map((value) => reminderText(value, allDay)) : ["Không nhắc"];
+export type ReminderAnchor = "bắt đầu" | "hạn";
+
+export function reminderLines(values: number[], allDay: boolean, anchor: ReminderAnchor = "bắt đầu"): string[] {
+  return values.length > 0 ? values.map((value) => reminderText(value, allDay, anchor)) : ["Không nhắc"];
 }
 
-export function reminderText(value: number, allDay: boolean): string {
+export function reminderText(value: number, allDay: boolean, anchor: ReminderAnchor = "bắt đầu"): string {
   if (allDay) {
     const { days, minute } = allDayParts(value);
     return `Lúc ${two(Math.floor(minute / 60))}:${two(minute % 60)} ${daysBeforeText(days).toLowerCase()}`;
   }
   if (value === 0) {
-    return "Lúc bắt đầu";
+    return anchor === "hạn" ? "Đúng giờ hạn" : "Lúc bắt đầu";
   }
   const [amount, unit] =
     value % 10080 === 0 ? [value / 10080, "tuần"] : value % DAY === 0 ? [value / DAY, "ngày"] : value % 60 === 0 ? [value / 60, "giờ"] : [value, "phút"];
-  return `Trước giờ bắt đầu ${kept(`${amount} ${unit}`)}`;
+  return `Trước giờ ${anchor} ${kept(`${amount} ${unit}`)}`;
 }

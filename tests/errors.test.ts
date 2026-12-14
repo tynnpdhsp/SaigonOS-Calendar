@@ -17,6 +17,13 @@ test("constraint errors of the app are told in plain Vietnamese", () => {
     ["23514", 'new row for relation "categories" violates check constraint "category_all_day_reminders"', /tối đa 5 mốc nhắc/],
     ["23505", 'duplicate key value violates unique constraint "skipped_day_key"', /đã được xóa trước đó/],
     ["23514", 'new row for relation "settings" violates check constraint "setting_email"', /không dùng được/],
+    ["23503", 'update or delete on table "categories" violates foreign key constraint "task_category" on table "tasks"', /còn việc/],
+    ["23503", 'insert or update on table "tasks" violates foreign key constraint "task_category"', /không còn nữa/],
+    ["23514", 'new row for relation "tasks" violates check constraint "task_due"', /ngày hạn trước/],
+    ["23514", 'new row for relation "tasks" violates check constraint "task_reminders"', /trước hạn/],
+    ["23514", 'new row for relation "tasks" violates check constraint "task_rule"', /quy tắc lặp/],
+    ["23514", 'new row for relation "tasks" violates check constraint "task_repeat_until"', /hạn đầu tiên trở đi/],
+    ["23514", 'new row for relation "tasks" violates check constraint "task_weekday"', /các ngày đã chọn/],
   ];
   for (const [code, message, expected] of cases) {
     assert.match(explain(409, { code, message }), expected, message);
