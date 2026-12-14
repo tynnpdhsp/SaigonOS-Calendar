@@ -1540,6 +1540,95 @@ button.tl-day-link:hover .tl-weekday {
   display: block;
 }
 
+.file-list {
+  margin: 0 0 8px;
+  padding: 0;
+  border-top: 1px solid #e2e8f0;
+  list-style: none;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 2px 0 2px 4px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.file-icon {
+  flex: none;
+  color: #475569;
+  font-size: 16px;
+}
+
+.file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #0f172a;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-size,
+.file-state {
+  flex: none;
+  color: #475569;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.file-state.error {
+  color: #b91c1c;
+}
+
+.file-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.file-pick .muted {
+  font-size: 13px;
+}
+
+.detail-files {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 6px 10px;
+}
+
+.file-links {
+  grid-column: 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file-links li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.file-links li + li {
+  margin-top: 4px;
+}
+
+.file-link.ant-btn {
+  height: auto;
+  padding: 0;
+  white-space: normal;
+  text-align: left;
+}
+
+.file-link .file-icon {
+  color: inherit;
+}
+
 .reminder-cell {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
