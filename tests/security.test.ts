@@ -93,6 +93,7 @@ test("the api role can call only the functions that the api needs", async () => 
     [
       "agent_usage",
       "holidays_between",
+      "import_events",
       "lunar_date",
       "occurrences",
       "prepare_calendar",
