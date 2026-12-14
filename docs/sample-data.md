@@ -53,8 +53,27 @@ Lịch của tháng chạy lệnh có các trường hợp sau:
 
 ## Lịch của tài khoản pmquang
 
-Tài khoản có 5 sự kiện và ghi chú cho tháng chạy lệnh. Sự kiện "Sinh hoạt chi bộ" lặp ngày 3 hằng tháng. Lịch tháng của tài khoản bắt đầu tuần từ Chủ Nhật. Tài khoản có role `calendar.quan-tri` nên thấy trang Lịch nghỉ lễ, tết để nhập lịch nghỉ, như ở trang [Ngày lễ và lịch nghỉ](holidays.md#lịch-nghỉ).
+Tài khoản có lịch của một người quản lý, gồm 28 sự kiện trong tháng trước, tháng chạy lệnh và tháng sau, trong đó 6 sự kiện lặp lại và 8 sự kiện có mốc nhắc. Tài khoản có bốn danh mục mặc định, 7 địa điểm thường dùng và ghi chú cho tháng chạy lệnh, tháng sau. Lịch tháng của tài khoản bắt đầu tuần từ Chủ Nhật.
+
+- Chuỗi "Họp giao ban lãnh đạo" lặp mỗi thứ Hai lúc 08:00. Chuỗi "Tiếp công dân" lặp mỗi thứ Năm từ 08:00 đến 11:00.
+- "Sinh hoạt chi bộ" lặp ngày 3 hằng tháng. "Sinh nhật vợ" ngày 8 lặp hằng năm. "Thắp hương mùng một" lặp hằng tháng theo âm lịch, "Giỗ bà nội" ngày 11 lặp hằng năm theo âm lịch.
+- Ngày 15 có 4 sự kiện có giờ, chưa kể các chuỗi lặp.
+- "Hội nghị cán bộ, công chức" kéo dài 2 ngày từ ngày 4. "Đi công tác tỉnh X" kéo dài 3 ngày từ ngày 16.
+- Sự kiện "Gặp gỡ doanh nghiệp" ngày 22 chưa rõ giờ.
+
+Tài khoản có role `calendar.quan-tri` nên thấy trang Lịch nghỉ lễ, tết để nhập lịch nghỉ, như ở trang [Ngày lễ và lịch nghỉ](holidays.md#lịch-nghỉ).
 
 ## Giấy mời mẫu
 
 Thư mục [scripts/sample/files](../scripts/sample/files) có ba giấy mời mẫu dạng PDF có chữ, ảnh chụp và PDF quét để thử chức năng đọc giấy mời. Lệnh `npm run sample-data` không dùng các file này. Cách dùng được trình bày ở trang [Trợ lý AI](agent.md#đọc-giấy-mời).
+
+## Lịch mẫu kiểu Google Calendar
+
+File [scripts/sample/files/lich-google.ics](../scripts/sample/files/lich-google.ics) có cùng định dạng với file xuất từ Google Calendar, dùng để thử chức năng [Nhập lịch](import-export.md#nhập-lịch). Lệnh `npm run sample-data` không dùng file này. Để thử, đăng nhập bằng một tài khoản mẫu, vào trang Cài đặt, bấm Chọn file .ics rồi chọn file này. File có các trường hợp sau:
+
+- Chuỗi "Đưa con đi bơi" lặp thứ Ba và thứ Năm hằng tuần từ ngày 05/01/2027. Lần ngày 09/02/2027 đã bị xóa, lần ngày 21/01/2027 được dời sang thứ Sáu.
+- "Đóng tiền điện" lặp ngày 5 hằng tháng. "Sinh nhật bố" lặp hằng năm từ năm 1962.
+- "Du lịch cùng gia đình" kéo dài 3 ngày. "Khám răng định kỳ" có giờ ghi theo UTC và hai mốc nhắc.
+- "Gọi video với anh trai" có giờ theo múi giờ `America/Los_Angeles` và ghi chú dạng HTML.
+- "Họp tổ dân phố" lặp vào thứ Bảy thứ hai của mỗi tháng. Ứng dụng chưa hỗ trợ quy tắc này nên chỉ nhập lần đầu.
+- "Họp lớp cấp ba" đã bị hủy nên không được nhập.

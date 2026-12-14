@@ -3,6 +3,8 @@
 
 SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch của mình, có âm lịch và ngày lễ Việt Nam. Ứng dụng nhắc lịch qua Telegram và gửi lịch trong ngày vào mỗi buổi sáng. Ứng dụng chạy trên [SaigonOS](https://github.com/tynnpdhsp/SaigonOS) và được cài đặt bằng lệnh `saigonos apply`.
 
+![Lịch tháng 12/2026 trên dữ liệu mẫu, có ảnh bìa, ngày âm, ngày lễ và các sự kiện](docs/images/month.png)
+
 ## Yêu cầu
 
 - SaigonOS 1.6.0 trở lên đang chạy, cài đặt theo trang [Cài đặt](https://github.com/tynnpdhsp/SaigonOS/blob/main/docs/install.md) của SaigonOS.
@@ -13,11 +15,11 @@ SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch của 
 Các lệnh sau tải file release, kiểm tra mã băm, build giao diện rồi cài đặt ứng dụng. File release chỉ chứa mã nguồn, nên lệnh `npm ci` tải các thư viện của giao diện từ npm. Các lệnh chạy trong môi trường conda `saigonos`:
 
 ```bash
-curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.5.0/saigonos-calendar-0.5.0.tar.gz
-curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.5.0/SHA256SUMS
+curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v1.0.0/saigonos-calendar-1.0.0.tar.gz
+curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v1.0.0/SHA256SUMS
 sha256sum --check SHA256SUMS
-tar -xzf saigonos-calendar-0.5.0.tar.gz
-cd saigonos-calendar-0.5.0
+tar -xzf saigonos-calendar-1.0.0.tar.gz
+cd saigonos-calendar-1.0.0
 npm ci
 npm run build
 saigonos apply .
@@ -49,6 +51,7 @@ Các tài khoản và các trường hợp có trong dữ liệu được trình
 
 ## Tài liệu
 
+- [Hướng dẫn sử dụng](docs/user-guide/README.md): các bước làm trên giao diện của người dùng và quản trị viên, kèm ảnh màn hình và cách xử lý lỗi thường gặp.
 - [Âm lịch](docs/lunar-calendar.md): quy tắc, cách tính, các nguồn đối chiếu và hàm đổi ngày âm dương.
 - [Ngày lễ và lịch nghỉ](docs/holidays.md): danh mục ngày lễ kèm căn cứ, lịch nghỉ năm 2026 và năm 2027, cách quản trị viên nhập lịch nghỉ.
 - [Sự kiện lặp lại](docs/recurrence.md): các kiểu lặp, sửa hoặc xóa riêng một lần của chuỗi, gọi qua API.
@@ -58,9 +61,12 @@ Các tài khoản và các trường hợp có trong dữ liệu được trình
 - [File đính kèm](docs/attachments.md): loại file, quét mã độc, cách gắn và tải file, gọi qua API.
 - [Ảnh bìa](docs/banners.md): ảnh bìa mặc định, ảnh bìa riêng của từng tháng và phần ảnh hiện trên lịch.
 - [Trợ lý AI](docs/agent.md): điền form từ một câu, đọc giấy mời, khung Trợ lý, dữ liệu gửi tới service AI và cách tắt trợ lý.
+- [Nhập, xuất lịch](docs/import-export.md): xuất file .ics cho Google Calendar và Outlook, nhập file .ics, những gì đọc được và cách gọi qua API.
+- [In lịch tháng](docs/printing.md): in tháng đang xem ra một trang A4 ngang.
 - [Dữ liệu mẫu](docs/sample-data.md): lệnh tạo dữ liệu mẫu, các tài khoản và các trường hợp có trong dữ liệu.
 - [Phát hành phiên bản mới](docs/release.md): các bước phát hành dành cho maintainer.
 - [CHANGELOG.md](CHANGELOG.md): các thay đổi của từng phiên bản.
+- [ROADMAP.md](ROADMAP.md): các việc dự kiến làm sau.
 
 ## Đóng góp
 

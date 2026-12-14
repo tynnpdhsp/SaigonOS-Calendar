@@ -2,6 +2,7 @@
 body {
   margin: 0;
   background: #f5f7fa;
+  text-wrap: pretty;
 }
 
 .starting {
@@ -134,6 +135,7 @@ body {
   gap: 12px;
   border-bottom: 1px solid #eef0f3;
   line-height: normal;
+  container: topbar / inline-size;
 }
 
 .today {
@@ -141,9 +143,21 @@ body {
   align-items: baseline;
   gap: 12px;
   min-width: 0;
+  overflow: hidden;
   color: #475569;
   font-size: 16px;
   white-space: nowrap;
+}
+
+.today > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@container topbar (max-width: 1120px) {
+  .today-lunar {
+    display: none;
+  }
 }
 
 .today-lunar::before {
@@ -178,6 +192,7 @@ body {
   display: flex;
   flex-direction: column;
   line-height: 1.35;
+  white-space: nowrap;
 }
 
 .account-text span {
@@ -407,7 +422,8 @@ body {
 }
 
 .top-search {
-  width: 300px;
+  flex: 0 1 300px;
+  min-width: 180px;
 }
 
 .page-tools.search-tools {
@@ -861,6 +877,7 @@ button.tl-day-link:hover .tl-weekday {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-wrap: balance;
 }
 
 .tl-block.short .tl-title {
@@ -1652,6 +1669,7 @@ button.tl-day-link:hover .tl-weekday {
 
 .detail-row {
   display: block;
+  white-space: nowrap;
 }
 
 .file-list {
@@ -2271,4 +2289,226 @@ button.tl-day-link:hover .tl-weekday {
   .agent-model {
     width: 100%;
   }
+}
+
+.dialog-text {
+  margin: 0 0 12px;
+  color: #1f2937;
+  text-align: justify;
+  text-wrap: pretty;
+}
+
+.dialog-note {
+  margin: 12px 0 0;
+  color: #475569;
+  font-size: 14px;
+  text-align: justify;
+  text-wrap: pretty;
+}
+
+.export-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.import-body {
+  max-height: calc(100vh - 260px);
+  overflow-y: auto;
+}
+
+.import-file {
+  margin: 0 0 4px;
+  color: #1f2937;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.import-category {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.import-category .ant-select {
+  flex: 1;
+  max-width: 280px;
+}
+
+.reason-list {
+  margin-top: 16px;
+}
+
+.reason-list h3 {
+  margin: 0 0 6px;
+  color: #1f2937;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.reason-list ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #334155;
+  font-size: 14px;
+}
+
+.reason-list li + li {
+  margin-top: 4px;
+}
+
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  html.printing-sheet body {
+    margin: 0;
+    background: #ffffff;
+  }
+
+  html.printing-sheet #root,
+  html.printing-sheet .ant-message,
+  html.printing-sheet .ant-popover,
+  html.printing-sheet .ant-modal-root,
+  html.printing-sheet .ant-drawer {
+    display: none !important;
+  }
+
+  html.printing-sheet .print-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 2mm;
+    box-sizing: border-box;
+    width: 297mm;
+    height: 210mm;
+    padding: 8mm;
+    overflow: hidden;
+    color: #1f2937;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-sheet .sheet {
+    --cell-head: 24px;
+    --line-height: 16px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    border-color: #cbd5e1;
+    border-radius: 0;
+  }
+
+  .print-sheet .sheet-head {
+    flex-direction: row;
+    min-height: 30mm;
+  }
+
+  .print-sheet .sheet-cover {
+    flex: 1;
+    height: auto;
+  }
+
+  .print-sheet .sheet-cover::before {
+    position: absolute;
+    inset: 0 auto 0 -2px;
+    width: 182px;
+    background: linear-gradient(to right, #ffffff 2px, rgb(255 255 255 / 0));
+    content: "";
+  }
+
+  .print-sheet .sheet-banner {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .print-sheet .sheet-titles {
+    padding: 8px 14px 8px 20px;
+  }
+
+  .print-sheet .sheet-titles h1 {
+    font-size: 28px;
+  }
+
+  .print-sheet .sheet-titles p {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+
+  .print-sheet .weekdays div {
+    padding: 4px;
+    font-size: 13px;
+  }
+
+  .print-sheet .week {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .print-sheet .day-head-slot {
+    padding: 2px 4px 0 6px;
+  }
+
+  .print-sheet .solar {
+    min-width: 20px;
+    height: 20px;
+    font-size: 13px;
+  }
+
+  .print-sheet .lunar {
+    font-size: 11px;
+  }
+
+  .print-sheet .mark,
+  .print-sheet .bar,
+  .print-sheet .timed,
+  .print-sheet .more {
+    height: 14px;
+    margin: 1px 3px;
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .print-sheet .note-label {
+    font-size: 13px;
+  }
+
+  .print-sheet .note-text {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .print-sheet .note-empty {
+    display: none;
+  }
+
+  .print-sheet .month-footer {
+    margin: 0;
+    font-size: 10px;
+    line-height: 12px;
+    text-align: right;
+  }
+
+  .print-sheet .month-footer a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+.ant-table-thead > tr > th {
+  white-space: nowrap;
+}
+
+.ant-table-tbody > tr > td {
+  text-wrap: pretty;
 }

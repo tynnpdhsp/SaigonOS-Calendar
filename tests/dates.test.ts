@@ -57,6 +57,6 @@ test("months shift across years", () => {
 });
 
 test("a notice time is shown in Vietnam time", () => {
-  assert.equal(noticeTime("2026-12-14T00:05:00Z"), "07:05 14/12/2026");
-  assert.equal(noticeTime("2026-12-31T17:30:00Z"), "00:30 01/01/2027");
+  assert.equal(noticeTime("2026-12-14T00:05:00Z"), "07:05\u00a014/12/2026");
+  assert.equal(noticeTime("2026-12-31T17:30:00Z"), "00:30\u00a001/01/2027");
 });

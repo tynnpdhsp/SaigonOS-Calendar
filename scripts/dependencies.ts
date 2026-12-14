@@ -186,6 +186,11 @@ ${images}
 - ${toolRule}
 - Hình ảnh lấy từ nơi khác chỉ được dùng ${imageLicenses}. Ảnh theo CC-BY-4.0 được ghi tên tác giả, giấy phép và nguồn ngay trên giao diện.
 - Lệnh \`npm run deps -- --check\` báo lỗi khi gặp giấy phép khác, khi thư viện khai báo trực tiếp chưa có mô tả, khi ảnh bìa chưa có tác giả và giấy phép hoặc khi file này lệch với lock file. Lệnh cũng báo lỗi khi CI hoặc CONTRIBUTING.md cài ${list(PIP_TOOLS.map((tool) => `\`${tool.name}\``))} khác phiên bản trong bảng.
+- Khi build, Vite ghi giấy phép của mọi thư viện được đóng gói vào file \`ui/licenses.md\`. Bộ giải mã ảnh của pdf.js được chép vào thư mục \`ui/pdfjs\` cùng file giấy phép của chúng.
+- Giao diện không đóng gói phông chữ. Chữ hiện bằng phông có sẵn của hệ điều hành.
+- Ảnh chụp màn hình trong tài liệu do dự án tự chụp và dùng giấy phép Apache-2.0. Ảnh chụp chỉ có ảnh bìa theo CC0-1.0 hoặc CC-PDM-1.0.
+- Giấy mời mẫu, file lịch mẫu và các file dùng trong test do dự án tự soạn, dùng giấy phép Apache-2.0.
+- Danh mục ngày lễ và lịch nghỉ lấy từ văn bản quy phạm pháp luật và văn bản hành chính. Theo khoản 2 Điều 15 Luật Sở hữu trí tuệ, các văn bản này không thuộc đối tượng bảo hộ quyền tác giả.
 - Ứng dụng không sao chép và không sửa mã nguồn của dự án khác.
 `;
 
