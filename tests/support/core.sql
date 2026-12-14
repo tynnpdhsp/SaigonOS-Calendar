@@ -135,6 +135,18 @@ BEGIN
 END
 $$;
 
+CREATE TABLE core.files (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    owner text NOT NULL DEFAULT core.uid(),
+    name text NOT NULL,
+    type text NOT NULL,
+    size bigint NOT NULL,
+    status text NOT NULL DEFAULT 'pending_upload' CHECK (status IN ('pending_upload', 'pending_scan', 'clean', 'infected'))
+);
+ALTER TABLE core.files ENABLE ROW LEVEL SECURITY;
+CREATE POLICY owner_reads ON core.files FOR SELECT TO authenticated USING (owner = (SELECT core.uid()));
+GRANT SELECT ON core.files TO authenticated;
+
 GRANT USAGE ON SCHEMA core TO authenticated, calendar, workflow;
 GRANT EXECUTE ON FUNCTION core.notify(text, text, text, text, text, boolean, boolean),
     core.send_email(text, text, text, text, text) TO calendar, calendar_user, workflow;
