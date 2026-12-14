@@ -36,6 +36,21 @@ export function failedFiles(files: Picked[]): boolean {
   return files.some((file) => file.stage === "failed");
 }
 
+export function addPicked(file: File, current: () => Picked[], set: (next: Picked[]) => void): void {
+  const key = crypto.randomUUID();
+  const type = fileType(file.name);
+  if (!type) {
+    set([...current(), { key, name: file.name, type: "", size: file.size, stage: "failed", error: "Loại file này chưa được hỗ trợ" }]);
+    return;
+  }
+  const update = (change: Partial<Picked>) => set(current().map((item) => (item.key === key ? { ...item, ...change } : item)));
+  set([...current(), { key, name: file.name, type, size: file.size, stage: "uploading" }]);
+  uploadFile(file, file.name, type, (stage) => update({ stage })).then(
+    (stored) => update(stored.status === "clean" ? { stage: "clean", file_id: stored.id } : { stage: "failed", error: "File có mã độc" }),
+    (error: Error) => update({ stage: "failed", error: error.message }),
+  );
+}
+
 export function AttachmentPicker({ value = [], onChange }: Props) {
   const { message } = App.useApp();
   const input = useRef<HTMLInputElement>(null);
@@ -57,10 +72,6 @@ export function AttachmentPicker({ value = [], onChange }: Props) {
     }
   }
 
-  function update(key: string, change: Partial<Picked>) {
-    set(latest.current.map((file) => (file.key === key ? { ...file, ...change } : file)));
-  }
-
   function pick(list: FileList | null) {
     const chosen = Array.from(list ?? []);
     const room = MAX_ATTACHMENTS - latest.current.length;
@@ -68,17 +79,7 @@ export function AttachmentPicker({ value = [], onChange }: Props) {
       message.warning(`Mỗi sự kiện có tối đa ${MAX_ATTACHMENTS} file đính kèm.`);
     }
     for (const file of chosen.slice(0, Math.max(0, room))) {
-      const key = crypto.randomUUID();
-      const type = fileType(file.name);
-      if (!type) {
-        set([...latest.current, { key, name: file.name, type: "", size: file.size, stage: "failed", error: "Loại file này chưa được hỗ trợ" }]);
-        continue;
-      }
-      set([...latest.current, { key, name: file.name, type, size: file.size, stage: "uploading" }]);
-      uploadFile(file, file.name, type, (stage) => update(key, { stage })).then(
-        (stored) => update(key, stored.status === "clean" ? { stage: "clean", file_id: stored.id } : { stage: "failed", error: "File có mã độc" }),
-        (error: Error) => update(key, { stage: "failed", error: error.message }),
-      );
+      addPicked(file, () => latest.current, set);
     }
   }
 

@@ -129,6 +129,10 @@ function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function capital(value: string): string {
+  return value.charAt(0).toLocaleUpperCase("vi-VN") + value.slice(1);
+}
+
 function whole(value: unknown, low: number, high: number): number | null {
   return typeof value === "number" && Number.isInteger(value) && value >= low && value <= high ? value : null;
 }
@@ -233,7 +237,7 @@ function remindersOf(args: Record<string, unknown>, timing: Timing, errors: stri
 export function readForm(args: Record<string, unknown>, context: FormContext): FormCheck {
   const errors: string[] = [];
   const remarks: string[] = [];
-  const title = text(args.ten);
+  const title = capital(text(args.ten));
   if (!title) {
     errors.push("Thiếu tên sự kiện.");
   } else if (title.length > TITLE_LIMIT) {
@@ -307,7 +311,7 @@ export function readForm(args: Record<string, unknown>, context: FormContext): F
   }
   const wanted = plain(text(args.danh_muc));
   const category = context.categories.find((item) => wanted !== "" && plain(item.name) === wanted);
-  const place = text(args.dia_diem).slice(0, PLACE_LIMIT);
+  const place = capital(text(args.dia_diem).slice(0, PLACE_LIMIT));
   const note = text(args.ghi_chu).slice(0, NOTE_LIMIT);
   return {
     fill: {

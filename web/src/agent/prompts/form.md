@@ -20,7 +20,7 @@ Cách chọn ngày và giờ:
 Cách điền các ô khác:
 - Tên sự kiện ngắn gọn, nói việc gì, ví dụ "Họp chi bộ", "Khám răng". Không đưa ngày, giờ và địa điểm vào tên.
 - Chọn danh mục hợp với sự kiện trong danh mục của người dùng.
-- Địa điểm ghi đúng như nguồn. Địa điểm trùng một địa điểm thường dùng thì ghi đúng tên của địa điểm thường dùng đó.
+- Địa điểm chép đủ như nguồn, không rút gọn. Địa điểm trùng một địa điểm thường dùng thì ghi đúng tên của địa điểm thường dùng đó.
 - Chỉ điền lap_lai khi nguồn nói lặp lại, ví dụ "hằng tuần", "sáng thứ Hai nào cũng", "giỗ hằng năm". Giỗ, ngày rằm và ngày mùng một thường lặp theo âm lịch.
 - Chỉ điền nhac_truoc_phut hoặc nhac_luc khi nguồn yêu cầu nhắc. Khi không điền, ứng dụng dùng mốc nhắc mặc định của danh mục.
 - Không thêm thông tin không có trong nguồn.

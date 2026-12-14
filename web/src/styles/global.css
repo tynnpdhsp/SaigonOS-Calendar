@@ -2111,3 +2111,57 @@ button.tl-day-link:hover .tl-weekday {
     width: min(340px, calc(100vw - 48px));
   }
 }
+
+.agent-strip {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #f8fafc;
+}
+
+.agent-label {
+  flex: none;
+  color: #0f172a;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.agent-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agent-row .ant-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.agent-row .ant-btn {
+  flex: none;
+}
+
+.agent-note {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+  text-align: justify;
+  text-wrap: pretty;
+}
+
+.agent-note.error {
+  color: #b91c1c;
+}
+
+@media (max-width: 575px) {
+  .agent-row {
+    flex-wrap: wrap;
+  }
+
+  .agent-row .ant-input {
+    flex-basis: 100%;
+  }
+}

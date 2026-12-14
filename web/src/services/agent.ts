@@ -157,8 +157,29 @@ export async function keyStatus(): Promise<KeyStatus> {
   }
 }
 
+export interface AgentState {
+  settings: AgentSettings;
+  key: KeyStatus;
+  ready: boolean;
+}
+
+let state: Promise<AgentState> | undefined;
+
+export function agentState(): Promise<AgentState> {
+  state ??= Promise.all([agentSettings(), keyStatus()]).then(([settings, key]) => ({ settings, key, ready: settings.enabled && key.configured }));
+  state.catch(() => {
+    state = undefined;
+  });
+  return state;
+}
+
+export function forgetAgentState(): void {
+  state = undefined;
+}
+
 export async function setAgent(enabled: boolean, model: string): Promise<void> {
   await rpc("set_agent", { enabled, model });
+  forgetAgentState();
 }
 
 export function agentUsage(month: string): Promise<Usage[]> {

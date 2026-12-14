@@ -123,6 +123,11 @@ test("an unknown category is left to the form, and place and note are trimmed to
   assert.equal(fill.note?.length, 4000);
 });
 
+test("the name and the place start with a capital letter even when the sentence does not", () => {
+  const fill = filled({ ten: "họp chi bộ", kieu_gio: "co_gio", ngay: "2026-12-24", gio_bat_dau: "14:00", dia_diem: "đình làng" });
+  assert.deepEqual([fill.title, fill.place], ["Họp chi bộ", "Đình làng"]);
+});
+
 test("the form tool offers only the categories of the user", () => {
   const spec = formTool(["Công việc", "Gia đình"]);
   const properties = spec.function.parameters.properties as Record<string, { enum?: string[] }>;
