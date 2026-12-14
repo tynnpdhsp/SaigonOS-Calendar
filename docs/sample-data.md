@@ -53,7 +53,15 @@ Lịch của tháng chạy lệnh có các trường hợp sau:
 
 ## Lịch của tài khoản pmquang
 
-Tài khoản có 5 sự kiện và ghi chú cho tháng chạy lệnh. Sự kiện "Sinh hoạt chi bộ" lặp ngày 3 hằng tháng. Lịch tháng của tài khoản bắt đầu tuần từ Chủ Nhật. Tài khoản có role `calendar.quan-tri` nên thấy trang Lịch nghỉ lễ, tết để nhập lịch nghỉ, như ở trang [Ngày lễ và lịch nghỉ](holidays.md#lịch-nghỉ).
+Tài khoản có lịch của một người quản lý, gồm 28 sự kiện trong tháng trước, tháng chạy lệnh và tháng sau, trong đó 6 sự kiện lặp lại và 8 sự kiện có mốc nhắc. Tài khoản có bốn danh mục mặc định, 7 địa điểm thường dùng và ghi chú cho tháng chạy lệnh, tháng sau. Lịch tháng của tài khoản bắt đầu tuần từ Chủ Nhật.
+
+- Chuỗi "Họp giao ban lãnh đạo" lặp mỗi thứ Hai lúc 08:00. Chuỗi "Tiếp công dân" lặp mỗi thứ Năm từ 08:00 đến 11:00.
+- "Sinh hoạt chi bộ" lặp ngày 3 hằng tháng. "Sinh nhật vợ" ngày 8 lặp hằng năm. "Thắp hương mùng một" lặp hằng tháng theo âm lịch, "Giỗ bà nội" ngày 11 lặp hằng năm theo âm lịch.
+- Ngày 15 có 4 sự kiện có giờ, chưa kể các chuỗi lặp.
+- "Hội nghị cán bộ, công chức" kéo dài 2 ngày từ ngày 4. "Đi công tác tỉnh X" kéo dài 3 ngày từ ngày 16.
+- Sự kiện "Gặp gỡ doanh nghiệp" ngày 22 chưa rõ giờ.
+
+Tài khoản có role `calendar.quan-tri` nên thấy trang Lịch nghỉ lễ, tết để nhập lịch nghỉ, như ở trang [Ngày lễ và lịch nghỉ](holidays.md#lịch-nghỉ).
 
 ## Giấy mời mẫu
 
