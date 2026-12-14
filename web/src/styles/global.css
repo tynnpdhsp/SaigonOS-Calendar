@@ -1160,7 +1160,7 @@ body {
   align-items: center;
   gap: 8px;
   width: 100%;
-  max-width: 300px;
+  max-width: 340px;
 }
 
 .reminder-offset {
@@ -1169,11 +1169,13 @@ body {
 }
 
 .reminder-day {
+  flex: none;
   width: 160px;
 }
 
 .reminder-time {
-  width: 96px;
+  flex: none;
+  width: 108px;
 }
 
 .reminder-add.ant-btn {
