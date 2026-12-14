@@ -8,12 +8,14 @@ import {
   DAYS_BEFORE,
   daysBeforeText,
   MAX_REMINDERS,
+  type ReminderAnchor,
   reminderText,
   TIMED_REMINDERS,
 } from "../utils/repeat.ts";
 
 interface Props {
   allDay: boolean;
+  anchor?: ReminderAnchor;
   value?: number[];
   onChange?: (value: number[]) => void;
 }
@@ -28,7 +30,7 @@ function nextValue(used: number[], allDay: boolean): number {
   return [15, ...TIMED_REMINDERS].find((value) => !used.includes(value)) ?? 0;
 }
 
-export function ReminderPicker({ allDay, value = [], onChange }: Props) {
+export function ReminderPicker({ allDay, anchor = "bắt đầu", value = [], onChange }: Props) {
   const update = (next: number[]) => onChange?.([...new Set(next)]);
   const replace = (index: number, entry: number) => update(value.map((old, at) => (at === index ? entry : old)));
 
@@ -65,7 +67,7 @@ export function ReminderPicker({ allDay, value = [], onChange }: Props) {
                 value={entry}
                 options={[...new Set([...TIMED_REMINDERS, entry])]
                   .sort((a, b) => a - b)
-                  .map((minutes) => ({ value: minutes, label: reminderText(minutes, false) }))}
+                  .map((minutes) => ({ value: minutes, label: reminderText(minutes, false, anchor) }))}
                 onChange={(minutes) => replace(index, minutes)}
                 aria-label="Mốc nhắc"
               />
@@ -74,7 +76,7 @@ export function ReminderPicker({ allDay, value = [], onChange }: Props) {
               type="text"
               icon={<CloseOutlined />}
               onClick={() => update(value.filter((_, at) => at !== index))}
-              aria-label={`Bỏ mốc nhắc ${reminderText(entry, allDay)}`}
+              aria-label={`Bỏ mốc nhắc ${reminderText(entry, allDay, anchor)}`}
             />
           </div>
         );

@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
-import { App, AutoComplete, Button, Checkbox, DatePicker, Form, Input, InputNumber, Modal, Radio, Select, TimePicker } from "antd";
+import { App, AutoComplete, Button, DatePicker, Form, Input, Modal, Radio, Select, TimePicker } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { useEffect, useRef, useState } from "react";
 import type { FormFill } from "../agent/form";
 import { useAgent } from "../hooks/useAgent";
 import type { CalendarEvent, Category, EventInput, Place, Repeat } from "../model/types";
 import { addEvent, attachmentsOf, changeEvent, changeOnce, saveAttachments } from "../services/calendar";
-import { addDays, daysBetween, lastDay, longDate, shortDate, SHORT_WEEKDAYS, vnDay, vnInstant, vnTime } from "../utils/dates.ts";
+import { addDays, daysBetween, lastDay, longDate, shortDate, vnDay, vnInstant, vnTime } from "../utils/dates.ts";
 import { filledForm } from "../utils/fill.ts";
-import { firstOn, isoWeekday, REPEATS, repeatText, weekdayOrder } from "../utils/repeat.ts";
+import { firstOn, isoWeekday, repeatText } from "../utils/repeat.ts";
 import { MAX_ATTACHMENTS, sameFiles } from "../utils/files.ts";
 import { matches } from "../utils/text.ts";
 import { AgentStrip } from "./AgentStrip";
 import { addPicked, AttachmentPicker, failedFiles, type Picked, pendingFiles } from "./AttachmentPicker";
 import { ReminderPicker } from "./ReminderPicker";
+import { type Ending, RepeatFields } from "./RepeatFields";
 
 export interface Draft {
   day: string;
@@ -22,7 +23,6 @@ export interface Draft {
   mode?: "once" | "series";
 }
 
-type Ending = "never" | "count" | "until";
 type Timing = "timed" | "all_day" | "unknown";
 
 interface Values {
@@ -176,7 +176,6 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
   const editing = draft.event !== undefined;
   const once = draft.mode === "once";
   const series = draft.mode === "series";
-  const unit = REPEATS.find((item) => item.value === values.repeat)?.unit ?? "";
 
   useEffect(() => {
     alive.current = true;
@@ -431,68 +430,15 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
           </div>
         )}
         {!once && (
-          <>
-            <div className="form-row">
-              <Form.Item name="repeat" label="Lặp lại">
-                <Select options={[{ value: "none", label: "Không lặp lại" }, ...REPEATS.map(({ value, label }) => ({ value, label }))]} />
-              </Form.Item>
-              {values.repeat !== "none" && (
-                <>
-                  <Form.Item name="repeat_every" label="Lặp lại sau mỗi" rules={[{ required: true, message: "Hãy nhập số từ 1 đến 99" }]}>
-                    <InputNumber min={1} max={99} precision={0} suffix={unit} className="full" />
-                  </Form.Item>
-                  <Form.Item name="ending" label="Kết thúc">
-                    <Select
-                      options={[
-                        { value: "never", label: "Không kết thúc" },
-                        { value: "count", label: "Sau một số lần" },
-                        { value: "until", label: "Đến một ngày" },
-                      ]}
-                    />
-                  </Form.Item>
-                </>
-              )}
-            </div>
-            {values.repeat !== "none" && (values.repeat === "week" || values.ending !== "never") && (
-              <div className="form-row">
-                {values.repeat === "week" ? (
-                  <Form.Item
-                    name="repeat_weekdays"
-                    label="Vào các ngày"
-                    className="span-two"
-                    rules={[{ type: "array", min: 1, message: "Hãy chọn ít nhất một ngày trong tuần" }]}
-                  >
-                    <Checkbox.Group
-                      className="weekday-picks"
-                      options={weekdayOrder(weekStart).map((value) => ({ value, label: SHORT_WEEKDAYS[value - 1] }))}
-                    />
-                  </Form.Item>
-                ) : (
-                  <span className="span-two" />
-                )}
-                {values.ending === "count" && (
-                  <Form.Item name="repeat_count" label="Số lần" rules={[{ required: true, message: "Hãy nhập số từ 2 đến 999" }]}>
-                    <InputNumber min={2} max={999} precision={0} suffix="lần" className="full" />
-                  </Form.Item>
-                )}
-                {values.ending === "until" && (
-                  <Form.Item
-                    name="repeat_until"
-                    label="Đến hết ngày"
-                    dependencies={["start_day", "repeat_weekdays", "ending"]}
-                    rules={[{ required: true, message: "Hãy chọn ngày kết thúc lặp lại" }, { validator: until }]}
-                  >
-                    <DatePicker format={DAY_FORMAT} allowClear={false} className="full" />
-                  </Form.Item>
-                )}
-              </div>
-            )}
-            {summary && (
-              <p className="repeat-summary">
-                {summary}.{moved && ` Lần đầu vào ${longDate(first).replace("Thứ", "thứ")}.`}
-              </p>
-            )}
-          </>
+          <RepeatFields
+            repeat={values.repeat}
+            ending={values.ending}
+            weekStart={weekStart}
+            startField="start_day"
+            until={until}
+            summary={summary}
+            note={moved ? `Lần đầu vào ${longDate(first).replace("Thứ", "thứ")}.` : undefined}
+          />
         )}
         <Form.Item name="reminders" label="Nhắc lịch">
           <ReminderPicker allDay={values.timing !== "timed"} />
