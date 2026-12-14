@@ -51,6 +51,10 @@ export async function changeEvent(id: number, input: EventInput): Promise<Calend
   return only(await patch<CalendarEvent[]>(`events?id=eq.${id}&select=${EVENT_FIELDS}`, input));
 }
 
+export async function moveEvent(id: number, times: Pick<CalendarEvent, "starts_at" | "ends_at">): Promise<CalendarEvent> {
+  return only(await patch<CalendarEvent[]>(`events?id=eq.${id}&select=${EVENT_FIELDS}`, times));
+}
+
 export function removeEvent(id: number): Promise<void> {
   return remove(`events?id=eq.${id}`);
 }
