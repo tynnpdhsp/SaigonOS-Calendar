@@ -48,7 +48,8 @@ Mã nguồn giao diện nằm trong thư mục `web`. File `web/index.html` là 
 | `pages` | Mỗi trang một file |
 | `components` | Thành phần dùng lại, ví dụ tờ lịch tháng, hộp thêm và sửa sự kiện |
 | `hooks` | React hook dùng lại |
-| `services` | Đăng nhập bằng Keycloak, gọi API, tải file lên và tải file về qua SaigonOS, nhận thông báo qua Centrifugo |
+| `agent` | Phần lõi của trợ lý AI: vòng gọi model, câu lệnh hệ thống, bảng ngày tham khảo, kiểm tra kết quả điền form, công cụ chỉ đọc |
+| `services` | Đăng nhập bằng Keycloak, gọi API, gọi service AI, đọc giấy mời, tải file lên và tải file về qua SaigonOS, nhận thông báo qua Centrifugo |
 | `model` | Kiểu dữ liệu, ảnh bìa và bộ màu theo mùa |
 | `utils` | Âm lịch, ngày giờ theo giờ Việt Nam, cách xếp sự kiện vào lưới tháng, cách đọc quy tắc lặp và mốc nhắc, loại file và cách thu nhỏ ảnh bìa |
 | `styles` | Theme của Ant Design và CSS chung |
