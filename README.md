@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # SaigonOS Calendar
 
-SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch và công việc của mình, có âm lịch và ngày lễ Việt Nam. Ứng dụng nhắc lịch, nhắc hạn qua Telegram và gửi lịch trong ngày vào mỗi buổi sáng. Trợ lý AI Agent giúp tạo sự kiện và trả lời câu hỏi về lịch. Ứng dụng chạy trên [SaigonOS](https://github.com/tynnpdhsp/SaigonOS) và được cài đặt bằng lệnh `saigonos apply`.
+SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch và công việc của mình, có âm lịch và ngày lễ Việt Nam. Ứng dụng nhắc lịch, nhắc hạn qua Telegram và gửi lịch trong ngày vào mỗi buổi sáng. Trợ lý AI Agent giúp tạo sự kiện và trả lời câu hỏi về lịch và công việc. Ứng dụng chạy trên [SaigonOS](https://github.com/tynnpdhsp/SaigonOS) và được cài đặt bằng lệnh `saigonos apply`.
 
 ![Lịch tháng 12/2026 trên dữ liệu mẫu, có ảnh bìa, ngày âm, ngày lễ, các sự kiện và công việc](docs/images/month.png)
 

@@ -159,6 +159,6 @@ Bấm In ở thanh công cụ của lịch tháng. Hộp thoại in của trình
 ![Khung Trợ lý](images/assistant.png)
 
 1. Bấm Trợ lý ở thanh trên rồi chọn một câu hỏi mẫu.
-2. Hoặc gõ câu hỏi về lịch của mình, ngày lễ hay âm lịch rồi bấm Gửi.
+2. Hoặc gõ câu hỏi về lịch, công việc của mình, ngày lễ hay âm lịch rồi bấm Gửi.
 
-Trợ lý chỉ đọc lịch, không thêm hay sửa sự kiện. Để thêm sự kiện bằng một câu, dùng dải Trợ lý AI ở đầu form thêm sự kiện. Gõ một câu như "Họp chi bộ 14 giờ thứ Năm tuần sau ở phòng họp 2" rồi bấm Điền form, hoặc bấm Đọc giấy mời để chọn ảnh chụp hay file PDF của giấy mời. Trợ lý chỉ điền form, người dùng xem lại rồi tự bấm lưu. Xem thêm ở trang [Trợ lý AI](../agent.md).
+Trợ lý chỉ đọc lịch và công việc, không thêm hay sửa sự kiện và việc. Để thêm sự kiện bằng một câu, dùng dải Trợ lý AI ở đầu form thêm sự kiện. Gõ một câu như "Họp chi bộ 14 giờ thứ Năm tuần sau ở phòng họp 2" rồi bấm Điền form, hoặc bấm Đọc giấy mời để chọn ảnh chụp hay file PDF của giấy mời. Trợ lý chỉ điền form, người dùng xem lại rồi tự bấm lưu. Xem thêm ở trang [Trợ lý AI](../agent.md).

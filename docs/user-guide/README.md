@@ -19,7 +19,7 @@ Mỗi trang hướng dẫn dưới đây gồm các bước làm trên ảnh mà
 ## Giao diện chung
 
 - Thanh trên ghi thứ, ngày dương và ngày âm của hôm nay. Ô Tìm sự kiện, việc mở trang kết quả tìm kiếm.
-- Nút Trợ lý mở khung hỏi lịch bằng trợ lý AI. Nút chỉ hiện khi quản trị viên đã bật trợ lý và hệ thống đã có khóa của dịch vụ AI.
+- Nút Trợ lý mở khung hỏi về lịch và công việc bằng trợ lý AI. Nút chỉ hiện khi quản trị viên đã bật trợ lý và hệ thống đã có khóa của dịch vụ AI.
 - Chuông ghi số thông báo chưa đọc, gồm lời nhắc lịch, lời nhắc hạn của việc và tin buổi sáng. Bấm vào một thông báo để mở ngày đó trên lịch, hoặc mở việc đó ở trang Việc cần làm.
 
 ### Trên điện thoại

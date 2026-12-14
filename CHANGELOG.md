@@ -20,6 +20,7 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 - Khung chi tiết của ngày xếp sự kiện và việc theo giờ, và luôn nằm trọn trong màn hình.
 - Trang Danh mục ghi số sự kiện và số việc của từng danh mục. Danh mục còn việc thì không xóa được. Trên màn hình rộng dưới 1600 px, hai bảng của trang nằm chồng lên nhau.
 - Dữ liệu mẫu có việc cần làm. Sự kiện "Hạn nộp báo cáo tháng" của tài khoản nthuong được thay bằng việc "Nộp báo cáo tháng" lặp ngày 25 hằng tháng.
+- Khung Trợ lý đọc được việc cần làm, kể cả việc trễ hạn và việc đã xong, cùng ghi chú của tháng, mốc nhắc, tên file đính kèm và địa chỉ của địa điểm. Công cụ tìm của trợ lý tìm cả sự kiện và việc. Ghi chú gửi tới model không còn bị cắt ở 500 ký tự. Kết quả của mỗi lần đọc được giữ dưới giới hạn độ dài và ghi rõ phần còn lại.
 
 ### Sửa lỗi
 

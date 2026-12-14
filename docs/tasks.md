@@ -71,6 +71,10 @@ Hạn hôm nay: Ký xác nhận bảng chấm công
 Trễ hạn từ 12/12: Gửi số liệu tháng
 ```
 
+## Trợ lý AI
+
+Khung Trợ lý đọc được việc của người hỏi, kể cả việc trễ hạn, việc chưa có hạn và việc đã xong, nên trả lời được các câu như "Tôi còn việc nào chưa xong?". Trợ lý không thêm, sửa hay đánh dấu xong việc. Cách trợ lý đọc dữ liệu được trình bày ở trang [Trợ lý AI](agent.md).
+
 ## Gọi qua API
 
 | Lời gọi | Việc |

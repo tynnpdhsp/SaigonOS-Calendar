@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Trợ lý AI
 
-Ứng dụng có ba chức năng dùng AI. Trợ lý điền form thêm sự kiện từ một câu gõ, đọc giấy mời để điền form, và trả lời câu hỏi về lịch trong khung Trợ lý. Trợ lý chỉ điền form hoặc đọc lịch, người dùng xem lại rồi tự bấm lưu. Khi máy chủ chưa có khóa của service AI hoặc khi quản trị viên tắt trợ lý, mọi nút của trợ lý bị ẩn và các chức năng khác của ứng dụng vẫn chạy đủ.
+Ứng dụng có ba chức năng dùng AI. Trợ lý điền form thêm sự kiện từ một câu gõ, đọc giấy mời để điền form, và trả lời câu hỏi về lịch và công việc trong khung Trợ lý. Trợ lý chỉ điền form hoặc đọc dữ liệu, người dùng xem lại rồi tự bấm lưu. Khi máy chủ chưa có khóa của service AI hoặc khi quản trị viên tắt trợ lý, mọi nút của trợ lý bị ẩn và các chức năng khác của ứng dụng vẫn chạy đủ.
 
 ## Cài đặt khóa
 
@@ -57,23 +57,28 @@ Các file HTML cùng tên là bản gốc của ba giấy mời này.
 
 ## Khung Trợ lý
 
-Nút Trợ lý trên thanh trên cùng mở khung hỏi lịch. Trợ lý chạy trong trình duyệt và gọi API của ứng dụng bằng access token của người hỏi, nên chỉ đọc được lịch của chính người đó. Trợ lý có các công cụ chỉ đọc sau:
+Nút Trợ lý trên thanh trên cùng mở khung hỏi lịch và công việc. Trợ lý chạy trong trình duyệt và gọi API của ứng dụng bằng access token của người hỏi, nên chỉ đọc được dữ liệu của chính người đó. Trợ lý có các công cụ chỉ đọc sau:
 
 | Công cụ | Dữ liệu đọc được |
 |---|---|
-| `lich_trong_khoang` | Các sự kiện trong tối đa 92 ngày, kể cả từng lần của sự kiện lặp lại |
-| `tim_su_kien` | Kết quả tìm sự kiện theo từ khóa, như trang [Tìm kiếm](search.md) |
+| `lich_trong_khoang` | Trong tối đa 92 ngày: các sự kiện, kể cả từng lần của sự kiện lặp lại, các việc có hạn trong khoảng, kể cả lần đã xong, và ghi chú của các tháng. Khoảng có hôm nay thì kèm các việc trễ hạn chưa xong |
+| `cong_viec` | Mọi việc chưa xong theo thứ tự hạn và các việc đã xong trong 30 ngày qua |
+| `tim_kiem` | Kết quả tìm sự kiện và việc theo từ khóa, như trang [Tìm kiếm](search.md) |
 | `ngay_le` | Ngày lễ, ngày kỷ niệm, ngày nghỉ và ngày làm bù trong tối đa 400 ngày |
 | `doi_ngay` | Đổi ngày dương lịch sang âm lịch và ngược lại bằng hàm âm lịch của ứng dụng |
 
-Trợ lý không thêm, sửa hay xóa được sự kiện. Mỗi câu hỏi được gọi model tối đa 6 lần. Cuộc trò chuyện chỉ được giữ trong trang đang mở, mỗi câu hỏi gửi kèm tối đa 20 tin trước đó. Câu lệnh hệ thống nằm trong file [assistant.md](../web/src/agent/prompts/assistant.md).
+Mỗi sự kiện có ngày giờ, tên, danh mục, địa điểm, ghi chú, quy tắc lặp, mốc nhắc và tên các file đính kèm. Địa điểm có trong trang Danh mục thì kèm địa chỉ. Mỗi việc có hạn, tình trạng như "còn 3 ngày", "trễ hạn 2 ngày" hay "đã xong lúc 08:30 ngày 14/12/2026", tên, danh mục, ghi chú, quy tắc lặp và mốc nhắc. Trợ lý không đọc nội dung của file đính kèm.
+
+Kết quả của mỗi lần gọi công cụ dài tối đa 36.000 ký tự. Kết quả dài hơn được bớt các dòng cuối và ghi số dòng còn lại, để trợ lý đọc tiếp bằng khoảng ngắn hơn.
+
+Trợ lý không thêm, sửa hay xóa được sự kiện và việc. Mỗi câu hỏi được gọi model tối đa 6 lần. Cuộc trò chuyện chỉ được giữ trong trang đang mở, mỗi câu hỏi gửi kèm tối đa 20 tin trước đó. Câu lệnh hệ thống nằm trong file [assistant.md](../web/src/agent/prompts/assistant.md).
 
 ## Dữ liệu gửi tới service AI
 
 Trình duyệt gửi tới service AI các dữ liệu sau:
 
 - Khi điền form: câu người dùng gõ, hoặc chữ hay ảnh của giấy mời. Kèm theo là bảng 8 tuần, tên các danh mục và tên của tối đa 50 địa điểm thường dùng.
-- Khi hỏi trong khung Trợ lý: câu hỏi, các tin trước đó và kết quả của các công cụ chỉ đọc.
+- Khi hỏi trong khung Trợ lý: câu hỏi, các tin trước đó và kết quả của các công cụ chỉ đọc. Kết quả này gồm sự kiện, việc, ghi chú của tháng, tên file đính kèm và địa chỉ của địa điểm trong phần được hỏi.
 
 Ứng dụng không đổi họ tên thành mã, vì đây là lịch riêng của người dùng và họ tên trong ảnh giấy mời không che được. Mọi lời gọi tới OpenRouter có các tham số sau:
 
