@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { CalendarEvent, Category, DayOff, EventInput, Holiday, MonthNote, Place, Settings, TelegramLink } from "../model/types";
+import type { Attachment, CalendarEvent, Category, CustomBanner, DayOff, EventInput, Holiday, MonthNote, Place, Settings, TelegramLink } from "../model/types";
 import { vnInstant } from "../utils/dates.ts";
 import { ApiError, core, get, patch, post, remove, rpc } from "./api";
 
@@ -66,6 +66,26 @@ export async function changeOnce(seriesId: number, day: string, input: EventInpu
 
 export async function skipOnce(seriesId: number, day: string): Promise<void> {
   await post("skipped_days", { event_id: seriesId, day });
+}
+
+export function attachmentsOf(eventId: number): Promise<Attachment[]> {
+  return get<Attachment[]>(`attachments?event_id=eq.${eventId}&select=file_id,name,type,size&order=ordinal`);
+}
+
+export async function saveAttachments(eventId: number, files: string[]): Promise<void> {
+  await rpc("save_attachments", { event_id: eventId, files });
+}
+
+export function banners(): Promise<CustomBanner[]> {
+  return get<CustomBanner[]>("banners?select=month,file_id,focus&order=month");
+}
+
+export function saveBanner(month: number, fileId: string, focus: number): Promise<void> {
+  return rpc("save_banner", { month, file_id: fileId, focus });
+}
+
+export function removeBanner(month: number): Promise<void> {
+  return remove(`banners?month=eq.${month}`);
 }
 
 export async function monthNote(month: string): Promise<MonthNote | undefined> {
