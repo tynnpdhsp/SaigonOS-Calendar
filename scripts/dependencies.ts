@@ -18,6 +18,7 @@ const DESCRIPTIONS: Record<string, string> = {
   centrifuge: "Kết nối Centrifugo để nhận thông báo tức thời",
   dayjs: "Định dạng ngày giờ theo tiếng Việt cho các thành phần của Ant Design",
   "keycloak-js": "Đăng nhập bằng Keycloak theo luồng Authorization Code với PKCE",
+  "pdfjs-dist": "Đọc chữ và vẽ trang của file PDF giấy mời ngay trong trình duyệt",
   pg: "Kết nối PostgreSQL trong unit test của các file SQL",
   react: "Thư viện dựng giao diện",
   "react-dom": "Hiển thị giao diện React trong trình duyệt",

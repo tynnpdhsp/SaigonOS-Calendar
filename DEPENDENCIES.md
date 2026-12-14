@@ -22,6 +22,18 @@ Các thư viện này được npm tải về và đóng gói vào giao diện k
 | @babel/runtime | 8.1.7 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@babel/runtime/v/8.1.7 |
 | @emotion/hash | 0.8.0 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@emotion/hash/v/0.8.0 |
 | @emotion/unitless | 0.7.5 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@emotion/unitless/v/0.7.5 |
+| @napi-rs/canvas | 1.2.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@napi-rs/canvas/v/1.2.1 |
+| @napi-rs/canvas-android-arm64 | 1.2.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@napi-rs/canvas-android-arm64/v/1.2.1 |
+| @napi-rs/canvas-darwin-arm64 | 1.2.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@napi-rs/canvas-darwin-arm64/v/1.2.1 |
+| @napi-rs/canvas-darwin-x64 | 1.2.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@napi-rs/canvas-darwin-x64/v/1.2.1 |
+| @napi-rs/canvas-linux-arm-gnueabihf | 1.2.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@napi-rs/canvas-linux-arm-gnueabihf/v/1.2.1 |
+| @napi-rs/canvas-linux-arm64-gnu | 1.2.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@napi-rs/canvas-linux-arm64-gnu/v/1.2.1 |
+| @napi-rs/canvas-linux-arm64-musl | 1.2.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@napi-rs/canvas-linux-arm64-musl/v/1.2.1 |
+| @napi-rs/canvas-linux-riscv64-gnu | 1.2.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@napi-rs/canvas-linux-riscv64-gnu/v/1.2.1 |
+| @napi-rs/canvas-linux-x64-gnu | 1.2.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@napi-rs/canvas-linux-x64-gnu/v/1.2.1 |
+| @napi-rs/canvas-linux-x64-musl | 1.2.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@napi-rs/canvas-linux-x64-musl/v/1.2.1 |
+| @napi-rs/canvas-win32-arm64-msvc | 1.2.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@napi-rs/canvas-win32-arm64-msvc/v/1.2.1 |
+| @napi-rs/canvas-win32-x64-msvc | 1.2.1 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@napi-rs/canvas-win32-x64-msvc/v/1.2.1 |
 | @protobufjs/aspromise | 1.1.2 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@protobufjs/aspromise/v/1.1.2 |
 | @protobufjs/base64 | 1.1.2 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@protobufjs/base64/v/1.1.2 |
 | @protobufjs/codegen | 2.0.5 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/@protobufjs/codegen/v/2.0.5 |
@@ -86,6 +98,7 @@ Các thư viện này được npm tải về và đóng gói vào giao diện k
 | json2mq | 0.2.0 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/json2mq/v/0.2.0 |
 | keycloak-js | 26.2.5 | Apache-2.0 | Đăng nhập bằng Keycloak theo luồng Authorization Code với PKCE | https://www.npmjs.com/package/keycloak-js/v/26.2.5 |
 | long | 5.3.2 | Apache-2.0 | Phụ thuộc gián tiếp | https://www.npmjs.com/package/long/v/5.3.2 |
+| pdfjs-dist | 6.5.438 | Apache-2.0 | Đọc chữ và vẽ trang của file PDF giấy mời ngay trong trình duyệt | https://www.npmjs.com/package/pdfjs-dist/v/6.5.438 |
 | protobufjs | 7.6.6 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/protobufjs/v/7.6.6 |
 | react | 19.3.1 | MIT | Thư viện dựng giao diện | https://www.npmjs.com/package/react/v/19.3.1 |
 | react-dom | 19.3.1 | MIT | Hiển thị giao diện React trong trình duyệt | https://www.npmjs.com/package/react-dom/v/19.3.1 |
