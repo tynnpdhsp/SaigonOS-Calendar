@@ -16,6 +16,11 @@ SPDX-FileCopyrightText = "2026 SaigonOS contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
+path = ["docs/images/*.png", "docs/user-guide/images/*.png"]
+SPDX-FileCopyrightText = "2026 SaigonOS contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
 path = "tests/files/*.ics"
 SPDX-FileCopyrightText = "2026 SaigonOS contributors"
 SPDX-License-Identifier = "Apache-2.0"

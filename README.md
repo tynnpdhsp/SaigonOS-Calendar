@@ -3,6 +3,8 @@
 
 SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch của mình, có âm lịch và ngày lễ Việt Nam. Ứng dụng nhắc lịch qua Telegram và gửi lịch trong ngày vào mỗi buổi sáng. Ứng dụng chạy trên [SaigonOS](https://github.com/tynnpdhsp/SaigonOS) và được cài đặt bằng lệnh `saigonos apply`.
 
+![Lịch tháng 12/2026 trên dữ liệu mẫu, có ảnh bìa, ngày âm, ngày lễ và các sự kiện](docs/images/month.png)
+
 ## Yêu cầu
 
 - SaigonOS 1.6.0 trở lên đang chạy, cài đặt theo trang [Cài đặt](https://github.com/tynnpdhsp/SaigonOS/blob/main/docs/install.md) của SaigonOS.
@@ -49,6 +51,7 @@ Các tài khoản và các trường hợp có trong dữ liệu được trình
 
 ## Tài liệu
 
+- [Hướng dẫn sử dụng](docs/user-guide/README.md): các bước làm trên giao diện của người dùng và quản trị viên, kèm ảnh màn hình và cách xử lý lỗi thường gặp.
 - [Âm lịch](docs/lunar-calendar.md): quy tắc, cách tính, các nguồn đối chiếu và hàm đổi ngày âm dương.
 - [Ngày lễ và lịch nghỉ](docs/holidays.md): danh mục ngày lễ kèm căn cứ, lịch nghỉ năm 2026 và năm 2027, cách quản trị viên nhập lịch nghỉ.
 - [Sự kiện lặp lại](docs/recurrence.md): các kiểu lặp, sửa hoặc xóa riêng một lần của chuỗi, gọi qua API.
