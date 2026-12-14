@@ -57,6 +57,7 @@ Các tài khoản và các trường hợp có trong dữ liệu được trình
 - [Tìm kiếm](docs/search.md): tìm sự kiện không cần gõ dấu, cách gõ và cách gọi qua API.
 - [File đính kèm](docs/attachments.md): loại file, quét mã độc, cách gắn và tải file, gọi qua API.
 - [Ảnh bìa](docs/banners.md): ảnh bìa mặc định, ảnh bìa riêng của từng tháng và phần ảnh hiện trên lịch.
+- [Trợ lý AI](docs/agent.md): điền form từ một câu, đọc giấy mời, khung Trợ lý, dữ liệu gửi tới service AI và cách tắt trợ lý.
 - [Dữ liệu mẫu](docs/sample-data.md): lệnh tạo dữ liệu mẫu, các tài khoản và các trường hợp có trong dữ liệu.
 - [Phát hành phiên bản mới](docs/release.md): các bước phát hành dành cho maintainer.
 - [CHANGELOG.md](CHANGELOG.md): các thay đổi của từng phiên bản.

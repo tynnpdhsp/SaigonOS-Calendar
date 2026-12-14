@@ -7,6 +7,19 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Trợ lý AI điền form thêm sự kiện từ một câu gõ, kể cả ngày âm lịch, sự kiện nhiều ngày, sự kiện lặp lại và mốc nhắc. Model chọn ngày theo bảng 8 tuần có thứ, ngày âm và ngày lễ. Ngày âm lịch do ứng dụng đổi sang ngày dương. Kết quả của model được kiểm tra trước khi điền vào form, người dùng xem lại rồi tự bấm lưu.
+- Đọc giấy mời dạng ảnh chụp, PDF có chữ và PDF quét để điền form. Trình duyệt thu nhỏ ảnh, đọc chữ của PDF bằng thư viện pdf.js và vẽ PDF quét thành ảnh trước khi gửi. File giấy mời được tự thêm vào ô File đính kèm. Thư mục `scripts/sample/files` có ba giấy mời mẫu.
+- Khung Trợ lý trên thanh trên cùng trả lời câu hỏi về lịch, ngày lễ và âm lịch bằng các công cụ chỉ đọc.
+- Trang Trợ lý AI cho role `calendar.quan-tri`: bật, tắt trợ lý, chọn model, xem trạng thái khóa, số liệu của tháng và các lần gọi model. Bảng `agent_settings`, `agent_calls` và các hàm `set_agent`, `record_agent_call`, `agent_usage` lưu cài đặt và nhật ký lời gọi model. Nhật ký không ghi nội dung câu hỏi và chỉ cho thêm dòng.
+- Service `ai` tới OpenRouter với khóa `CALENDAR_AI_KEY` trong bản khai báo. Khi chưa có khóa hoặc trợ lý đang tắt, mọi nút của trợ lý bị ẩn.
+- Trang tài liệu Trợ lý AI.
+
+### Thay đổi
+
+- Form sự kiện cao hơn 16 px và ô Ghi chú bắt đầu từ một dòng, nên form của sự kiện lặp hằng tuần vừa màn hình 1920 × 930 mà không phải cuộn.
+
 ## [0.4.0] - 2026-12-14
 
 ### Thêm

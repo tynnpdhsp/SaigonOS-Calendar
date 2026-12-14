@@ -11,6 +11,11 @@ SPDX-FileCopyrightText = "2026 SaigonOS contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
+path = ["scripts/sample/files/*.pdf", "scripts/sample/files/*.jpg"]
+SPDX-FileCopyrightText = "2026 SaigonOS contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
 path = "web/public/banners/01.webp"
 SPDX-FileCopyrightText = "2016 Vitali Seminenko"
 SPDX-License-Identifier = "CC0-1.0"
