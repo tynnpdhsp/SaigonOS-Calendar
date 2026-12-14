@@ -14,6 +14,7 @@ interface Manifest {
   version: string;
   processes?: string;
   search?: { table: string; columns: string[] }[];
+  services?: { name: string; url: string; key: string; header: string; prefix?: string; calls: { method: string; path: string }[]; limit?: number }[];
   roles: { name: string; description: string }[];
   access: Rule[];
 }
@@ -41,6 +42,28 @@ test("manifest declares the user role and the admin role", () => {
 test("only the admin role writes the days off through the api", () => {
   const writes = manifest.access.find((rule) => rule.paths?.includes("/days_off"));
   assert.deepEqual(writes, { methods: ["POST", "PATCH", "PUT", "DELETE"], paths: ["/days_off"], roles: ["calendar.quan-tri"] });
+});
+
+test("only the admin role turns the assistant on or off and chooses its model through the api", () => {
+  const rule = manifest.access.find((item) => item.paths?.includes("/rpc/set_agent"));
+  assert.deepEqual(rule, { methods: ["POST"], paths: ["/rpc/set_agent"], roles: ["calendar.quan-tri"] });
+});
+
+test("the AI service goes to OpenRouter with a key of the app, only for model calls and the key status", () => {
+  assert.deepEqual(manifest.services, [
+    {
+      name: "ai",
+      url: "https://openrouter.ai/api/v1",
+      key: "CALENDAR_AI_KEY",
+      header: "Authorization",
+      prefix: "Bearer ",
+      calls: [
+        { method: "POST", path: "/chat/completions" },
+        { method: "GET", path: "/key" },
+      ],
+      limit: 30,
+    },
+  ]);
 });
 
 test("the core searches the title, the place and the note of the events", () => {
