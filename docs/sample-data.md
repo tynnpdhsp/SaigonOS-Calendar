@@ -54,3 +54,7 @@ Lịch của tháng chạy lệnh có các trường hợp sau:
 ## Lịch của tài khoản pmquang
 
 Tài khoản có 5 sự kiện và ghi chú cho tháng chạy lệnh. Sự kiện "Sinh hoạt chi bộ" lặp ngày 3 hằng tháng. Lịch tháng của tài khoản bắt đầu tuần từ Chủ Nhật. Tài khoản có role `calendar.quan-tri` nên thấy trang Lịch nghỉ lễ, tết để nhập lịch nghỉ, như ở trang [Ngày lễ và lịch nghỉ](holidays.md#lịch-nghỉ).
+
+## Giấy mời mẫu
+
+Thư mục [scripts/sample/files](../scripts/sample/files) có ba giấy mời mẫu dạng PDF có chữ, ảnh chụp và PDF quét để thử chức năng đọc giấy mời. Lệnh `npm run sample-data` không dùng các file này. Cách dùng được trình bày ở trang [Trợ lý AI](agent.md#đọc-giấy-mời).

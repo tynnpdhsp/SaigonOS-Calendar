@@ -7,6 +7,22 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 
 ## [Chưa phát hành]
 
+## [0.5.0] - 2026-12-14
+
+### Thêm
+
+- Trợ lý AI điền form thêm sự kiện từ một câu gõ, kể cả ngày âm lịch, sự kiện nhiều ngày, sự kiện lặp lại và mốc nhắc. Model chọn ngày theo bảng 8 tuần có thứ, ngày âm và ngày lễ. Ngày âm lịch do ứng dụng đổi sang ngày dương. Kết quả của model được kiểm tra trước khi điền vào form, người dùng xem lại rồi tự bấm lưu.
+- Đọc giấy mời dạng ảnh chụp, PDF có chữ và PDF quét để điền form. Trình duyệt thu nhỏ ảnh, đọc chữ của PDF bằng thư viện pdf.js và vẽ PDF quét thành ảnh trước khi gửi. File giấy mời được tự thêm vào ô File đính kèm. Thư mục `scripts/sample/files` có ba giấy mời mẫu.
+- Khung Trợ lý trên thanh trên cùng trả lời câu hỏi về lịch, ngày lễ và âm lịch bằng các công cụ chỉ đọc.
+- Trang Trợ lý AI cho role `calendar.quan-tri`: bật, tắt trợ lý, chọn model, xem trạng thái khóa, số liệu của tháng và các lần gọi model. Bảng `agent_settings`, `agent_calls` và các hàm `set_agent`, `record_agent_call`, `agent_usage` lưu cài đặt và nhật ký lời gọi model. Nhật ký không ghi nội dung câu hỏi và chỉ cho thêm dòng.
+- Service `ai` tới OpenRouter với khóa `CALENDAR_AI_KEY` trong bản khai báo. Khi chưa có khóa hoặc trợ lý đang tắt, mọi nút của trợ lý bị ẩn.
+- Trang tài liệu Trợ lý AI.
+
+### Thay đổi
+
+- Form sự kiện cao hơn 16 px và ô Ghi chú bắt đầu từ một dòng, nên form của sự kiện lặp hằng tuần vừa màn hình 1920 × 930 mà không phải cuộn.
+- Ứng dụng cần SaigonOS 1.6.0 trở lên, vì từ bản này tường lửa ứng dụng web cho ảnh gửi tới service AI đi qua. CI chạy integration test trên SaigonOS 1.6.0.
+
 ## [0.4.0] - 2026-12-14
 
 ### Thêm
@@ -81,7 +97,8 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 - Lệnh `npm run sample-data` tạo hai tài khoản mẫu, một người dùng và một quản trị viên, cùng lịch của họ trong tháng trước, tháng này và tháng sau. Lịch của tháng này có đủ các trường hợp của lịch tháng. Chạy lại lệnh thì lịch được tạo lại theo ngày chạy mới.
 - Row-Level Security (RLS) cho mỗi người chỉ xem, sửa và xóa được danh mục, địa điểm, sự kiện và ghi chú của mình, kể cả khi gọi thẳng API. Các bảng này không ghi audit log, vì chỉ chủ sở hữu thay đổi được dữ liệu và dữ liệu đã xóa không được giữ lại.
 
-[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v0.4.0...HEAD
+[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.5.0
 [0.4.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.4.0
 [0.3.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.3.0
 [0.2.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.2.0

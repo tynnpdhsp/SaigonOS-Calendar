@@ -91,15 +91,18 @@ test("the api role can call only the functions that the api needs", async () => 
   assert.deepEqual(
     rows.map((row) => row.name),
     [
+      "agent_usage",
       "holidays_between",
       "lunar_date",
       "occurrences",
       "prepare_calendar",
+      "record_agent_call",
       "repeat_days",
       "save_attachments",
       "save_banner",
       "save_month_note",
       "save_settings",
+      "set_agent",
       "solar_date",
     ],
   );

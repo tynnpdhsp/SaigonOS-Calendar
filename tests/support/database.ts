@@ -37,6 +37,7 @@ export interface Caller {
   roles: string[];
   email?: string;
   verified?: boolean;
+  username?: string;
 }
 
 export type Row = Record<string, unknown>;
@@ -109,7 +110,8 @@ export class TestDatabase {
 
   async as(caller: Caller | null, text: string, values: unknown[] = []): Promise<Row[]> {
     const mail = caller?.email === undefined ? {} : { email: caller.email, email_verified: caller.verified ?? true };
-    const claims = caller && { sub: caller.sub, azp: "calendar", realm_access: { roles: caller.roles }, ...mail };
+    const name = caller?.username === undefined ? {} : { preferred_username: caller.username };
+    const claims = caller && { sub: caller.sub, azp: "calendar", realm_access: { roles: caller.roles }, ...mail, ...name };
     return this.run("calendar_user", claims, text, values);
   }
 

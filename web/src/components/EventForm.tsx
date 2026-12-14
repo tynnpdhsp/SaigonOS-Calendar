@@ -2,13 +2,17 @@
 import { App, AutoComplete, Button, Checkbox, DatePicker, Form, Input, InputNumber, Modal, Radio, Select, TimePicker } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { useEffect, useRef, useState } from "react";
+import type { FormFill } from "../agent/form";
+import { useAgent } from "../hooks/useAgent";
 import type { CalendarEvent, Category, EventInput, Place, Repeat } from "../model/types";
 import { addEvent, attachmentsOf, changeEvent, changeOnce, saveAttachments } from "../services/calendar";
 import { addDays, daysBetween, lastDay, longDate, shortDate, SHORT_WEEKDAYS, vnDay, vnInstant, vnTime } from "../utils/dates.ts";
+import { filledForm } from "../utils/fill.ts";
 import { firstOn, isoWeekday, REPEATS, repeatText, weekdayOrder } from "../utils/repeat.ts";
-import { sameFiles } from "../utils/files.ts";
+import { MAX_ATTACHMENTS, sameFiles } from "../utils/files.ts";
 import { matches } from "../utils/text.ts";
-import { AttachmentPicker, failedFiles, type Picked, pendingFiles } from "./AttachmentPicker";
+import { AgentStrip } from "./AgentStrip";
+import { addPicked, AttachmentPicker, failedFiles, type Picked, pendingFiles } from "./AttachmentPicker";
 import { ReminderPicker } from "./ReminderPicker";
 
 export interface Draft {
@@ -167,10 +171,19 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
   const touched = useRef(false);
   const kept = useRef<string[]>([]);
   const [files, setFiles] = useState<"loading" | "ready" | "failed">(draft.event ? "loading" : "ready");
+  const alive = useRef(true);
+  const agent = useAgent();
   const editing = draft.event !== undefined;
   const once = draft.mode === "once";
   const series = draft.mode === "series";
   const unit = REPEATS.find((item) => item.value === values.repeat)?.unit ?? "";
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     const event = draft.event;
@@ -208,6 +221,49 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
       if (span > 0) {
         length.current = span;
       }
+    }
+  }
+
+  function attach(file: File) {
+    const current = () => (form.getFieldValue("files") as Picked[] | undefined) ?? [];
+    if (current().some((item) => item.name === file.name && item.size === file.size)) {
+      return;
+    }
+    if (current().length >= MAX_ATTACHMENTS) {
+      message.warning(`Sự kiện đã có ${MAX_ATTACHMENTS} file đính kèm nên giấy mời không được thêm vào.`);
+      return;
+    }
+    addPicked(file, current, (next) => alive.current && form.setFieldsValue({ files: next }));
+  }
+
+  function apply(fill: FormFill, file?: File) {
+    const filled = filledForm(fill, categories, form.getFieldValue("category_id") as number | undefined);
+    const begins = at(filled.start_day, filled.start_time);
+    const ends = at(filled.end_day, filled.end_time);
+    form.setFieldsValue({
+      title: filled.title,
+      category_id: filled.category_id,
+      timing: filled.timing,
+      start_day: dayjs(filled.start_day),
+      start_time: begins,
+      end_day: dayjs(filled.end_day),
+      end_time: ends,
+      repeat: filled.repeat,
+      repeat_every: filled.repeat_every,
+      repeat_weekdays: filled.repeat_weekdays,
+      ending: filled.ending,
+      repeat_count: filled.repeat_count,
+      repeat_until: filled.repeat_until ? dayjs(filled.repeat_until) : undefined,
+      reminders: filled.reminders,
+      place: filled.place,
+      note: filled.note,
+    });
+    if (ends.isAfter(begins)) {
+      length.current = ends.diff(begins);
+    }
+    touched.current = fill.reminders !== null;
+    if (file) {
+      attach(file);
     }
   }
 
@@ -321,10 +377,11 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
       onCancel={onClose}
       destroyOnHidden
       className="event-form"
-      style={{ top: 24 }}
-      styles={{ body: { maxHeight: "calc(100vh - 168px)", overflowY: "auto", paddingInlineEnd: 6 } }}
+      style={{ top: 16 }}
+      styles={{ body: { maxHeight: "calc(100vh - 152px)", overflowY: "auto", paddingInlineEnd: 6 } }}
     >
       {once && <p className="form-note">Thay đổi chỉ áp dụng cho lần ngày {shortDate(draft.day)}. Các lần khác của chuỗi vẫn giữ nguyên.</p>}
+      {!editing && agent?.ready && <AgentStrip settings={agent.settings} categories={categories} places={places} onFill={apply} />}
       <Form form={form} layout="vertical" requiredMark={false} initialValues={start} onValuesChange={changed} onFinish={save}>
         <Form.Item
           name="title"
@@ -457,7 +514,7 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
           />
         </Form.Item>
         <Form.Item name="note" label="Ghi chú" rules={[{ max: 4000, message: "Ghi chú dài tối đa 4000 ký tự" }]}>
-          <Input.TextArea autoSize={{ minRows: 2, maxRows: 6 }} maxLength={4000} />
+          <Input.TextArea autoSize={{ minRows: 1, maxRows: 6 }} maxLength={4000} />
         </Form.Item>
         {files === "failed" ? (
           <Form.Item label="File đính kèm">

@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/tynnpdhsp/SaigonOS/main/schemas/saigonos-app.schema.json",
   "name": "calendar",
   "title": "Quản lý lịch cá nhân",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "roles": [
     {
       "name": "calendar.nguoi-dung",
@@ -19,6 +19,20 @@
   "search": [
     { "table": "events", "columns": ["title", "place", "note"] }
   ],
+  "services": [
+    {
+      "name": "ai",
+      "url": "https://openrouter.ai/api/v1",
+      "key": "CALENDAR_AI_KEY",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "calls": [
+        { "method": "POST", "path": "/chat/completions" },
+        { "method": "GET", "path": "/key" }
+      ],
+      "limit": 30
+    }
+  ],
   "access": [
     {
       "roles": ["calendar.nguoi-dung", "calendar.quan-tri"]
@@ -26,6 +40,11 @@
     {
       "methods": ["POST", "PATCH", "PUT", "DELETE"],
       "paths": ["/days_off"],
+      "roles": ["calendar.quan-tri"]
+    },
+    {
+      "methods": ["POST"],
+      "paths": ["/rpc/set_agent"],
       "roles": ["calendar.quan-tri"]
     }
   ]

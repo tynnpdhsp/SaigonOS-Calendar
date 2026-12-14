@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { CloseOutlined, MenuOutlined, SearchOutlined } from "@ant-design/icons";
+import { CloseOutlined, MenuOutlined, MessageOutlined, SearchOutlined } from "@ant-design/icons";
 import { Button, Grid, Input, Layout, Menu, type MenuProps } from "antd";
 import { type ReactNode, useEffect, useState } from "react";
 import { BASE, type Route } from "../app/routes";
+import { AssistantDrawer } from "../components/AssistantDrawer";
+import { useAgent } from "../hooks/useAgent";
 import { longDate, todayKey } from "../utils/dates.ts";
 import { lunarLong, lunarOf } from "../utils/lunarText.ts";
 import { AccountMenu } from "./AccountMenu";
@@ -31,6 +33,8 @@ export function AppLayout({ routes, active, go, children }: Props) {
   const screens = Grid.useBreakpoint();
   const narrow = screens.lg === false;
   const [collapsed, setCollapsed] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const agent = useAgent();
   useEffect(() => setCollapsed(narrow), [narrow]);
   const today = todayKey();
 
@@ -91,12 +95,18 @@ export function AppLayout({ routes, active, go, children }: Props) {
                 onSearch={(value) => value.trim() && open(`search?q=${encodeURIComponent(value.trim())}`)}
               />
             ))}
+          {agent?.ready && (
+            <Button type="text" size="large" icon={<MessageOutlined />} onClick={() => setAsking(true)} aria-label="Mở trợ lý">
+              {!narrow && "Trợ lý"}
+            </Button>
+          )}
           <NotificationBell go={open} />
           <AccountMenu />
         </Layout.Header>
         <Layout.Content className="content">{children}</Layout.Content>
       </Layout>
       {narrow && !collapsed && <div className="sider-mask" onClick={() => setCollapsed(true)} aria-hidden="true" />}
+      {agent?.ready && <AssistantDrawer open={asking} settings={agent.settings} onClose={() => setAsking(false)} />}
     </Layout>
   );
 }

@@ -6,6 +6,7 @@ import type { PageProps } from "../app/routes";
 import { LoadError } from "../components/LoadError";
 import { PageHead } from "../components/PageHead";
 import { Panel } from "../components/Panel";
+import { SettingRow } from "../components/SettingRow";
 import { useLoad } from "../hooks/useLoad";
 import type { Settings as Chosen, TelegramLink } from "../model/types";
 import { verifiedEmail } from "../services/auth";
@@ -15,18 +16,6 @@ import { shortDate, vnDay } from "../utils/dates.ts";
 const POLL_EVERY = 3000;
 const LINK_LIFETIME = 10 * 60_000;
 const MORNING = "06:30";
-
-function Row({ title, text, children }: { title: string; text: ReactNode; children: ReactNode }) {
-  return (
-    <div className="setting-row">
-      <div className="setting-text">
-        <strong>{title}</strong>
-        <span>{text}</span>
-      </div>
-      <div className="setting-control">{children}</div>
-    </div>
-  );
-}
 
 export function Settings(_: PageProps) {
   const { message } = App.useApp();
@@ -178,10 +167,10 @@ export function Settings(_: PageProps) {
       <PageHead title="Cài đặt" />
       <div className="settings">
         <Panel title="Thông báo">
-          <Row title="Telegram" text={bot.text}>
+          <SettingRow title="Telegram" text={bot.text}>
             {bot.control}
-          </Row>
-          <Row title="Tin buổi sáng" text="Mỗi sáng nhận lịch trong ngày, gồm ngày âm lịch, ngày lễ và các sự kiện.">
+          </SettingRow>
+          <SettingRow title="Tin buổi sáng" text="Mỗi sáng nhận lịch trong ngày, gồm ngày âm lịch, ngày lễ và các sự kiện.">
             <Switch
               checked={morning !== undefined}
               onChange={(on) => void change({ morning_at: on ? MORNING : null })}
@@ -198,8 +187,8 @@ export function Settings(_: PageProps) {
               onChange={(time) => time && void change({ morning_at: time.format("HH:mm") })}
               aria-label="Giờ gửi tin buổi sáng"
             />
-          </Row>
-          <Row
+          </SettingRow>
+          <SettingRow
             title="Nhắc qua email"
             text={email ? `Gửi thêm lời nhắc tới ${email}.` : "Tài khoản chưa có email đã xác minh nên chưa gửi lời nhắc qua email được."}
           >
@@ -209,10 +198,10 @@ export function Settings(_: PageProps) {
               onChange={(on) => void change({ email_reminders: on })}
               aria-label="Nhắc qua email"
             />
-          </Row>
+          </SettingRow>
         </Panel>
         <Panel title="Hiển thị">
-          <Row title="Ngày đầu tuần" text="Cột đầu tiên của lịch tháng và thứ tự các ngày khi chọn lặp lại theo tuần.">
+          <SettingRow title="Ngày đầu tuần" text="Cột đầu tiên của lịch tháng và thứ tự các ngày khi chọn lặp lại theo tuần.">
             <Radio.Group
               optionType="button"
               value={chosen.week_start}
@@ -222,7 +211,7 @@ export function Settings(_: PageProps) {
               ]}
               onChange={(event) => void change({ week_start: event.target.value as 1 | 7 })}
             />
-          </Row>
+          </SettingRow>
         </Panel>
       </div>
     </>

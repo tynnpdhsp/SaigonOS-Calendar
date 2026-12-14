@@ -2111,3 +2111,164 @@ button.tl-day-link:hover .tl-weekday {
     width: min(340px, calc(100vw - 48px));
   }
 }
+
+.agent-strip {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #f8fafc;
+}
+
+.agent-label {
+  flex: none;
+  color: #0f172a;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.agent-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agent-row .ant-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.agent-row .ant-btn {
+  flex: none;
+}
+
+.agent-note {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+  text-align: justify;
+  text-wrap: pretty;
+}
+
+.agent-note.error {
+  color: #b91c1c;
+}
+
+.agent-model {
+  width: 340px;
+}
+
+.agent-footnote {
+  margin: 0;
+  font-size: 14px;
+}
+
+.assistant .ant-drawer-body {
+  background: #f8fafc;
+}
+
+.assistant-suggestions {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.assistant-suggestions .ant-btn {
+  justify-content: flex-start;
+  height: auto;
+  padding: 8px 12px;
+  white-space: normal;
+  text-align: left;
+}
+
+.assistant-suggestions p {
+  margin: 0;
+}
+
+.assistant-turns {
+  display: grid;
+  gap: 12px;
+}
+
+.turn {
+  max-width: 92%;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #0f172a;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.turn.user {
+  justify-self: end;
+  border-color: #cbd5e1;
+  background: #e2e8f0;
+  white-space: pre-wrap;
+}
+
+.turn.reply {
+  justify-self: start;
+}
+
+.turn.pending {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #475569;
+}
+
+.answer-text p,
+.answer-text ul {
+  margin: 0 0 8px;
+}
+
+.answer-text ul {
+  padding-left: 20px;
+}
+
+.answer-text > :last-child {
+  margin-bottom: 0;
+}
+
+.turn-tools {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.assistant-footer {
+  display: grid;
+  gap: 6px;
+}
+
+.assistant-input {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.assistant-input .ant-btn {
+  flex: none;
+  min-width: 76px;
+}
+
+.assistant-note {
+  font-size: 13px;
+}
+
+@media (max-width: 575px) {
+  .agent-row {
+    flex-wrap: wrap;
+  }
+
+  .agent-row .ant-input {
+    flex-basis: 100%;
+  }
+
+  .agent-model {
+    width: 100%;
+  }
+}
