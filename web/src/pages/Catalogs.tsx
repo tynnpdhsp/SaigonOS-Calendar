@@ -16,8 +16,8 @@ import { type CategoryUsage, categoryUsage, places, removeCategory, removePlace 
 import { reminderLines } from "../utils/repeat.ts";
 import { matches } from "../utils/text.ts";
 
-function used(category: CategoryUsage): number {
-  return category.events[0]?.count ?? 0;
+function used(category: CategoryUsage): { events: number; tasks: number } {
+  return { events: category.events[0]?.count ?? 0, tasks: category.tasks[0]?.count ?? 0 };
 }
 
 function Lines({ values, allDay }: { values: number[]; allDay: boolean }) {
@@ -62,9 +62,10 @@ export function Catalogs(_: PageProps) {
   const spots = (loaded.data?.spots ?? []).filter((spot) => matches(query, spot.name, spot.address));
 
   function categoryRemove(row: CategoryUsage) {
-    const count = used(row);
+    const { events, tasks } = used(row);
+    const parts = [events > 0 ? `${events} sự kiện` : "", tasks > 0 ? `${tasks} việc` : ""].filter(Boolean);
     const reason =
-      count > 0 ? `Danh mục còn ${count} sự kiện nên chưa xóa được.` : kinds.length === 1 ? "Cần giữ lại ít nhất một danh mục." : "";
+      parts.length > 0 ? `Danh mục còn ${parts.join(" và ")} nên chưa xóa được.` : kinds.length === 1 ? "Cần giữ lại ít nhất một danh mục." : "";
     if (reason) {
       return (
         <Tooltip title={reason}>
@@ -87,12 +88,20 @@ export function Catalogs(_: PageProps) {
     {
       title: "Danh mục",
       key: "name",
-      render: (_, row) => (
-        <span className="category-cell">
-          <span className="swatch" style={{ background: row.color }} />
-          <strong>{row.name}</strong>
-        </span>
-      ),
+      render: (_, row) => {
+        const { events, tasks } = used(row);
+        return (
+          <span className="category-cell">
+            <span className="swatch" style={{ background: row.color }} />
+            <span className="stack-cell">
+              <strong>{row.name}</strong>
+              <span className="muted">
+                {events}&nbsp;sự&nbsp;kiện,&nbsp;{tasks}&nbsp;việc
+              </span>
+            </span>
+          </span>
+        );
+      },
     },
     ...(narrow
       ? []
@@ -110,7 +119,6 @@ export function Catalogs(_: PageProps) {
             ),
           },
         ]),
-    { title: narrow ? "Sự kiện" : "Số sự kiện", key: "count", width: narrow ? 100 : 120, align: "right", render: (_, row) => used(row) },
     {
       title: "Thao tác",
       key: "actions",
@@ -157,9 +165,9 @@ export function Catalogs(_: PageProps) {
     <>
       <PageHead title="Danh mục" />
       <Row gutter={[16, 16]} align="top">
-        <Col xs={24} xl={12}>
+        <Col xs={24} xxl={12}>
           <Panel
-            title="Danh mục sự kiện"
+            title="Danh mục sự kiện và việc"
             extra={
               <Button type="primary" icon={<PlusOutlined />} onClick={() => setCategory(null)}>
                 Thêm danh mục
@@ -177,7 +185,7 @@ export function Catalogs(_: PageProps) {
             />
           </Panel>
         </Col>
-        <Col xs={24} xl={12}>
+        <Col xs={24} xxl={12}>
           <Panel
             title="Địa điểm thường dùng"
             extra={

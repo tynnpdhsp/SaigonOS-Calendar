@@ -7,6 +7,28 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 
 ## [Chưa phát hành]
 
+## [1.1.0] - 2026-12-15
+
+### Thêm
+
+- Việc cần làm có hạn theo ngày, có hạn theo ngày và giờ, hoặc chưa có hạn. Trang Việc cần làm chia việc theo hạn, có ô thêm nhanh, đánh dấu xong có nút Hoàn tác và nhóm các việc đã xong trong 30 ngày qua.
+- Việc lặp lại theo các kiểu lặp của sự kiện. Đánh dấu xong thì việc chuyển sang hạn kế tiếp, tính từ hạn cũ.
+- Việc có hạn hiện trên lịch tháng, lịch tuần, lịch ngày, danh sách sắp tới và bản in. Khung chi tiết của ngày có nút Thêm việc.
+- Lời nhắc hạn của việc qua chuông, Telegram riêng và email. Tin buổi sáng có các việc tới hạn trong ngày và các việc trễ hạn.
+- Tìm việc theo tên và ghi chú ở trang Tìm kiếm.
+
+### Thay đổi
+
+- Khung chi tiết của ngày xếp sự kiện và việc theo giờ, và luôn nằm trọn trong màn hình.
+- Trang Danh mục ghi số sự kiện và số việc của từng danh mục. Danh mục còn việc thì không xóa được. Trên màn hình rộng dưới 1600 px, hai bảng của trang nằm chồng lên nhau.
+- Dữ liệu mẫu có việc cần làm. Sự kiện "Hạn nộp báo cáo tháng" của tài khoản nthuong được thay bằng việc "Nộp báo cáo tháng" lặp ngày 25 hằng tháng.
+- Khung Trợ lý đọc được việc cần làm, kể cả việc trễ hạn và việc đã xong, cùng ghi chú của tháng, mốc nhắc, tên file đính kèm và địa chỉ của địa điểm. Công cụ tìm của trợ lý tìm cả sự kiện và việc. Ghi chú gửi tới model không còn bị cắt ở 500 ký tự. Kết quả của mỗi lần đọc được giữ dưới giới hạn độ dài và ghi rõ phần còn lại.
+
+### Sửa lỗi
+
+- Ở trang Cài đặt, câu mô tả không còn xuống dòng khi bên phải còn chỗ trống.
+- Ở trang Danh mục, câu nhắc lịch không còn đè lên nút Sửa.
+
 ## [1.0.0] - 2026-12-14
 
 ### Thêm
@@ -119,7 +141,8 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 - Lệnh `npm run sample-data` tạo hai tài khoản mẫu, một người dùng và một quản trị viên, cùng lịch của họ trong tháng trước, tháng này và tháng sau. Lịch của tháng này có đủ các trường hợp của lịch tháng. Chạy lại lệnh thì lịch được tạo lại theo ngày chạy mới.
 - Row-Level Security (RLS) cho mỗi người chỉ xem, sửa và xóa được danh mục, địa điểm, sự kiện và ghi chú của mình, kể cả khi gọi thẳng API. Các bảng này không ghi audit log, vì chỉ chủ sở hữu thay đổi được dữ liệu và dữ liệu đã xóa không được giữ lại.
 
-[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v1.0.0...HEAD
+[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v1.1.0
 [1.0.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v1.0.0
 [0.5.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.5.0
 [0.4.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.4.0

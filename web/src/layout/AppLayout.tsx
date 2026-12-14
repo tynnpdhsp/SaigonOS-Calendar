@@ -85,11 +85,11 @@ export function AppLayout({ routes, active, go, children }: Props) {
           <span className="spacer" />
           {active !== "search" &&
             (narrow ? (
-              <Button type="text" size="large" icon={<SearchOutlined />} onClick={() => open("search")} aria-label="Tìm sự kiện" />
+              <Button type="text" size="large" icon={<SearchOutlined />} onClick={() => open("search")} aria-label="Tìm kiếm" />
             ) : (
               <Input.Search
                 className="top-search"
-                placeholder="Tìm sự kiện"
+                placeholder="Tìm sự kiện, việc"
                 allowClear
                 maxLength={200}
                 onSearch={(value) => value.trim() && open(`search?q=${encodeURIComponent(value.trim())}`)}

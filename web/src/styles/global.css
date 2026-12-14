@@ -331,6 +331,10 @@ body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.form-row.due-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .modal-actions {
   display: flex;
   align-items: center;
@@ -882,6 +886,16 @@ button.tl-day-link:hover .tl-weekday {
 
 .tl-block.short .tl-title {
   white-space: nowrap;
+}
+
+.tl-block {
+  container-type: inline-size;
+}
+
+@container (max-width: 48px) {
+  .tl-title {
+    white-space: nowrap;
+  }
 }
 
 .tl-place {
@@ -1799,6 +1813,10 @@ button.tl-day-link:hover .tl-weekday {
   gap: 2px 6px;
 }
 
+.reminder-cell .detail-row {
+  white-space: normal;
+}
+
 .weekday-picks {
   display: flex;
   flex-wrap: wrap;
@@ -1867,6 +1885,212 @@ button.tl-day-link:hover .tl-weekday {
   font-size: 13px;
 }
 
+.task-line .task-box,
+.tl-task .task-box,
+.day-task .task-box {
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+.task-line.late .task-box,
+.tl-task.late .task-box,
+.day-task.late .when {
+  color: #b91c1c;
+}
+
+.task-line.done .name,
+.tl-task.done .name,
+.day-task.done .name {
+  color: #64748b;
+  text-decoration: line-through;
+}
+
+.tl-task {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  height: 20px;
+  margin: 2px 4px;
+  padding: 0 2px;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: #1f2937;
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tl-task .time {
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.tl-task .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-task:hover .name {
+  text-decoration: underline;
+}
+
+.dot.square {
+  border-radius: 1px;
+}
+
+.day-task .when {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ant-popover .day-details {
+  max-height: min(600px, calc(100vh - 160px));
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.day-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.task-tools {
+  justify-content: space-between;
+}
+
+.task-add {
+  display: flex;
+  flex: 1 1 560px;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 820px;
+}
+
+.task-add .ant-input {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.task-add .ant-picker {
+  width: 160px;
+}
+
+.task-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.group-title.late {
+  color: #b91c1c;
+}
+
+.group-count {
+  color: #475569;
+  font-weight: 400;
+}
+
+.task-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 24px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.task-row:last-child {
+  border-bottom: 0;
+}
+
+.task-row .ant-checkbox-wrapper {
+  margin-top: 3px;
+}
+
+.task-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.task-main:hover .task-title {
+  text-decoration: underline;
+}
+
+.task-title {
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.task-row.done .task-title {
+  color: #64748b;
+  text-decoration: line-through;
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 16px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.task-category,
+.task-repeat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.due-left {
+  color: #047857;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.due-left.late {
+  color: #b91c1c;
+}
+
+.due-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+
 .notice-list {
   width: 340px;
   max-height: 420px;
@@ -1928,9 +2152,10 @@ button.tl-day-link:hover .tl-weekday {
 
 .setting-text {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
-  max-width: 680px;
+  min-width: 0;
 }
 
 .setting-text span {
@@ -2031,6 +2256,14 @@ button.tl-day-link:hover .tl-weekday {
     padding: 12px;
   }
 
+  .task-row {
+    padding: 12px 16px;
+  }
+
+  .task-add .ant-picker {
+    flex: 1 1 140px;
+  }
+
   .timeline {
     --gutter: 52px;
   }
@@ -2103,7 +2336,8 @@ button.tl-day-link:hover .tl-weekday {
   }
 
   .form-row,
-  .form-row.two {
+  .form-row.two,
+  .form-row.due-row {
     grid-template-columns: minmax(0, 1fr);
   }
 

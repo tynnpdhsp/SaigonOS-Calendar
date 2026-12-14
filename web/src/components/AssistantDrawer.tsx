@@ -12,7 +12,7 @@ interface Props {
   onClose: () => void;
 }
 
-const SUGGESTIONS = ["Tuần sau tôi có lịch gì?", "Rằm tháng này là ngày nào?", "Tết Nguyên đán năm sau được nghỉ những ngày nào?"];
+const SUGGESTIONS = ["Tuần sau tôi có lịch gì?", "Tôi còn việc nào chưa xong?", "Rằm tháng này là ngày nào?", "Tết Nguyên đán năm sau được nghỉ những ngày nào?"];
 
 function labels(tools: string[]): string {
   return [...new Set(tools.map((tool) => TOOL_LABELS[tool] ?? tool))].join(", ");
@@ -118,7 +118,7 @@ export function AssistantDrawer({ open, settings, onClose }: Props) {
               autoSize={{ minRows: 1, maxRows: 5 }}
               maxLength={1000}
               disabled={busy || !categories}
-              placeholder="Hỏi về lịch của bạn, ngày lễ hoặc âm lịch"
+              placeholder="Hỏi về lịch và công việc của bạn"
               aria-label="Câu hỏi cho trợ lý"
             />
             <Button type="primary" disabled={!question.trim() || !categories} loading={busy} onClick={() => void send(question)}>

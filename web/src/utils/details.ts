@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CalendarEvent } from "../model/types.ts";
 import { lastDay, longDate, shortDate, vnDay, vnTime } from "./dates.ts";
-import { repeatLabel } from "./repeat.ts";
+import { repeatLabel, type Rule } from "./repeat.ts";
 import { NBSP } from "./text.ts";
 
 function inSentence(key: string): string {
@@ -26,7 +26,7 @@ export function whenText(event: CalendarEvent): string {
   return first === last ? `${longDate(first)},${NBSP}${from}–${to}` : `Từ ${from} ${inSentence(first)} đến ${kept(`${to} ${inSentence(last)}`)}`;
 }
 
-export function seriesText(event: CalendarEvent): string {
+export function seriesText(event: Rule & Pick<CalendarEvent, "repeat_last">): string {
   if (!event.repeat) {
     return "";
   }

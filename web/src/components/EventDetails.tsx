@@ -11,13 +11,14 @@ import {
   RetweetOutlined,
 } from "@ant-design/icons";
 import { App, Button, Modal, Popconfirm, Tooltip } from "antd";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Attachment, CalendarEvent, Category } from "../model/types";
 import { attachmentsOf, removeEvent } from "../services/calendar";
 import { downloadFile, showPdf } from "../services/files";
 import { seriesText, whenText } from "../utils/details.ts";
 import { sizeText, viewKind } from "../utils/files.ts";
 import { reminderLines } from "../utils/repeat.ts";
+import { DetailLine } from "./DetailLine";
 import { FileIcon } from "./FileIcon";
 import { FileViewer } from "./FileViewer";
 
@@ -28,18 +29,6 @@ interface Props {
   onEdit: () => void;
   onRemoveSeries: () => void;
   onRemoved: () => void;
-}
-
-function Line({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
-  return (
-    <div className="detail-line">
-      <span className="detail-icon" aria-hidden="true">
-        {icon}
-      </span>
-      <span className="detail-label">{label}:</span>
-      <div className="detail-text">{children}</div>
-    </div>
-  );
 }
 
 export function EventDetails({ event, categories, onClose, onEdit, onRemoveSeries, onRemoved }: Props) {
@@ -137,38 +126,38 @@ export function EventDetails({ event, categories, onClose, onEdit, onRemoveSerie
     <>
       <Modal open title={event.title} width={520} footer={footer} onCancel={onClose} destroyOnHidden>
         <div className="event-details">
-          <Line icon={<span className="swatch" style={{ background: category?.color ?? "#475569" }} />} label="Danh mục">
+          <DetailLine icon={<span className="swatch" style={{ background: category?.color ?? "#475569" }} />} label="Danh mục">
             {category?.name ?? "Không rõ danh mục"}
-          </Line>
-          <Line icon={<ClockCircleOutlined />} label="Thời gian">
+          </DetailLine>
+          <DetailLine icon={<ClockCircleOutlined />} label="Thời gian">
             {whenText(event)}
-          </Line>
+          </DetailLine>
           {event.repeat && (
-            <Line icon={<RetweetOutlined />} label="Lặp lại">
+            <DetailLine icon={<RetweetOutlined />} label="Lặp lại">
               {seriesText(event)}
-            </Line>
+            </DetailLine>
           )}
           {event.series_id !== null && (
-            <Line icon={<RetweetOutlined />} label="Lặp lại">
+            <DetailLine icon={<RetweetOutlined />} label="Lặp lại">
               Một lần của chuỗi lặp lại, đã sửa riêng
-            </Line>
+            </DetailLine>
           )}
-          <Line icon={<BellOutlined />} label="Nhắc lịch">
+          <DetailLine icon={<BellOutlined />} label="Nhắc lịch">
             {reminderLines(event.reminders, event.all_day).map((line) => (
               <span key={line} className="detail-row">
                 {line}
               </span>
             ))}
-          </Line>
+          </DetailLine>
           {event.place && (
-            <Line icon={<EnvironmentOutlined />} label="Địa điểm">
+            <DetailLine icon={<EnvironmentOutlined />} label="Địa điểm">
               {event.place}
-            </Line>
+            </DetailLine>
           )}
           {event.note && (
-            <Line icon={<FileTextOutlined />} label="Ghi chú">
+            <DetailLine icon={<FileTextOutlined />} label="Ghi chú">
               <span className="detail-note">{event.note}</span>
-            </Line>
+            </DetailLine>
           )}
           {files && files.length > 0 && (
             <div className="detail-files">

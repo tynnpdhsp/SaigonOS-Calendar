@@ -86,6 +86,25 @@ test("sample files belong to one event each and the sample banner is another fre
   }
 });
 
+test("the sample has late, today, coming, later, undated, done and repeating tasks, whatever the day the command runs", () => {
+  for (const today of DAYS) {
+    for (const calendar of buildPlan(today).calendars) {
+      const tasks = calendar.tasks;
+      const open = tasks.filter((task) => task.done.length === 0);
+      const label = `${today} ${calendar.account.username}`;
+      assert.ok(open.some((task) => task.due !== null && task.due < today), `${label} late`);
+      assert.ok(open.some((task) => task.due !== null && task.due > today && task.due <= addDays(today, 7)), `${label} coming`);
+      assert.ok(open.some((task) => task.due === null), `${label} undated`);
+      assert.ok(tasks.some((task) => !task.repeat && task.done.length === 1 && task.done[0] === task.due && task.due! < today), `${label} done`);
+      assert.ok(tasks.some((task) => task.repeat?.kind === "week" && task.done.length >= 1 && task.done.every((day) => day < today)), `${label} weekly`);
+      assert.deepEqual([...new Set(tasks.map((task) => task.category))].filter((name) => !calendar.categories.some(([category]) => category === name)), [], label);
+    }
+    const thuong = buildPlan(today).calendars[0]!.tasks;
+    assert.ok(thuong.some((task) => task.due === today && task.time !== null) && thuong.some((task) => task.due === today && task.time === null), `${today} today`);
+    assert.ok(thuong.some((task) => task.due !== null && task.due > addDays(today, 7)), `${today} later`);
+  }
+});
+
 test("the sample is written for each account, again on a second run, and nobody sees the other's calendar", async () => {
   const plan = buildPlan("2026-12-13");
   const ids = new Map(ACCOUNTS.map((account) => [account.username, `sub-${account.username}`]));
@@ -125,4 +144,19 @@ test("the sample is written for each account, again on a second run, and nobody 
   assert.equal(fullMoon!.starts, "2026-12-23 18:00");
   assert.deepEqual(await db.as(caller("nthuong"), "SELECT morning_at::text, week_start FROM settings"), [{ morning_at: "06:30:00", week_start: 1 }]);
   assert.deepEqual(await db.as(caller("pmquang"), "SELECT morning_at, week_start FROM settings"), [{ morning_at: null, week_start: 7 }]);
+  for (const calendar of plan.calendars) {
+    const [counts] = await db.as(
+      caller(calendar.account.username),
+      "SELECT (SELECT count(*)::int FROM tasks) AS tasks, (SELECT count(*)::int FROM task_completions WHERE done_at < now()) AS done",
+    );
+    assert.deepEqual(counts, { tasks: calendar.tasks.length, done: calendar.tasks.reduce((sum, task) => sum + task.done.length, 0) });
+  }
+  assert.deepEqual(
+    await db.as(caller("nthuong"), "SELECT title, due_date::text AS due FROM tasks WHERE repeat IS NOT NULL ORDER BY title"),
+    [
+      { title: "Gửi lịch công tác tuần", due: "2026-12-18" },
+      { title: "Nộp báo cáo tháng", due: "2026-12-25" },
+    ],
+  );
+  assert.deepEqual(await db.as(caller("pmquang"), "SELECT title FROM tasks WHERE title LIKE 'Gửi lịch%'"), []);
 });

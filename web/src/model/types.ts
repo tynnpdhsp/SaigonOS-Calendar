@@ -38,6 +38,35 @@ export interface CalendarEvent {
 
 export type EventInput = Omit<CalendarEvent, "id" | "repeat_last" | "series_id" | "replaces">;
 
+export interface Task {
+  id: number;
+  category_id: number;
+  title: string;
+  due_date: string | null;
+  due_time: string | null;
+  note: string | null;
+  reminders: number[];
+  repeat: Repeat | null;
+  repeat_every: number;
+  repeat_weekdays: number[] | null;
+  repeat_count: number | null;
+  repeat_until: string | null;
+  repeat_start: string | null;
+  repeat_last: string | null;
+  done_at: string | null;
+}
+
+export type TaskInput = Omit<Task, "id" | "repeat_start" | "repeat_last" | "done_at"> & { repeat_start?: string };
+
+export interface Completion {
+  id: number;
+  task_id: number;
+  due_date: string | null;
+  due_time: string | null;
+  done_at: string;
+  task: Task;
+}
+
 export interface Attachment {
   file_id: string;
   name: string;

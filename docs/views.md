@@ -1,14 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Các kiểu xem
 
-Trang Xem lịch có bốn kiểu xem: Tháng, Tuần, Ngày và Sắp tới. Nút chọn kiểu xem nằm trên thanh công cụ của trang. Trình duyệt nhớ kiểu xem đã chọn, nên lần mở sau ứng dụng hiện lại kiểu xem đó.
+Trang Xem lịch có bốn kiểu xem: Tháng, Tuần, Ngày và Sắp tới. Nút chọn kiểu xem nằm trên thanh công cụ của trang. Trình duyệt nhớ kiểu xem đã chọn, nên lần mở sau ứng dụng hiện lại kiểu xem đó. Việc cần làm có hạn hiện ở ngày hạn trên cả bốn kiểu xem, như ở trang [Việc cần làm](tasks.md#trên-lịch).
 
 | Kiểu xem | Địa chỉ | Nội dung |
 |---|---|---|
 | Tháng | `/apps/calendar/?month=2026-12` | Lịch tháng có ảnh bìa và màu theo mùa |
 | Tuần | `/apps/calendar/week?date=2026-12-14` | Bảy ngày của tuần chứa ngày `date`, bắt đầu từ ngày đầu tuần chọn ở trang Cài đặt |
 | Ngày | `/apps/calendar/day?date=2026-12-14` | Ngày `date` |
-| Sắp tới | `/apps/calendar/upcoming` | Các ngày có sự kiện hoặc ngày lễ trong 30 ngày, kể cả hôm nay |
+| Sắp tới | `/apps/calendar/upcoming` | Các ngày có sự kiện, việc hoặc ngày lễ trong 30 ngày, kể cả hôm nay |
 
 ## Lịch tuần và lịch ngày
 

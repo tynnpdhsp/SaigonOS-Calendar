@@ -3,7 +3,7 @@
 
 Ứng dụng chạy tại địa chỉ `/apps/calendar/` của hệ thống. Mỗi người chỉ thấy lịch của chính mình. Menu bên trái chỉ hiện các trang của những vai trò mà tài khoản được cấp.
 
-Mỗi trang hướng dẫn dưới đây gồm các bước làm trên ảnh màn hình có đánh số. Số trên ảnh khớp với số của từng bước. Ảnh được chụp trên [dữ liệu mẫu](../sample-data.md) ngày 14/12/2026.
+Mỗi trang hướng dẫn dưới đây gồm các bước làm trên ảnh màn hình có đánh số. Số trên ảnh khớp với số của từng bước. Ảnh được chụp trên [dữ liệu mẫu](../sample-data.md) ngày 14/12/2026 và ngày 15/12/2026.
 
 | Vai trò | Role | Trang hướng dẫn |
 |---|---|---|
@@ -18,17 +18,17 @@ Mỗi trang hướng dẫn dưới đây gồm các bước làm trên ảnh mà
 
 ## Giao diện chung
 
-- Thanh trên ghi thứ, ngày dương và ngày âm của hôm nay. Ô Tìm sự kiện mở trang kết quả tìm kiếm.
-- Nút Trợ lý mở khung hỏi lịch bằng trợ lý AI. Nút chỉ hiện khi quản trị viên đã bật trợ lý và hệ thống đã có khóa của dịch vụ AI.
-- Chuông ghi số thông báo chưa đọc, gồm lời nhắc lịch và tin buổi sáng. Bấm vào một thông báo để mở ngày đó trên lịch.
+- Thanh trên ghi thứ, ngày dương và ngày âm của hôm nay. Ô Tìm sự kiện, việc mở trang kết quả tìm kiếm.
+- Nút Trợ lý mở khung hỏi về lịch và công việc bằng trợ lý AI. Nút chỉ hiện khi quản trị viên đã bật trợ lý và hệ thống đã có khóa của dịch vụ AI.
+- Chuông ghi số thông báo chưa đọc, gồm lời nhắc lịch, lời nhắc hạn của việc và tin buổi sáng. Bấm vào một thông báo để mở ngày đó trên lịch, hoặc mở việc đó ở trang Việc cần làm.
 
 ### Trên điện thoại
 
 ![Lịch tháng trên điện thoại](images/phone.png)
 
 1. Bấm nút này để mở menu.
-2. Bấm một ngày để chọn ngày đó. Ngày có sự kiện có chấm màu theo danh mục, ngày lễ có chấm rỗng.
-3. Các sự kiện của ngày đang chọn hiện dưới lịch. Bấm một sự kiện để xem chi tiết, bấm Thêm sự kiện để thêm vào ngày này.
+2. Bấm một ngày để chọn ngày đó. Ngày có sự kiện có chấm tròn màu theo danh mục, ngày có việc có chấm vuông, ngày lễ có chấm rỗng.
+3. Các sự kiện và việc của ngày đang chọn hiện dưới lịch. Bấm một dòng để xem chi tiết, bấm Thêm sự kiện hoặc Thêm việc để thêm vào ngày này.
 
 ## Lỗi chung
 

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { AppstoreOutlined, CalendarOutlined, RobotOutlined, ScheduleOutlined, SearchOutlined, SettingOutlined } from "@ant-design/icons";
+import { AppstoreOutlined, CalendarOutlined, CheckSquareOutlined, RobotOutlined, ScheduleOutlined, SearchOutlined, SettingOutlined } from "@ant-design/icons";
 import type { ComponentType, ReactNode } from "react";
 import { AgentPage } from "../pages/AgentPage";
 import { Catalogs } from "../pages/Catalogs";
 import { DaysOff } from "../pages/DaysOff";
 import { MonthPage } from "../pages/MonthPage";
 import { SearchPage } from "../pages/SearchPage";
+import { TasksPage } from "../pages/TasksPage";
 import { TimelinePage } from "../pages/TimelinePage";
 import { UpcomingPage } from "../pages/UpcomingPage";
 import { Settings } from "../pages/Settings";
@@ -33,9 +34,10 @@ const ROUTES: Route[] = [
   { path: "week", label: "Lịch tuần", icon: <CalendarOutlined />, group: "Lịch của tôi", page: TimelinePage, hidden: true, menu: "" },
   { path: "day", label: "Lịch ngày", icon: <CalendarOutlined />, group: "Lịch của tôi", page: TimelinePage, hidden: true, menu: "" },
   { path: "upcoming", label: "Sắp tới", icon: <CalendarOutlined />, group: "Lịch của tôi", page: UpcomingPage, hidden: true, menu: "" },
+  { path: "tasks", label: "Việc cần làm", icon: <CheckSquareOutlined />, group: "Lịch của tôi", page: TasksPage },
   { path: "catalogs", label: "Danh mục", icon: <AppstoreOutlined />, group: "Lịch của tôi", page: Catalogs },
   { path: "settings", label: "Cài đặt", icon: <SettingOutlined />, group: "Lịch của tôi", page: Settings },
-  { path: "search", label: "Tìm sự kiện", icon: <SearchOutlined />, group: "Lịch của tôi", page: SearchPage, hidden: true },
+  { path: "search", label: "Tìm kiếm", icon: <SearchOutlined />, group: "Lịch của tôi", page: SearchPage, hidden: true },
   { path: "days-off", label: "Lịch nghỉ lễ, tết", icon: <ScheduleOutlined />, group: "Quản trị", page: DaysOff, admin: true },
   { path: "agent", label: "Trợ lý AI", icon: <RobotOutlined />, group: "Quản trị", page: AgentPage, admin: true },
 ];

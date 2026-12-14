@@ -146,8 +146,8 @@ function summary(plan: Plan, passwords: Map<string, string>): string {
   const [user, admin] = plan.calendars;
   return [
     `Đã tạo dữ liệu mẫu theo ngày ${shortDate(plan.today)}.`,
-    `- Tài khoản ${user!.account.username} có ${user!.categories.length} danh mục, ${user!.places.length} địa điểm thường dùng, ${user!.events.length} sự kiện từ tháng ${plan.months[0]} đến tháng ${plan.months[2]} và ghi chú cho ${user!.notes.length} tháng.`,
-    `- Tài khoản ${admin!.account.username} là quản trị viên, có ${admin!.events.length} sự kiện và ghi chú cho tháng ${plan.months[1]}.`,
+    `- Tài khoản ${user!.account.username} có ${user!.categories.length} danh mục, ${user!.places.length} địa điểm thường dùng, ${user!.events.length} sự kiện từ tháng ${plan.months[0]} đến tháng ${plan.months[2]}, ${user!.tasks.length} việc cần làm và ghi chú cho ${user!.notes.length} tháng.`,
+    `- Tài khoản ${admin!.account.username} là quản trị viên, có ${admin!.events.length} sự kiện, ${admin!.tasks.length} việc cần làm và ghi chú cho tháng ${plan.months[1]}.`,
     "",
     `Các trường hợp có trong lịch tháng ${plan.months[1]} của tài khoản ${user!.account.username}:`,
     ...plan.cases.map((item) => `- ${item}`),

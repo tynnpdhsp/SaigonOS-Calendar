@@ -1,18 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
-import { PlusOutlined, RetweetOutlined } from "@ant-design/icons";
+import { BorderOutlined, CheckSquareOutlined, PlusOutlined, RetweetOutlined } from "@ant-design/icons";
 import { Button } from "antd";
 import type { CalendarEvent, Holiday } from "../model/types";
 import { longDate } from "../utils/dates.ts";
 import { type DayItem, itemsOn, timeText } from "../utils/items.ts";
 import { lunarLong, lunarOf } from "../utils/lunarText.ts";
 import { repeatLabel } from "../utils/repeat.ts";
+import { doneText, isLate, type TaskMark } from "../utils/tasks.ts";
+import { NBSP } from "../utils/text.ts";
 
 interface Props {
   day: string;
   items: DayItem[];
   colors: Map<number, string>;
   onAdd?: (day: string) => void;
+  onAddTask?: (day: string) => void;
   onOpen: (event: CalendarEvent) => void;
+  onOpenTask?: (mark: TaskMark) => void;
 }
 
 function kindText(holiday: Holiday): string {
@@ -28,10 +32,17 @@ function kindText(holiday: Holiday): string {
   return names[holiday.kind] ?? "";
 }
 
-export function DayDetails({ day, items, colors, onAdd, onOpen }: Props) {
+function taskState(mark: TaskMark, late: boolean): string {
+  if (mark.done) {
+    return `Đã xong lúc ${doneText(mark.done.at)}`;
+  }
+  return late ? `Việc trễ${NBSP}hạn` : `Việc cần${NBSP}làm`;
+}
+
+export function DayDetails({ day, items, colors, onAdd, onAddTask, onOpen, onOpenTask }: Props) {
   const found = itemsOn(items, day);
   const holidays = found.flatMap((entry) => (entry.holiday ? [entry.holiday] : []));
-  const events = found.flatMap((entry) => (entry.event ? [entry.event] : []));
+  const lines = found.filter((entry) => entry.event || entry.task);
   return (
     <div className="day-details">
       <div className="day-title">
@@ -48,34 +59,65 @@ export function DayDetails({ day, items, colors, onAdd, onOpen }: Props) {
           ))}
         </ul>
       )}
-      {events.length > 0 ? (
+      {lines.length > 0 && (
         <ul className="day-events">
-          {events.map((event) => (
-            <li key={`${event.id}@${event.starts_at}`}>
-              <button type="button" onClick={() => onOpen(event)}>
-                <span className="when" style={{ color: colors.get(event.category_id) ?? "#475569" }}>
-                  {timeText(event, day)}
-                </span>
-                <span className="what">
-                  <span className="name">{event.title}</span>
-                  {event.place && <span className="where">{event.place}</span>}
-                  {event.repeat && (
-                    <span className="repeats">
-                      <RetweetOutlined aria-hidden="true" /> {repeatLabel(event)}
+          {lines.map((entry) => {
+            if (entry.task) {
+              const mark = entry.task;
+              const late = !mark.done && isLate(mark.due, mark.time);
+              return (
+                <li key={mark.key} className={mark.done ? "day-task done" : late ? "day-task late" : "day-task"}>
+                  <button type="button" onClick={() => onOpenTask?.(mark)}>
+                    <span className="when" style={late ? undefined : { color: colors.get(mark.task.category_id) ?? "#475569" }}>
+                      <span className="task-box" aria-hidden="true">
+                        {mark.done ? <CheckSquareOutlined /> : <BorderOutlined />}
+                      </span>
+                      {mark.time}
                     </span>
-                  )}
-                </span>
-              </button>
-            </li>
-          ))}
+                    <span className="what">
+                      <span className="name">{mark.task.title}</span>
+                      <span className="where">{taskState(mark, late)}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            }
+            const event = entry.event!;
+            return (
+              <li key={`${event.id}@${event.starts_at}`}>
+                <button type="button" onClick={() => onOpen(event)}>
+                  <span className="when" style={{ color: colors.get(event.category_id) ?? "#475569" }}>
+                    {timeText(event, day)}
+                  </span>
+                  <span className="what">
+                    <span className="name">{event.title}</span>
+                    {event.place && <span className="where">{event.place}</span>}
+                    {event.repeat && (
+                      <span className="repeats">
+                        <RetweetOutlined aria-hidden="true" /> {repeatLabel(event)}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
-      ) : (
-        <p className="day-empty">Chưa có sự kiện.</p>
       )}
-      {onAdd && (
-        <Button icon={<PlusOutlined />} onClick={() => onAdd(day)}>
-          Thêm sự kiện
-        </Button>
+      {lines.length === 0 && <p className="day-empty">Chưa có sự kiện hay việc nào.</p>}
+      {(onAdd || onAddTask) && (
+        <div className="day-actions">
+          {onAdd && (
+            <Button icon={<PlusOutlined />} onClick={() => onAdd(day)}>
+              Thêm sự kiện
+            </Button>
+          )}
+          {onAddTask && (
+            <Button icon={<PlusOutlined />} onClick={() => onAddTask(day)}>
+              Thêm việc
+            </Button>
+          )}
+        </div>
       )}
     </div>
   );
