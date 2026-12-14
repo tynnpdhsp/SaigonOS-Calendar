@@ -5,7 +5,7 @@ Lệnh `npm run sample-data` tạo hai tài khoản Keycloak mẫu và lịch c�
 
 ## Chạy lệnh
 
-Lệnh chạy trên máy chủ đang chạy SaigonOS, sau khi đã cài đặt ứng dụng bằng `saigonos apply`. Máy cần Node.js 24 trở lên, quyền chạy `docker compose` và gọi được Keycloak ở cổng `SAIGONOS_KEYCLOAK_PORT` trong file `.env`. Lệnh được chạy trong thư mục của ứng dụng, sau khi cài thư viện bằng `npm ci`:
+Lệnh chạy trên máy chủ đang chạy SaigonOS, sau khi đã cài đặt ứng dụng bằng `saigonos apply`. Máy cần Node.js 24 trở lên, quyền chạy `docker compose`, gọi được Keycloak ở cổng `SAIGONOS_KEYCLOAK_PORT` và mở được địa chỉ `SAIGONOS_URL` trong file `.env`. Lệnh được chạy trong thư mục của ứng dụng, sau khi cài thư viện bằng `npm ci`:
 
 ```bash
 npm ci
@@ -19,9 +19,9 @@ npm run sample-data
 
 Lệnh dừng và không thay đổi gì khi ứng dụng chưa được cài đặt, hoặc khi Keycloak đã có tài khoản `nthuong` hay `pmquang` không do lệnh này tạo. Tài khoản do lệnh tạo có email dạng `<tên đăng nhập>@example.com`.
 
-Lệnh tạo hai tài khoản, đặt mật khẩu rồi ghi lịch của từng tài khoản trong một transaction. Khi ghi lịch lỗi, lệnh xóa các tài khoản vừa tạo. Khi chạy xong, lệnh in tóm tắt, các trường hợp có trong dữ liệu và bảng tài khoản. Mật khẩu được sinh ngẫu nhiên và chỉ hiện một lần trong bảng này.
+Lệnh tạo hai tài khoản, đặt mật khẩu rồi ghi lịch của từng tài khoản trong một transaction. Khi ghi lịch lỗi, lệnh xóa các tài khoản vừa tạo. Sau đó, lệnh đăng nhập bằng tài khoản `nthuong` để tải file đính kèm và ảnh bìa mẫu lên kho file của SaigonOS. Khi tải file lỗi, lịch vẫn được giữ, lệnh in lỗi và chạy lại được. Khi chạy xong, lệnh in tóm tắt, các trường hợp có trong dữ liệu và bảng tài khoản. Mật khẩu được sinh ngẫu nhiên và chỉ hiện một lần trong bảng này.
 
-Chạy lại lệnh thì mật khẩu được đặt lại, lịch của hai tài khoản được xóa và tạo lại theo ngày chạy mới. Lịch của các tài khoản khác giữ nguyên.
+Chạy lại lệnh thì mật khẩu được đặt lại, lịch của hai tài khoản được xóa và tạo lại theo ngày chạy mới. Lịch của các tài khoản khác giữ nguyên. File mẫu của lần chạy trước vẫn nằm trong kho file, vì SaigonOS chưa có lệnh xóa file.
 
 ## Tài khoản
 
@@ -48,6 +48,8 @@ Lịch của tháng chạy lệnh có các trường hợp sau:
 - Chuỗi "Họp giao ban tuần" lặp mỗi thứ Hai lúc 07:30. Lần vào thứ Hai đầu tiên từ ngày 8 đã bị xóa. Lần vào thứ Hai đầu tiên từ ngày 19 được sửa riêng, dời sang 14:00 thứ Ba.
 - "Thắp hương ngày rằm" lặp ngày 15 âm lịch hằng tháng. "Giỗ ông nội" ngày 24 lặp hằng năm theo âm lịch.
 - "Hạn nộp báo cáo tháng" lặp ngày 25 hằng tháng, "Sinh nhật mẹ" lặp hằng năm, "Lớp kỹ năng mềm" lặp mỗi thứ Tư từ đầu tháng và dừng sau 6 lần.
+- Sự kiện "Làm việc với Sở Tài chính" ngày 10 có hai [file đính kèm](attachments.md) là file văn bản và file CSV. Sự kiện "Họp phụ huynh" của tháng sau có giấy mời đính kèm.
+- Lịch tháng dùng [ảnh bìa riêng](banners.md#ảnh-bìa-riêng) là ảnh biển của tháng 7. Khi chạy lệnh trong tháng 7, ảnh bìa riêng là ảnh hoa sen của tháng 6.
 
 ## Lịch của tài khoản pmquang
 
