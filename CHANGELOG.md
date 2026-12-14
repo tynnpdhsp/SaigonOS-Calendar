@@ -7,15 +7,26 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 
 ## [Chưa phát hành]
 
+## [1.0.0] - 2026-12-14
+
 ### Thêm
 
 - Xuất lịch ra file .ics theo RFC 5545 ở trang Cài đặt, chọn được các danh mục cần xuất. File mở được bằng Google Calendar, Outlook và các ứng dụng lịch khác. Mỗi lần của sự kiện lặp theo âm lịch được xuất thành một sự kiện riêng, lặp hằng năm thì trong 10 năm tới, lặp hằng tháng thì trong 2 năm tới.
 - Nhập lịch từ file .ics kiểu Google Calendar, Outlook hoặc file do ứng dụng xuất ra. Bản xem trước cho biết số sự kiện, danh mục nhận sự kiện, các sự kiện không nhập được kèm lý do. Sự kiện nhập giữ UID của file nên nhập lại không tạo bản trùng. Cột `uid` của bảng `events` và hàm `import_events` lưu UID và nhập sự kiện.
 - Nút In ở lịch tháng in tháng đang xem ra một trang A4 ngang.
 - Trang tài liệu Nhập, xuất lịch và In lịch tháng.
+- File lịch mẫu `scripts/sample/files/lich-google.ics` cùng định dạng file xuất từ Google Calendar, để thử nhập lịch.
+- Hướng dẫn sử dụng cho người dùng và quản trị viên, kèm ảnh màn hình có đánh số theo từng bước. README có ảnh lịch tháng.
+- ROADMAP.md ghi các việc dự kiến làm sau.
+
+### Thay đổi
+
+- Tài khoản mẫu `pmquang` có lịch của một người quản lý với 28 sự kiện, gồm các chuỗi lặp, sự kiện nhiều ngày và sự kiện chưa rõ giờ.
+- DEPENDENCIES.md ghi thêm kết quả rà giấy phép của thư viện được đóng gói, phông chữ, ảnh chụp màn hình, file mẫu và danh mục ngày lễ.
 
 ### Sửa lỗi
 
+- Tên tài khoản ở thanh trên, tên sự kiện ở lịch tuần, các bảng và thời gian của sự kiện không còn để một chữ rơi xuống dòng khi cửa sổ hẹp. Khi thanh trên chật, ô tìm kiếm co lại rồi dòng ngày âm lịch được ẩn.
 - Giờ Việt Nam được tính là UTC+7 cho mọi năm. Trước đây cơ sở dữ liệu dùng múi giờ `Asia/Ho_Chi_Minh`, có giờ +08 trước ngày 13/6/1975. Vì vậy không lưu được sự kiện cả ngày trước ngày này, ví dụ sinh nhật lặp hằng năm tính từ năm sinh, và giờ của chuỗi lặp bắt đầu trước ngày này lệch 1 giờ.
 
 ## [0.5.0] - 2026-12-14
@@ -108,7 +119,8 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 - Lệnh `npm run sample-data` tạo hai tài khoản mẫu, một người dùng và một quản trị viên, cùng lịch của họ trong tháng trước, tháng này và tháng sau. Lịch của tháng này có đủ các trường hợp của lịch tháng. Chạy lại lệnh thì lịch được tạo lại theo ngày chạy mới.
 - Row-Level Security (RLS) cho mỗi người chỉ xem, sửa và xóa được danh mục, địa điểm, sự kiện và ghi chú của mình, kể cả khi gọi thẳng API. Các bảng này không ghi audit log, vì chỉ chủ sở hữu thay đổi được dữ liệu và dữ liệu đã xóa không được giữ lại.
 
-[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v0.5.0...HEAD
+[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v1.0.0
 [0.5.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.5.0
 [0.4.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.4.0
 [0.3.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.3.0
