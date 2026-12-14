@@ -53,6 +53,8 @@ Các tài khoản và các trường hợp có trong dữ liệu được trình
 - [Ngày lễ và lịch nghỉ](docs/holidays.md): danh mục ngày lễ kèm căn cứ, lịch nghỉ năm 2026 và năm 2027, cách quản trị viên nhập lịch nghỉ.
 - [Sự kiện lặp lại](docs/recurrence.md): các kiểu lặp, sửa hoặc xóa riêng một lần của chuỗi, gọi qua API.
 - [Nhắc lịch](docs/reminders.md): mốc nhắc, kênh nhận, tin buổi sáng và cách Operaton gửi lời nhắc.
+- [Các kiểu xem](docs/views.md): lịch tháng, tuần, ngày, danh sách sắp tới, sự kiện chưa rõ giờ, kéo thả và lọc theo danh mục.
+- [Tìm kiếm](docs/search.md): tìm sự kiện không cần gõ dấu, cách gõ và cách gọi qua API.
 - [Dữ liệu mẫu](docs/sample-data.md): lệnh tạo dữ liệu mẫu, các tài khoản và các trường hợp có trong dữ liệu.
 - [Phát hành phiên bản mới](docs/release.md): các bước phát hành dành cho maintainer.
 - [CHANGELOG.md](CHANGELOG.md): các thay đổi của từng phiên bản.

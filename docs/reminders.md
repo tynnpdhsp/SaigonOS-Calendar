@@ -9,6 +9,7 @@ Mỗi sự kiện có tối đa 5 mốc nhắc, lưu trong cột `reminders` dư
 
 - Sự kiện có giờ nhắc trước từ 0 phút tới 1 tuần, tức từ 0 đến 10080 phút. Giá trị 0 là nhắc lúc bắt đầu.
 - Sự kiện cả ngày nhắc vào một giờ của ngày đó hoặc của vài ngày trước. Giá trị bằng số ngày trước nhân với 1440, trừ đi số phút của giờ nhắc tính từ 0 giờ. Ví dụ, -420 là 07:00 cùng ngày, còn 420 là 17:00 ngày hôm trước.
+- Sự kiện chưa rõ giờ nhắc như sự kiện cả ngày. Lời nhắc ghi "chưa rõ giờ" thay cho giờ, như ở trang [Các kiểu xem](views.md#sự-kiện-chưa-rõ-giờ).
 
 Mỗi danh mục có mốc nhắc mặc định cho sự kiện có giờ ở cột `reminders` và cho sự kiện cả ngày ở cột `all_day_reminders`. Khi thêm sự kiện, giao diện lấy sẵn mốc nhắc của danh mục, rồi người dùng sửa được cho từng sự kiện. Các danh mục có sẵn nhắc trước 15 phút, riêng danh mục Ghi chú không nhắc.
 
@@ -30,7 +31,7 @@ Hôm nay, thứ Hai, 14/12/2026: 08:00–09:30.
 
 ## Tin buổi sáng
 
-Người dùng chọn giờ nhận tin ở trang Cài đặt. Tin gồm thứ, ngày dương, ngày âm, ngày lễ và các sự kiện trong ngày, kể cả các lần của sự kiện lặp lại. Ngày không có sự kiện vẫn có tin. Tin dài quá 2000 ký tự thì được cắt bớt và ghi số sự kiện còn lại.
+Người dùng chọn giờ nhận tin ở trang Cài đặt. Tin gồm thứ, ngày dương, ngày âm, ngày lễ và các sự kiện trong ngày, kể cả các lần của sự kiện lặp lại. Sự kiện chưa rõ giờ đứng sau các sự kiện cả ngày và trước các sự kiện có giờ trong ngày. Ngày không có sự kiện vẫn có tin. Tin dài quá 2000 ký tự thì được cắt bớt và ghi số sự kiện còn lại.
 
 ## Cách gửi
 
