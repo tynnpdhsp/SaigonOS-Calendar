@@ -2,11 +2,8 @@
 import type { Completion, Task, TaskInput } from "../model/types";
 import { ApiError, get, patch, post, remove, rpc } from "./api";
 
-const TASK_FIELDS = [
-  "id,category_id,title,due_date,due_time,note,reminders",
-  "repeat,repeat_every,repeat_weekdays,repeat_count,repeat_until,repeat_start,repeat_last,done_at",
-].join(",");
-const COMPLETION_FIELDS = `id,task_id,due_date,due_time,done_at,task:tasks(${TASK_FIELDS})`;
+const TASK_FIELDS = "*";
+const COMPLETION_FIELDS = "*,task:tasks(*)";
 const GONE = "Không tìm thấy việc. Có thể việc đã bị xóa ở nơi khác.";
 
 function only<T>(rows: T[]): T {
