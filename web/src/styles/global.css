@@ -406,6 +406,60 @@ body {
   font-weight: 600;
 }
 
+.top-search {
+  width: 300px;
+}
+
+.page-tools.search-tools {
+  flex-wrap: nowrap;
+}
+
+.search-box {
+  flex: 0 1 440px;
+  min-width: 0;
+}
+
+.found-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.found-count {
+  margin: 0;
+  color: #475569;
+}
+
+.found-stack {
+  gap: 2px;
+}
+
+.found-title {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0f172a;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.found-title:hover,
+.found-title:focus-visible {
+  color: #065f46;
+  text-decoration: underline;
+}
+
+.found-repeat {
+  margin-right: 6px;
+  color: #475569;
+}
+
+.ant-table-row.clickable {
+  cursor: pointer;
+}
+
 .category-filter {
   display: flex;
   flex-direction: column;

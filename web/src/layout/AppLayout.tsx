@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { CloseOutlined, MenuOutlined } from "@ant-design/icons";
-import { Button, Grid, Layout, Menu, type MenuProps } from "antd";
+import { CloseOutlined, MenuOutlined, SearchOutlined } from "@ant-design/icons";
+import { Button, Grid, Input, Layout, Menu, type MenuProps } from "antd";
 import { type ReactNode, useEffect, useState } from "react";
 import { BASE, type Route } from "../app/routes";
 import { longDate, todayKey } from "../utils/dates.ts";
@@ -15,7 +15,8 @@ interface Props {
   children: ReactNode;
 }
 
-function menuItems(routes: Route[]): MenuProps["items"] {
+function menuItems(all: Route[]): MenuProps["items"] {
+  const routes = all.filter((route) => !route.hidden);
   const groups = [...new Set(routes.map((route) => route.group))];
   return groups.map((group) => ({
     type: "group" as const,
@@ -78,6 +79,18 @@ export function AppLayout({ routes, active, go, children }: Props) {
             <span className="today-lunar">{lunarLong(lunarOf(today))} âm lịch</span>
           </span>
           <span className="spacer" />
+          {active !== "search" &&
+            (narrow ? (
+              <Button type="text" size="large" icon={<SearchOutlined />} onClick={() => open("search")} aria-label="Tìm sự kiện" />
+            ) : (
+              <Input.Search
+                className="top-search"
+                placeholder="Tìm sự kiện"
+                allowClear
+                maxLength={200}
+                onSearch={(value) => value.trim() && open(`search?q=${encodeURIComponent(value.trim())}`)}
+              />
+            ))}
           <NotificationBell go={open} />
           <AccountMenu />
         </Layout.Header>
