@@ -75,8 +75,8 @@ async function exported(caller: Caller): Promise<string> {
 test("the Google Calendar and Outlook sample files import without any error", async () => {
   const mine = await categories(AN);
   const fallback = mine.find((category) => category.name === "Ghi chú")!.id;
-  for (const name of ["google", "outlook"]) {
-    const file = readCalendar(readFileSync(new URL(`files/${name}.ics`, import.meta.url)));
+  for (const name of ["files/google.ics", "files/outlook.ics", "../scripts/sample/files/lich-google.ics"]) {
+    const file = readCalendar(readFileSync(new URL(name, import.meta.url)));
     const result = await load(AN, importRows(file.events, mine, fallback));
     assert.deepEqual(result, { added: file.events.length, existing: 0, failed: [] }, name);
   }
