@@ -16,6 +16,9 @@
   "database": "database",
   "processes": "processes",
   "ui": "ui",
+  "search": [
+    { "table": "events", "columns": ["title", "place", "note"] }
+  ],
   "access": [
     {
       "roles": ["calendar.nguoi-dung", "calendar.quan-tri"]
