@@ -35,3 +35,22 @@ export function seriesText(event: CalendarEvent): string {
   }
   return repeatLabel(event);
 }
+
+function hoursText(event: CalendarEvent): string {
+  if (event.time_unknown) {
+    return "chưa rõ giờ";
+  }
+  if (event.all_day) {
+    const first = vnDay(event.starts_at);
+    const last = lastDay(event.ends_at);
+    return first === last ? "cả ngày" : `cả ngày, đến hết ngày${NBSP}${shortDate(last)}`;
+  }
+  return `${vnTime(event.starts_at)}–${vnTime(event.ends_at)}`;
+}
+
+export function foundTime(event: CalendarEvent): string[] {
+  if (!event.repeat) {
+    return [whenText(event)];
+  }
+  return [seriesText(event), `Từ ngày${NBSP}${shortDate(vnDay(event.starts_at))}, ${hoursText(event)}`];
+}
