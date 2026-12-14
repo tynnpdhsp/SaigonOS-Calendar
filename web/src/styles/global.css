@@ -1813,6 +1813,10 @@ button.tl-day-link:hover .tl-weekday {
   gap: 2px 6px;
 }
 
+.reminder-cell .detail-row {
+  white-space: normal;
+}
+
 .weekday-picks {
   display: flex;
   flex-wrap: wrap;

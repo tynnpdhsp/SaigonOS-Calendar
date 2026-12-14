@@ -206,7 +206,7 @@ export function Settings({ go }: PageProps) {
           <SettingRow title="Telegram" text={bot.text}>
             {bot.control}
           </SettingRow>
-          <SettingRow title="Tin buổi sáng" text="Mỗi sáng nhận lịch trong ngày, gồm ngày âm lịch, ngày lễ và các sự kiện.">
+          <SettingRow title="Tin buổi sáng" text="Mỗi sáng nhận lịch trong ngày, gồm ngày âm lịch, ngày lễ, các sự kiện, việc tới hạn và việc trễ hạn.">
             <Switch
               checked={morning !== undefined}
               onChange={(on) => void change({ morning_at: on ? MORNING : null })}

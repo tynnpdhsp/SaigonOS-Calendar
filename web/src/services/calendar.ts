@@ -103,10 +103,11 @@ export function places(): Promise<Place[]> {
 
 export interface CategoryUsage extends Category {
   events: { count: number }[];
+  tasks: { count: number }[];
 }
 
 export function categoryUsage(): Promise<CategoryUsage[]> {
-  return get<CategoryUsage[]>(`categories?select=${CATEGORY_FIELDS},events(count)&order=id`);
+  return get<CategoryUsage[]>(`categories?select=${CATEGORY_FIELDS},events(count),tasks(count)&order=id`);
 }
 
 export async function saveCategory(id: number | undefined, input: Omit<Category, "id">): Promise<void> {

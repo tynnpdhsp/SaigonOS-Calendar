@@ -37,7 +37,7 @@ const ROUTES: Route[] = [
   { path: "tasks", label: "Việc cần làm", icon: <CheckSquareOutlined />, group: "Lịch của tôi", page: TasksPage },
   { path: "catalogs", label: "Danh mục", icon: <AppstoreOutlined />, group: "Lịch của tôi", page: Catalogs },
   { path: "settings", label: "Cài đặt", icon: <SettingOutlined />, group: "Lịch của tôi", page: Settings },
-  { path: "search", label: "Tìm sự kiện", icon: <SearchOutlined />, group: "Lịch của tôi", page: SearchPage, hidden: true },
+  { path: "search", label: "Tìm kiếm", icon: <SearchOutlined />, group: "Lịch của tôi", page: SearchPage, hidden: true },
   { path: "days-off", label: "Lịch nghỉ lễ, tết", icon: <ScheduleOutlined />, group: "Quản trị", page: DaysOff, admin: true },
   { path: "agent", label: "Trợ lý AI", icon: <RobotOutlined />, group: "Quản trị", page: AgentPage, admin: true },
 ];
