@@ -18,7 +18,7 @@ interface Options {
 
 export interface EventDialogs {
   open: (event: CalendarEvent) => void;
-  add: (day: string) => void;
+  add: (day: string, minute?: number) => void;
   dialogs: ReactNode;
 }
 
@@ -106,5 +106,5 @@ export function useEventDialogs({ categories, places, weekStart, wholeSeries = f
       )}
     </>
   );
-  return { open: setViewing, add: (day) => setDraft({ day }), dialogs };
+  return { open: setViewing, add: (day, minute) => setDraft({ day, minute }), dialogs };
 }

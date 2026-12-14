@@ -11,6 +11,7 @@ import { ReminderPicker } from "./ReminderPicker";
 
 export interface Draft {
   day: string;
+  minute?: number;
   event?: CalendarEvent;
   mode?: "once" | "series";
 }
@@ -72,7 +73,7 @@ function timingOf(event: CalendarEvent): Timing {
   return event.time_unknown ? "unknown" : event.all_day ? "all_day" : "timed";
 }
 
-function initial({ day, event, mode }: Draft, categories: Category[]): Values {
+function initial({ day, minute, event, mode }: Draft, categories: Category[]): Values {
   const rule = {
     repeat: "none" as const,
     repeat_every: 1,
@@ -81,15 +82,17 @@ function initial({ day, event, mode }: Draft, categories: Category[]): Values {
     repeat_count: 10,
   };
   if (!event) {
+    const begins = dayjs(day).add(minute ?? 480, "minute");
+    const ends = begins.add(1, "hour");
     return {
       ...rule,
       title: "",
       category_id: categories[0]?.id,
       timing: "timed",
-      start_day: dayjs(day),
-      start_time: at(day, "08:00"),
-      end_day: dayjs(day),
-      end_time: at(day, "09:00"),
+      start_day: begins.startOf("day"),
+      start_time: begins,
+      end_day: ends.startOf("day"),
+      end_time: ends,
       reminders: defaults(categories[0], "timed"),
     };
   }

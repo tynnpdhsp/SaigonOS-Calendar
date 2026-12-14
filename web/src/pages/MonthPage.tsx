@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-import { CompressOutlined, ExpandOutlined, LeftOutlined, PlusOutlined, RightOutlined } from "@ant-design/icons";
+import { CompressOutlined, ExpandOutlined } from "@ant-design/icons";
 import { Button, DatePicker, Grid, Skeleton } from "antd";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import type { PageProps } from "../app/routes";
 import { BannerCredit } from "../components/BannerCredit";
-import { CategoryFilter } from "../components/CategoryFilter";
 import { DayDetails } from "../components/DayDetails";
 import { LoadError } from "../components/LoadError";
 import { MonthSheet } from "../components/MonthSheet";
 import { NoteForm } from "../components/NoteForm";
+import { ViewTools } from "../components/ViewTools";
 import { useEventDialogs } from "../hooks/useEventDialogs";
 import { useHiddenCategories } from "../hooks/useHiddenCategories";
 import { useLoad } from "../hooks/useLoad";
@@ -18,6 +18,7 @@ import { categories, holidaysBetween, monthNote, occurrencesBetween, places, set
 import { addDays, dayKey, parseDay, shiftMonth, todayKey } from "../utils/dates.ts";
 import { shown as visible } from "../utils/filter.ts";
 import { dayItems } from "../utils/items.ts";
+import { rememberView } from "../utils/view.ts";
 import { monthDays } from "../utils/month.ts";
 
 const FIRST_YEAR = 1900;
@@ -67,7 +68,7 @@ function fetchRange(year: number, month: number): [string, string] {
   return [firsts[0]!, lasts[1]!];
 }
 
-export function MonthPage(_: PageProps) {
+export function MonthPage({ go }: PageProps) {
   const screens = Grid.useBreakpoint();
   const compact = screens.md === false;
   const [focus] = useState(dayFromUrl);
@@ -100,6 +101,7 @@ export function MonthPage(_: PageProps) {
   const selected = picked && days.some((day) => day.key === picked) ? picked : today.startsWith(monthParam(shown)) ? today : dayKey(year, month, 1);
 
   useEffect(() => {
+    rememberView("");
     if (focus) {
       history.replaceState(null, "", `?month=${monthParam(shown)}`);
     }
@@ -145,31 +147,42 @@ export function MonthPage(_: PageProps) {
 
   return (
     <div className="month-page">
-      <div className="month-tools">
-        <Button icon={<LeftOutlined />} onClick={() => show(shiftMonth(year, month, -1))} aria-label="Tháng trước" />
-        <Button onClick={() => show(parseDay(today))}>Hôm nay</Button>
-        <Button icon={<RightOutlined />} onClick={() => show(shiftMonth(year, month, 1))} aria-label="Tháng sau" />
-        <DatePicker
-          picker="month"
-          value={dayjs(`${monthParam(shown)}-01`)}
-          format="[Tháng] M/YYYY"
-          allowClear={false}
-          inputReadOnly
-          disabledDate={(value) => value.year() < FIRST_YEAR || value.year() > LAST_YEAR}
-          onChange={(value) => value && show({ year: value.year(), month: value.month() + 1 })}
-          className="month-picker"
-        />
-        {data && <CategoryFilter categories={data.kinds} hidden={hidden} compact={compact} onChange={setHidden} />}
-        <span className="spacer" />
-        {!compact && (
-          <Button icon={zoom ? <CompressOutlined /> : <ExpandOutlined />} onClick={() => setZoomed(!zoom)}>
-            {zoom ? "Thu nhỏ" : "Phóng to"}
-          </Button>
-        )}
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => add(selected)} disabled={!data}>
-          Thêm sự kiện
-        </Button>
-      </div>
+      <ViewTools
+        view="month"
+        day={selected}
+        compact={compact}
+        go={go}
+        steps={{
+          back: "Tháng trước",
+          forward: "Tháng sau",
+          onBack: () => show(shiftMonth(year, month, -1)),
+          onToday: () => show(parseDay(today)),
+          onForward: () => show(shiftMonth(year, month, 1)),
+        }}
+        picker={
+          <DatePicker
+            picker="month"
+            value={dayjs(`${monthParam(shown)}-01`)}
+            format="[Tháng] M/YYYY"
+            allowClear={false}
+            inputReadOnly
+            disabledDate={(value) => value.year() < FIRST_YEAR || value.year() > LAST_YEAR}
+            onChange={(value) => value && show({ year: value.year(), month: value.month() + 1 })}
+            className="month-picker"
+          />
+        }
+        categories={data?.kinds}
+        hidden={hidden}
+        onHidden={setHidden}
+        extra={
+          !compact && (
+            <Button icon={zoom ? <CompressOutlined /> : <ExpandOutlined />} onClick={() => setZoomed(!zoom)}>
+              {zoom ? "Thu nhỏ" : "Phóng to"}
+            </Button>
+          )
+        }
+        onAdd={data ? () => add(selected) : undefined}
+      />
       {data ? (
         <MonthSheet
           year={year}
