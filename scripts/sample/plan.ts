@@ -35,6 +35,17 @@ export interface SampleEvent {
   timeUnknown: boolean;
 }
 
+export interface SampleTask {
+  category: string;
+  title: string;
+  due: string | null;
+  time: string | null;
+  note: string | null;
+  repeat: SampleRule | null;
+  reminders: number[];
+  done: string[];
+}
+
 export interface SampleMove {
   series: string;
   day: string;
@@ -71,6 +82,7 @@ export interface Calendar {
   skips: [string, string][];
   moves: SampleMove[];
   notes: [string, string][];
+  tasks: SampleTask[];
   settings: SampleSettings;
   attachments: SampleAttachment[];
   banner: SampleBanner | null;
@@ -127,6 +139,18 @@ function remind(event: SampleEvent, ...reminders: number[]): SampleEvent {
   return { ...event, reminders };
 }
 
+function job(category: string, title: string, due: string | null, time: string | null = null, extra: Partial<SampleTask> = {}): SampleTask {
+  return { category, title, due, time, note: null, repeat: null, reminders: [], done: [], ...extra };
+}
+
+function passed(first: string, today: string, next: (day: string) => string): string[] {
+  const days: string[] = [];
+  for (let day = first; day < today; day = next(day)) {
+    days.push(day);
+  }
+  return days;
+}
+
 function lunarDayFrom(start: string, lunarDay: number): string {
   for (let offset = 0; offset < 31; offset += 1) {
     const key = addDays(start, offset);
@@ -147,6 +171,8 @@ export function buildPlan(today: string): Plan {
   const last = addDays(after(1), -1);
   const meeting = (day: string) => remind(timed("Công việc", "Họp giao ban tuần", day, "07:30", "08:00", "Phòng họp tầng 3"), 15);
   const skipped = firstOn(on(8), [1]);
+  const weekly = firstOn(addDays(today, -21), [5]);
+  const monday = firstOn(addDays(today, -14), [1]);
   const moved = firstOn(on(19), [1]);
 
   const thuong: Calendar = {
@@ -189,7 +215,6 @@ export function buildPlan(today: string): Plan {
       unknown("Gia đình", "Đưa con đi tiêm phòng", on(19)),
       allDay("Gia đình", "Đám cưới em họ", on(20), on(21), "Nhà ngoại"),
       timed("Công việc", LONG_TITLE, on(22), "09:00", "11:30", "Hội trường A"),
-      remind(every(allDay("Ghi chú", "Hạn nộp báo cáo tháng", before(25), before(25)), "month"), allDayValue(1, 17 * 60)),
       allDay("Công việc", "Chuẩn bị báo cáo tổng kết", addDays(last, -1), after(2)),
       remind(timed("Công việc", "Gửi kế hoạch cho phòng Tổ chức", today, "10:00", "10:30"), 15),
       timed("Công việc", "Họp triển khai kế hoạch", after(4), "08:00", "11:00", "Phòng họp tầng 3"),
@@ -203,6 +228,31 @@ export function buildPlan(today: string): Plan {
         every(timed("Học tập", "Lớp kỹ năng mềm", firstOn(on(2), [3]), "18:00", "19:30", "Câu lạc bộ tiếng Anh"), "week", { weekdays: [3], count: 6 }),
         60,
       ),
+    ],
+    tasks: [
+      job("Công việc", "Nộp báo cáo kết quả tập huấn", addDays(today, -2)),
+      job("Công việc", "Gửi số liệu thống kê cho phòng Tổng hợp", today, "16:00", { reminders: [60] }),
+      job("Công việc", "Ký xác nhận bảng chấm công", today),
+      job("Công việc", "Nộp hồ sơ thi đua cuối năm", addDays(today, 3), "17:00", {
+        note: "Gồm báo cáo thành tích, bản đăng ký thi đua và ý kiến của phòng.",
+        reminders: [60, 1440],
+      }),
+      job("Gia đình", "Đóng học phí cho con", addDays(today, 5), null, { reminders: [allDayValue(1, 8 * 60)] }),
+      job("Cá nhân", "Gia hạn hộ chiếu", addDays(today, 40), null, { reminders: [allDayValue(7, 8 * 60)] }),
+      job("Học tập", "Đọc tài liệu bồi dưỡng kiến thức quốc phòng", null),
+      job("Công việc", "Sắp xếp lại tủ hồ sơ", null),
+      job("Công việc", "Gửi lịch công tác tuần", weekly, "16:00", {
+        reminders: [60],
+        repeat: { kind: "week", every: 1, weekdays: [5], count: null, until: null },
+        done: passed(weekly, today, (day) => addDays(day, 7)),
+      }),
+      job("Công việc", "Nộp báo cáo tháng", before(25), null, {
+        reminders: [allDayValue(1, 17 * 60)],
+        repeat: { kind: "month", every: 1, weekdays: null, count: null, until: null },
+        done: [before(25), on(25)].filter((day) => day < today),
+      }),
+      job("Công việc", "Nộp phiếu đánh giá, xếp loại công chức", addDays(today, -4), null, { done: [addDays(today, -4)] }),
+      job("Cá nhân", "Gửi hồ sơ khám sức khỏe định kỳ", addDays(today, -6), null, { done: [addDays(today, -6)] }),
     ],
     skips: [["Họp giao ban tuần", skipped]],
     moves: [{ series: "Họp giao ban tuần", day: moved, event: { ...meeting(addDays(moved, 1)), start: vnInstant(addDays(moved, 1), "14:00"), end: vnInstant(addDays(moved, 1), "14:30"), note: "Dời sang chiều thứ Ba." } }],
@@ -283,6 +333,18 @@ export function buildPlan(today: string): Plan {
       remind(every(timed("Công việc", "Sinh hoạt chi bộ", before(3), "14:00", "16:00", "Phòng họp tầng 3"), "month"), 1440),
       every(timed("Gia đình", "Thắp hương mùng một", lunarDayFrom(before(1), 1), "18:00", "18:30"), "lunar-month"),
     ],
+    tasks: [
+      job("Công việc", "Phê duyệt danh sách khen thưởng cuối năm", addDays(today, -1)),
+      job("Công việc", "Ký duyệt kế hoạch công tác năm sau", addDays(today, 2), "10:00", { reminders: [60] }),
+      job("Công việc", "Gửi báo cáo tổng kết năm cho UBND tỉnh X", addDays(today, 10), null, { reminders: [allDayValue(2, 8 * 60)] }),
+      job("Công việc", "Duyệt báo cáo tuần của các phòng", monday, "11:00", {
+        reminders: [30],
+        repeat: { kind: "week", every: 1, weekdays: [1], count: null, until: null },
+        done: passed(monday, today, (day) => addDays(day, 7)),
+      }),
+      job("Công việc", "Chuẩn bị bài phát biểu tại hội nghị tổng kết", null),
+      job("Công việc", "Duyệt lịch trực Tết của cơ quan", addDays(today, -3), null, { done: [addDays(today, -3)] }),
+    ],
     skips: [],
     moves: [],
     notes: [
@@ -310,11 +372,14 @@ export function buildPlan(today: string): Plan {
       `Tháng ${shown} có ghi chú cho tháng ba dòng. Danh mục Học tập do người dùng tự thêm.`,
       `Chuỗi "Họp giao ban tuần" lặp mỗi thứ Hai, bỏ lần ngày ${shortDate(skipped)} và dời lần ngày ${shortDate(moved)} sang chiều thứ Ba.`,
       `"Thắp hương ngày rằm" lặp hằng tháng theo âm lịch. "Giỗ ông nội" ngày ${shortDate(on(24))} lặp hằng năm theo âm lịch.`,
-      `"Hạn nộp báo cáo tháng" lặp ngày 25 hằng tháng, "Sinh nhật mẹ" lặp hằng năm, "Lớp kỹ năng mềm" lặp mỗi thứ Tư, 6 lần.`,
+      `"Sinh nhật mẹ" lặp hằng năm, "Lớp kỹ năng mềm" lặp mỗi thứ Tư, 6 lần.`,
       "Nhiều sự kiện có mốc nhắc. Tài khoản nthuong nhận tin buổi sáng lúc 06:30.",
       `Sự kiện "Làm việc với Sở Tài chính" có 2 file đính kèm. Sự kiện "Họp phụ huynh" tháng ${monthText(next)} có giấy mời đính kèm.`,
       `Lịch tháng ${shown} dùng ảnh bìa riêng thay cho ảnh bìa mặc định.`,
+      `Việc cần làm của nthuong có việc trễ hạn "Nộp báo cáo kết quả tập huấn", hai việc tới hạn hôm nay, việc trong 7 ngày tới, việc hạn sau 40 ngày và hai việc chưa có hạn.`,
+      `Việc "Gửi lịch công tác tuần" lặp mỗi thứ Sáu và việc "Nộp báo cáo tháng" lặp ngày 25 hằng tháng đã xong các lần trước. Hai việc khác đã xong trong tuần này.`,
       "Tài khoản pmquang có lịch của một người quản lý, giao ban lãnh đạo mỗi thứ Hai và tiếp công dân mỗi thứ Năm. Tài khoản nhập được lịch nghỉ lễ, tết, lịch tháng bắt đầu tuần từ Chủ Nhật.",
+      `Việc cần làm của pmquang có việc trễ hạn, việc lặp mỗi thứ Hai "Duyệt báo cáo tuần của các phòng" và một việc đã xong.`,
     ],
   };
 }
@@ -344,6 +409,23 @@ function row(event: SampleEvent): string {
     text(rule?.until ?? null),
     list(event.reminders),
     event.timeUnknown,
+  ].join(", ")})`;
+}
+
+function jobRow(task: SampleTask): string {
+  const rule = task.repeat;
+  return `(${[
+    text(task.category),
+    text(task.title),
+    text(task.due),
+    text(task.time),
+    text(task.note),
+    list(task.reminders),
+    text(rule?.kind ?? null),
+    rule?.every ?? 1,
+    list(rule?.weekdays ?? null),
+    rule?.count ?? "NULL",
+    text(rule?.until ?? null),
   ].join(", ")})`;
 }
 
@@ -383,12 +465,25 @@ JOIN categories ON lower(categories.name) = lower(sample.category)
 JOIN events AS series ON series.title = sample.series_title AND series.repeat IS NOT NULL;`
         : "";
       const notes = calendar.notes.map(([month, content]) => `SELECT save_month_note(${text(month)}, ${text(content)});`).join("\n");
+      const tasks = calendar.tasks.length
+        ? `INSERT INTO tasks (category_id, title, due_date, due_time, note, reminders, repeat, repeat_every, repeat_weekdays, repeat_count, repeat_until)
+SELECT categories.id, sample.title, sample.due_date::date, sample.due_time::time, sample.note, sample.reminders::integer[], sample.repeat,
+    sample.repeat_every::smallint, sample.repeat_weekdays::smallint[], sample.repeat_count::smallint, sample.repeat_until::date
+FROM (VALUES
+    ${calendar.tasks.map(jobRow).join(",\n    ")}
+) AS sample (category, title, due_date, due_time, note, reminders, repeat, repeat_every, repeat_weekdays, repeat_count, repeat_until)
+JOIN categories ON lower(categories.name) = lower(sample.category);`
+        : "";
+      const done = calendar.tasks
+        .flatMap((task) => task.done.map((day) => `SELECT id FROM complete_task((SELECT id FROM tasks WHERE title = ${text(task.title)}), ${text(day)});`))
+        .join("\n");
       const chosen = calendar.settings;
       return `SELECT pg_catalog.set_config('request.jwt.claims', ${text(claims)}, true);
 SELECT core.seal_claims();
 SET LOCAL ROLE calendar_user;
 SET LOCAL search_path = calendar;
 DELETE FROM events;
+DELETE FROM tasks;
 DELETE FROM banners;
 DELETE FROM month_notes;
 DELETE FROM places;
@@ -404,8 +499,13 @@ JOIN categories ON lower(categories.name) = lower(sample.category);
 ${skips}
 ${moves}
 ${notes}
+${tasks}
+${done}
 SELECT save_settings(${text(chosen.morning)}, ${chosen.weekStart}::smallint, false);
-RESET ROLE;`;
+RESET ROLE;
+UPDATE calendar.task_completions AS c
+SET done_at = least((c.due_date + coalesce(c.due_time - interval '1 hour', TIME '15:00')) AT TIME ZONE INTERVAL '07:00', now() - interval '1 hour')
+WHERE c.owner = ${text(ids.get(username) ?? null)};`;
     })
     .join("\n");
 }
