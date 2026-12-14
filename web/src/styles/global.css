@@ -994,6 +994,13 @@ button.tl-day-link:hover .tl-weekday {
   text-wrap: balance;
 }
 
+.sheet-cover {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
 .sheet-banner {
   flex: 1;
   min-width: 0;
@@ -1001,6 +1008,113 @@ button.tl-day-link:hover .tl-weekday {
   background-size: cover;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 180px);
   mask-image: linear-gradient(to right, transparent, #000 180px);
+}
+
+.cover-button.ant-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  gap: 0;
+  padding-inline: 8px;
+}
+
+.cover-label {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    max-width 0.2s ease,
+    margin 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.cover-button:focus-visible .cover-label {
+  max-width: 120px;
+  margin-inline-start: 6px;
+  opacity: 1;
+}
+
+@media (any-hover: hover) {
+  .cover-button:hover .cover-label {
+    max-width: 120px;
+    margin-inline-start: 6px;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-label {
+    transition: none;
+  }
+}
+
+.calendar-zoom .cover-button {
+  display: none;
+}
+
+.cover-editor {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.cover-preview {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  background: #f1f5f9;
+}
+
+.cover-frame {
+  position: relative;
+  max-width: 100%;
+}
+
+.cover-frame img {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+}
+
+.cover-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 216px;
+  color: #475569;
+  font-size: 20px;
+}
+
+.cover-dim,
+.cover-band {
+  position: absolute;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.cover-dim {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.cover-band {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+}
+
+.cover-slider.ant-slider-vertical {
+  height: auto;
+  margin: 8px 44px 8px 4px;
+}
+
+.cover-help {
+  margin: 10px 0 12px;
+  color: #475569;
+  font-size: 14px;
+  text-align: justify;
+  text-wrap: pretty;
 }
 
 .weekdays {
@@ -1892,9 +2006,12 @@ button.tl-day-link:hover .tl-weekday {
     min-height: 0;
   }
 
-  .sheet-banner {
+  .sheet-cover {
     flex: none;
     height: 112px;
+  }
+
+  .sheet-banner {
     -webkit-mask-image: none;
     mask-image: none;
   }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { Popover } from "antd";
+import { PictureOutlined } from "@ant-design/icons";
+import { Button, Popover } from "antd";
 import { type CSSProperties, type DragEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { BASE } from "../app/routes";
 import { bannerFile, BANNERS } from "../model/banners";
@@ -31,6 +32,8 @@ interface Props {
   onSelect: (day: string) => void;
   onNote: () => void;
   onMove?: (event: CalendarEvent, minutes: number) => void;
+  cover?: { url?: string; focus: number };
+  onCover?: () => void;
 }
 
 function dayAt(pointer: DragEvent<HTMLElement>, keys: string[]): string | undefined {
@@ -45,7 +48,7 @@ function lunarLabel(day: GridDay, first: boolean): { text: string; marked: boole
 }
 
 export function MonthSheet(props: Props) {
-  const { year, month, items, colors, note, compact, weekStart, focus, selected, details, onOpen, onSelect, onNote, onMove } = props;
+  const { year, month, items, colors, note, compact, weekStart, focus, selected, details, onOpen, onSelect, onNote, onMove, cover, onCover } = props;
   const dragging = useRef<{ event: CalendarEvent; day: string } | undefined>(undefined);
   const [target, setTarget] = useState<string>();
   const movable = !compact && onMove !== undefined;
@@ -326,12 +329,23 @@ export function MonthSheet(props: Props) {
             </h1>
             <p>{lunarMonths(year, month)}</p>
           </div>
-          <div
-            className="sheet-banner"
-            role="img"
-            aria-label={banner.subject}
-            style={{ backgroundImage: `url(${BASE}${bannerFile(month)})` }}
-          />
+          <div className="sheet-cover">
+            <div
+              className="sheet-banner"
+              role="img"
+              aria-label={cover ? `Ảnh bìa riêng của tháng ${month}` : banner.subject}
+              style={
+                cover
+                  ? { backgroundImage: cover.url && `url(${cover.url})`, backgroundPosition: `center ${cover.focus}%` }
+                  : { backgroundImage: `url(${BASE}${bannerFile(month)})` }
+              }
+            />
+            {onCover && (
+              <Button icon={<PictureOutlined />} className="cover-button" aria-label="Đổi ảnh bìa" onClick={onCover}>
+                <span className="cover-label">Đổi ảnh bìa</span>
+              </Button>
+            )}
+          </div>
         </div>
         <div className="weekdays">
           {weekdayOrder(weekStart).map((value) => {
