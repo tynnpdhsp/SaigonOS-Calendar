@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { App, AutoComplete, Button, Checkbox, DatePicker, Form, Input, InputNumber, Modal, Radio, Select, TimePicker } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CalendarEvent, Category, EventInput, Place, Repeat } from "../model/types";
-import { addEvent, changeEvent, changeOnce } from "../services/calendar";
+import { addEvent, attachmentsOf, changeEvent, changeOnce, saveAttachments } from "../services/calendar";
 import { addDays, daysBetween, lastDay, longDate, shortDate, SHORT_WEEKDAYS, vnDay, vnInstant, vnTime } from "../utils/dates.ts";
 import { firstOn, isoWeekday, REPEATS, repeatText, weekdayOrder } from "../utils/repeat.ts";
+import { sameFiles } from "../utils/files.ts";
 import { matches } from "../utils/text.ts";
+import { AttachmentPicker, failedFiles, type Picked, pendingFiles } from "./AttachmentPicker";
 import { ReminderPicker } from "./ReminderPicker";
 
 export interface Draft {
@@ -36,6 +38,7 @@ interface Values {
   reminders: number[];
   place?: string;
   note?: string;
+  files: Picked[];
 }
 
 interface Props {
@@ -94,6 +97,7 @@ function initial({ day, minute, event, mode }: Draft, categories: Category[]): V
       end_day: ends.startOf("day"),
       end_time: ends,
       reminders: defaults(categories[0], "timed"),
+      files: [],
     };
   }
   const start = vnDay(event.starts_at);
@@ -119,6 +123,7 @@ function initial({ day, minute, event, mode }: Draft, categories: Category[]): V
     reminders: event.reminders,
     place: event.place ?? undefined,
     note: event.note ?? undefined,
+    files: [],
   };
 }
 
@@ -160,10 +165,28 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
   const values = { ...start, ...watched };
   const length = useRef(moment(start.end_day, start.end_time).diff(moment(start.start_day, start.start_time)));
   const touched = useRef(false);
+  const kept = useRef<string[]>([]);
+  const [files, setFiles] = useState<"loading" | "ready" | "failed">(draft.event ? "loading" : "ready");
   const editing = draft.event !== undefined;
   const once = draft.mode === "once";
   const series = draft.mode === "series";
   const unit = REPEATS.find((item) => item.value === values.repeat)?.unit ?? "";
+
+  useEffect(() => {
+    const event = draft.event;
+    if (!event) {
+      return;
+    }
+    attachmentsOf(event.id).then(
+      (list) => {
+        const picked = list.map((file) => ({ ...file, key: file.file_id, stage: "clean" as const }));
+        kept.current = once ? [] : list.map((file) => file.file_id);
+        form.setFieldsValue({ files: picked });
+        setFiles("ready");
+      },
+      () => setFiles("failed"),
+    );
+  }, []);
 
   function changed(change: Partial<Values>) {
     const value = (name: "start_day" | "start_time" | "end_day" | "end_time") => form.getFieldValue(name) as Dayjs;
@@ -214,10 +237,20 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
     return value.format(KEY_FORMAT) < first ? Promise.reject(new Error(`Hãy chọn từ ngày ${shortDate(first)} trở đi`)) : Promise.resolve();
   }
 
-  async function run(action: () => Promise<unknown>, done: string) {
+  async function run(action: () => Promise<CalendarEvent>, picked: Picked[], done: string) {
     setBusy(true);
     try {
-      await action();
+      const saved = await action();
+      const ids = picked.flatMap((file) => (file.file_id ? [file.file_id] : []));
+      if (files === "ready" && !sameFiles(ids, kept.current)) {
+        try {
+          await saveAttachments(saved.id, ids);
+        } catch (error) {
+          message.error(`Đã lưu sự kiện nhưng chưa lưu được file đính kèm. ${(error as Error).message}`);
+          onSaved();
+          return;
+        }
+      }
       message.success(done);
       onSaved();
     } catch (error) {
@@ -228,14 +261,23 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
   }
 
   function save(submitted: Values) {
+    const picked = submitted.files ?? [];
+    if (pendingFiles(picked)) {
+      message.warning("Hãy chờ tải file lên và quét mã độc xong.");
+      return;
+    }
+    if (failedFiles(picked)) {
+      message.warning("Hãy gỡ các file bị lỗi trước khi lưu.");
+      return;
+    }
     const input = toInput({ ...start, ...submitted });
     const event = draft.event;
     if (!event) {
-      void run(() => addEvent(input), "Đã thêm sự kiện.");
+      void run(() => addEvent(input), picked, "Đã thêm sự kiện.");
     } else if (once) {
-      void run(() => changeOnce(event.id, draft.day, input), "Đã lưu thay đổi cho lần này.");
+      void run(() => changeOnce(event.id, draft.day, input), picked, "Đã lưu thay đổi cho lần này.");
     } else {
-      void run(() => changeEvent(event.id, input), series ? "Đã lưu thay đổi của cả chuỗi." : "Đã lưu thay đổi của sự kiện.");
+      void run(() => changeEvent(event.id, input), picked, series ? "Đã lưu thay đổi của cả chuỗi." : "Đã lưu thay đổi của sự kiện.");
     }
   }
 
@@ -259,7 +301,7 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
     <div className="modal-actions">
       <span className="spacer" />
       <Button onClick={onClose}>Đóng</Button>
-      <Button type="primary" loading={busy} onClick={() => form.submit()}>
+      <Button type="primary" loading={busy || files === "loading"} onClick={() => form.submit()}>
         {editing ? "Lưu thay đổi" : "Thêm sự kiện"}
       </Button>
     </div>
@@ -417,6 +459,15 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
         <Form.Item name="note" label="Ghi chú" rules={[{ max: 4000, message: "Ghi chú dài tối đa 4000 ký tự" }]}>
           <Input.TextArea autoSize={{ minRows: 2, maxRows: 6 }} maxLength={4000} />
         </Form.Item>
+        {files === "failed" ? (
+          <Form.Item label="File đính kèm">
+            <span className="muted">Chưa tải được danh sách file. Các file đính kèm giữ nguyên khi lưu.</span>
+          </Form.Item>
+        ) : (
+          <Form.Item name="files" label="File đính kèm">
+            <AttachmentPicker />
+          </Form.Item>
+        )}
       </Form>
     </Modal>
   );

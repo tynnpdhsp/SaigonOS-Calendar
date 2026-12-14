@@ -6,12 +6,15 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { shortDate } from "../web/src/utils/dates.ts";
+import { addFiles } from "./sample/live.ts";
 import { type Account, ACCOUNTS, buildPlan, EMAIL_DOMAIN, type Plan, renderSql } from "./sample/plan.ts";
 
 const REALM = "saigonos";
+const BANNERS = new URL("../web/public/banners/", import.meta.url);
 const USAGE = `Cách dùng: npm run sample-data -- [--home THƯ_MỤC] [--today YYYY-MM-DD]
 
 Tạo hai tài khoản Keycloak mẫu và lịch của họ trong tháng trước, tháng này và tháng sau.
+File đính kèm và ảnh bìa mẫu được tải lên qua lõi bằng tài khoản nthuong.
 Lệnh chạy trên máy chủ đang chạy SaigonOS, sau khi đã cài đặt ứng dụng bằng saigonos apply.
 
   --home   Thư mục làm việc của SaigonOS, mặc định là biến SAIGONOS_HOME hoặc ~/saigonos
@@ -238,7 +241,17 @@ async function main(): Promise<void> {
     }
     throw error;
   }
-  console.log(summary(plan, passwords));
+  const [user] = plan.calendars;
+  let warning = "";
+  try {
+    await addFiles(env.SAIGONOS_URL ?? "", user!, passwords.get(user!.account.username)!, BANNERS);
+  } catch (error) {
+    warning = `\n\nChưa tải được file mẫu lên lõi: ${(error as Error).message}. Lịch đã được tạo. Hãy chạy lại lệnh để thử lại.`;
+  }
+  console.log(summary(plan, passwords) + warning);
+  if (warning) {
+    process.exitCode = 1;
+  }
 }
 
 main().catch((error: unknown) => {

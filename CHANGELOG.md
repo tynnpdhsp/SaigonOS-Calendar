@@ -7,6 +7,20 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 
 ## [Chưa phát hành]
 
+## [0.4.0] - 2026-12-14
+
+### Thêm
+
+- File đính kèm của sự kiện, tối đa 10 file mỗi sự kiện. File được tải lên kho file của SaigonOS và được quét mã độc bằng ClamAV. Chỉ người tải lên đọc được file. Ứng dụng nhận file PDF, ảnh JPEG, PNG, WebP, Word `.docx`, Excel `.xlsx`, văn bản `.txt` và `.csv`. Form sự kiện chỉ lưu được khi mọi file đã quét mã độc xong. Bảng `attachments` và hàm `save_attachments` lưu danh sách file của từng sự kiện.
+- Xem file đính kèm ngay trên trình duyệt. Ảnh và file văn bản hiện trong hộp thoại, PDF mở trong tab mới, file Word và Excel được tải về. Mỗi file có nút Tải về.
+- Ảnh bìa riêng cho từng tháng, dùng cho tháng đó của mọi năm. Trình duyệt thu nhỏ ảnh còn rộng 1600 px trước khi tải lên. Hộp thoại đổi ảnh bìa có thanh trượt để chọn phần ảnh hiện trên lịch và nút dùng lại ảnh mặc định. Bảng `banners` và hàm `save_banner` lưu ảnh bìa riêng.
+- Dữ liệu mẫu có file đính kèm và một ảnh bìa riêng của tài khoản `nthuong`.
+- Trang tài liệu File đính kèm và Ảnh bìa.
+
+### Thay đổi
+
+- Lệnh `npm run sample-data` đăng nhập bằng tài khoản `nthuong` qua địa chỉ `SAIGONOS_URL` để tải file mẫu lên, nên máy chạy lệnh cần mở được địa chỉ này.
+
 ## [0.3.0] - 2026-12-14
 
 ### Thêm
@@ -67,7 +81,8 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 - Lệnh `npm run sample-data` tạo hai tài khoản mẫu, một người dùng và một quản trị viên, cùng lịch của họ trong tháng trước, tháng này và tháng sau. Lịch của tháng này có đủ các trường hợp của lịch tháng. Chạy lại lệnh thì lịch được tạo lại theo ngày chạy mới.
 - Row-Level Security (RLS) cho mỗi người chỉ xem, sửa và xóa được danh mục, địa điểm, sự kiện và ghi chú của mình, kể cả khi gọi thẳng API. Các bảng này không ghi audit log, vì chỉ chủ sở hữu thay đổi được dữ liệu và dữ liệu đã xóa không được giữ lại.
 
-[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v0.3.0...HEAD
+[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.4.0
 [0.3.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.3.0
 [0.2.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.2.0
 [0.1.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.1.0

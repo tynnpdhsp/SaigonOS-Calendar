@@ -5,6 +5,7 @@ import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import type { PageProps } from "../app/routes";
 import { BannerCredit } from "../components/BannerCredit";
+import { BannerDialog } from "../components/BannerDialog";
 import { DayDetails } from "../components/DayDetails";
 import { LoadError } from "../components/LoadError";
 import { MonthSheet } from "../components/MonthSheet";
@@ -15,7 +16,8 @@ import { useHiddenCategories } from "../hooks/useHiddenCategories";
 import { useLoad } from "../hooks/useLoad";
 import { useMoveEvent } from "../hooks/useMoveEvent";
 import { BANNERS } from "../model/banners";
-import { categories, holidaysBetween, monthNote, occurrencesBetween, places, settings } from "../services/calendar";
+import { banners, categories, holidaysBetween, monthNote, occurrencesBetween, places, settings } from "../services/calendar";
+import { imageUrl } from "../services/files";
 import { addDays, dayKey, parseDay, shiftMonth, todayKey } from "../utils/dates.ts";
 import { shown as visible } from "../utils/filter.ts";
 import { dayItems } from "../utils/items.ts";
@@ -79,21 +81,24 @@ export function MonthPage({ go }: PageProps) {
   const [hidden, setHidden] = useHiddenCategories();
   const [version, setVersion] = useState(0);
   const [zoomed, setZoomed] = useState(false);
+  const [covering, setCovering] = useState<number>();
+  const [image, setImage] = useState<{ id: string; url: string }>();
   const zoom = zoomed && !compact;
   const { year, month } = shown;
   const [first, last] = fetchRange(year, month);
   const today = todayKey();
 
   const loaded = useLoad(async () => {
-    const [kinds, spots, events, holidays, note, chosen] = await Promise.all([
+    const [kinds, spots, events, holidays, note, chosen, covers] = await Promise.all([
       categories(),
       places(),
       occurrencesBetween(first, addDays(last, 1)),
       holidaysBetween(first, last),
       monthNote(dayKey(year, month, 1)),
       settings(),
+      banners(),
     ]);
-    return { month: monthParam(shown), kinds, spots, events, holidays, note, weekStart: chosen.week_start };
+    return { month: monthParam(shown), kinds, spots, events, holidays, note, weekStart: chosen.week_start, covers };
   }, [year, month, version]);
   const weekStart = loaded.data?.weekStart ?? 1;
   const reload = () => setVersion((value) => value + 1);
@@ -101,6 +106,17 @@ export function MonthPage({ go }: PageProps) {
   const move = useMoveEvent(reload);
   const days = monthDays(year, month, weekStart);
   const selected = picked && days.some((day) => day.key === picked) ? picked : today.startsWith(monthParam(shown)) ? today : dayKey(year, month, 1);
+  const custom = loaded.data?.covers.find((item) => item.month === month);
+
+  useEffect(() => {
+    if (custom && image?.id !== custom.file_id) {
+      const id = custom.file_id;
+      imageUrl(id).then(
+        (url) => setImage({ id, url }),
+        () => undefined,
+      );
+    }
+  }, [custom?.file_id]);
 
   useEffect(() => {
     rememberView("");
@@ -201,6 +217,11 @@ export function MonthPage({ go }: PageProps) {
           onSelect={setPicked}
           onNote={() => setNoting(true)}
           onMove={move}
+          cover={custom && { url: image?.id === custom.file_id ? image.url : undefined, focus: custom.focus }}
+          onCover={() => {
+            const banner = document.querySelector<HTMLElement>(".sheet-banner");
+            setCovering(banner && banner.clientHeight > 0 ? banner.clientWidth / banner.clientHeight : 8);
+          }}
         />
       ) : (
         <div className="sheet loading">
@@ -208,8 +229,20 @@ export function MonthPage({ go }: PageProps) {
         </div>
       )}
       {compact && data && <div className="day-panel">{details(selected, () => undefined)}</div>}
-      {data && <BannerCredit banner={BANNERS[month - 1]!} />}
+      {data && !custom && <BannerCredit banner={BANNERS[month - 1]!} />}
       {data && editor.dialogs}
+      {covering !== undefined && (
+        <BannerDialog
+          month={month}
+          current={custom}
+          frame={covering}
+          onClose={() => setCovering(undefined)}
+          onSaved={() => {
+            setCovering(undefined);
+            reload();
+          }}
+        />
+      )}
       {noting && current && (
         <NoteForm
           year={year}

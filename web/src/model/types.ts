@@ -38,6 +38,19 @@ export interface CalendarEvent {
 
 export type EventInput = Omit<CalendarEvent, "id" | "repeat_last" | "series_id" | "replaces">;
 
+export interface Attachment {
+  file_id: string;
+  name: string;
+  type: string;
+  size: number;
+}
+
+export interface CustomBanner {
+  month: number;
+  file_id: string;
+  focus: number;
+}
+
 export type HolidayKind = "nghi-le" | "le-lon" | "ky-niem" | "truyen-thong" | "nghi" | "lam-bu";
 
 export interface Holiday {

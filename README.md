@@ -13,11 +13,11 @@ SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch của 
 Các lệnh sau tải file release, kiểm tra mã băm, build giao diện rồi cài đặt ứng dụng. File release chỉ chứa mã nguồn, nên lệnh `npm ci` tải các thư viện của giao diện từ npm. Các lệnh chạy trong môi trường conda `saigonos`:
 
 ```bash
-curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.3.0/saigonos-calendar-0.3.0.tar.gz
-curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.3.0/SHA256SUMS
+curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.4.0/saigonos-calendar-0.4.0.tar.gz
+curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v0.4.0/SHA256SUMS
 sha256sum --check SHA256SUMS
-tar -xzf saigonos-calendar-0.3.0.tar.gz
-cd saigonos-calendar-0.3.0
+tar -xzf saigonos-calendar-0.4.0.tar.gz
+cd saigonos-calendar-0.4.0
 npm ci
 npm run build
 saigonos apply .
@@ -55,6 +55,8 @@ Các tài khoản và các trường hợp có trong dữ liệu được trình
 - [Nhắc lịch](docs/reminders.md): mốc nhắc, kênh nhận, tin buổi sáng và cách Operaton gửi lời nhắc.
 - [Các kiểu xem](docs/views.md): lịch tháng, tuần, ngày, danh sách sắp tới, sự kiện chưa rõ giờ, kéo thả và lọc theo danh mục.
 - [Tìm kiếm](docs/search.md): tìm sự kiện không cần gõ dấu, cách gõ và cách gọi qua API.
+- [File đính kèm](docs/attachments.md): loại file, quét mã độc, cách gắn và tải file, gọi qua API.
+- [Ảnh bìa](docs/banners.md): ảnh bìa mặc định, ảnh bìa riêng của từng tháng và phần ảnh hiện trên lịch.
 - [Dữ liệu mẫu](docs/sample-data.md): lệnh tạo dữ liệu mẫu, các tài khoản và các trường hợp có trong dữ liệu.
 - [Phát hành phiên bản mới](docs/release.md): các bước phát hành dành cho maintainer.
 - [CHANGELOG.md](CHANGELOG.md): các thay đổi của từng phiên bản.
