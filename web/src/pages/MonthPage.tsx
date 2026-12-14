@@ -1,23 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
-import { CompressOutlined, ExpandOutlined, LeftOutlined, PlusOutlined, RightOutlined } from "@ant-design/icons";
+import { CompressOutlined, ExpandOutlined } from "@ant-design/icons";
 import { Button, DatePicker, Grid, Skeleton } from "antd";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import type { PageProps } from "../app/routes";
 import { BannerCredit } from "../components/BannerCredit";
 import { DayDetails } from "../components/DayDetails";
-import { EventDetails } from "../components/EventDetails";
-import { type Draft, EventForm } from "../components/EventForm";
 import { LoadError } from "../components/LoadError";
 import { MonthSheet } from "../components/MonthSheet";
 import { NoteForm } from "../components/NoteForm";
-import { SeriesChoice } from "../components/SeriesChoice";
+import { ViewTools } from "../components/ViewTools";
+import { useEventDialogs } from "../hooks/useEventDialogs";
+import { useHiddenCategories } from "../hooks/useHiddenCategories";
 import { useLoad } from "../hooks/useLoad";
+import { useMoveEvent } from "../hooks/useMoveEvent";
 import { BANNERS } from "../model/banners";
-import type { CalendarEvent } from "../model/types";
 import { categories, holidaysBetween, monthNote, occurrencesBetween, places, settings } from "../services/calendar";
-import { addDays, dayKey, parseDay, shiftMonth, todayKey, vnDay } from "../utils/dates.ts";
+import { addDays, dayKey, parseDay, shiftMonth, todayKey } from "../utils/dates.ts";
+import { shown as visible } from "../utils/filter.ts";
 import { dayItems } from "../utils/items.ts";
+import { rememberView } from "../utils/view.ts";
 import { monthDays } from "../utils/month.ts";
 
 const FIRST_YEAR = 1900;
@@ -67,16 +69,14 @@ function fetchRange(year: number, month: number): [string, string] {
   return [firsts[0]!, lasts[1]!];
 }
 
-export function MonthPage(_: PageProps) {
+export function MonthPage({ go }: PageProps) {
   const screens = Grid.useBreakpoint();
   const compact = screens.md === false;
   const [focus] = useState(dayFromUrl);
   const [shown, setShown] = useState(monthFromUrl);
   const [picked, setPicked] = useState<string | undefined>(focus);
-  const [draft, setDraft] = useState<Draft>();
-  const [viewing, setViewing] = useState<CalendarEvent>();
-  const [choosing, setChoosing] = useState<{ event: CalendarEvent; action: "edit" | "remove" }>();
   const [noting, setNoting] = useState(false);
+  const [hidden, setHidden] = useHiddenCategories();
   const [version, setVersion] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const zoom = zoomed && !compact;
@@ -96,10 +96,14 @@ export function MonthPage(_: PageProps) {
     return { month: monthParam(shown), kinds, spots, events, holidays, note, weekStart: chosen.week_start };
   }, [year, month, version]);
   const weekStart = loaded.data?.weekStart ?? 1;
+  const reload = () => setVersion((value) => value + 1);
+  const editor = useEventDialogs({ categories: loaded.data?.kinds ?? [], places: loaded.data?.spots ?? [], weekStart, onSaved: reload });
+  const move = useMoveEvent(reload);
   const days = monthDays(year, month, weekStart);
   const selected = picked && days.some((day) => day.key === picked) ? picked : today.startsWith(monthParam(shown)) ? today : dayKey(year, month, 1);
 
   useEffect(() => {
+    rememberView("");
     if (focus) {
       history.replaceState(null, "", `?month=${monthParam(shown)}`);
     }
@@ -119,23 +123,14 @@ export function MonthPage(_: PageProps) {
     setPicked(undefined);
   }
 
-  function saved() {
-    setDraft(undefined);
-    setViewing(undefined);
-    setChoosing(undefined);
-    setNoting(false);
-    setVersion((value) => value + 1);
-  }
-
   const data = loaded.data;
   if (!data && loaded.error) {
     return <LoadError message={loaded.error} onRetry={loaded.reload} />;
   }
   const current = data?.month === monthParam(shown) ? data : undefined;
-  const items = data ? dayItems(data.holidays, data.events) : [];
+  const items = data ? dayItems(data.holidays, visible(data.events, hidden)) : [];
   const colors = new Map((data?.kinds ?? []).map((kind) => [kind.id, kind.color]));
-  const open = (event: CalendarEvent) => setViewing(event);
-  const add = (day: string) => setDraft({ day });
+  const { open, add } = editor;
   const details = (day: string, close: () => void) => (
     <DayDetails
       day={day}
@@ -154,30 +149,42 @@ export function MonthPage(_: PageProps) {
 
   return (
     <div className="month-page">
-      <div className="month-tools">
-        <Button icon={<LeftOutlined />} onClick={() => show(shiftMonth(year, month, -1))} aria-label="Tháng trước" />
-        <Button onClick={() => show(parseDay(today))}>Hôm nay</Button>
-        <Button icon={<RightOutlined />} onClick={() => show(shiftMonth(year, month, 1))} aria-label="Tháng sau" />
-        <DatePicker
-          picker="month"
-          value={dayjs(`${monthParam(shown)}-01`)}
-          format="[Tháng] M/YYYY"
-          allowClear={false}
-          inputReadOnly
-          disabledDate={(value) => value.year() < FIRST_YEAR || value.year() > LAST_YEAR}
-          onChange={(value) => value && show({ year: value.year(), month: value.month() + 1 })}
-          className="month-picker"
-        />
-        <span className="spacer" />
-        {!compact && (
-          <Button icon={zoom ? <CompressOutlined /> : <ExpandOutlined />} onClick={() => setZoomed(!zoom)}>
-            {zoom ? "Thu nhỏ" : "Phóng to"}
-          </Button>
-        )}
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => add(selected)} disabled={!data}>
-          Thêm sự kiện
-        </Button>
-      </div>
+      <ViewTools
+        view="month"
+        day={selected}
+        compact={compact}
+        go={go}
+        steps={{
+          back: "Tháng trước",
+          forward: "Tháng sau",
+          onBack: () => show(shiftMonth(year, month, -1)),
+          onToday: () => show(parseDay(today)),
+          onForward: () => show(shiftMonth(year, month, 1)),
+        }}
+        picker={
+          <DatePicker
+            picker="month"
+            value={dayjs(`${monthParam(shown)}-01`)}
+            format="[Tháng] M/YYYY"
+            allowClear={false}
+            inputReadOnly
+            disabledDate={(value) => value.year() < FIRST_YEAR || value.year() > LAST_YEAR}
+            onChange={(value) => value && show({ year: value.year(), month: value.month() + 1 })}
+            className="month-picker"
+          />
+        }
+        categories={data?.kinds}
+        hidden={hidden}
+        onHidden={setHidden}
+        extra={
+          !compact && (
+            <Button icon={zoom ? <CompressOutlined /> : <ExpandOutlined />} onClick={() => setZoomed(!zoom)}>
+              {zoom ? "Thu nhỏ" : "Phóng to"}
+            </Button>
+          )
+        }
+        onAdd={data ? () => add(selected) : undefined}
+      />
       {data ? (
         <MonthSheet
           year={year}
@@ -193,6 +200,7 @@ export function MonthPage(_: PageProps) {
           onOpen={open}
           onSelect={setPicked}
           onNote={() => setNoting(true)}
+          onMove={move}
         />
       ) : (
         <div className="sheet loading">
@@ -201,50 +209,18 @@ export function MonthPage(_: PageProps) {
       )}
       {compact && data && <div className="day-panel">{details(selected, () => undefined)}</div>}
       {data && <BannerCredit banner={BANNERS[month - 1]!} />}
-      {draft && data && (
-        <EventForm
-          draft={draft}
-          categories={data.kinds}
-          places={data.spots}
-          weekStart={weekStart}
-          onClose={() => setDraft(undefined)}
-          onSaved={saved}
-        />
-      )}
-      {viewing && data && (
-        <EventDetails
-          event={viewing}
-          categories={data.kinds}
-          onClose={() => setViewing(undefined)}
-          onEdit={() => {
-            setViewing(undefined);
-            if (viewing.repeat) {
-              setChoosing({ event: viewing, action: "edit" });
-            } else {
-              setDraft({ day: vnDay(viewing.starts_at), event: viewing });
-            }
-          }}
-          onRemoveSeries={() => {
-            setViewing(undefined);
-            setChoosing({ event: viewing, action: "remove" });
-          }}
-          onRemoved={saved}
-        />
-      )}
-      {choosing && (
-        <SeriesChoice
-          event={choosing.event}
-          action={choosing.action}
-          onClose={() => setChoosing(undefined)}
-          onEdit={(next) => {
-            setChoosing(undefined);
-            setDraft(next);
-          }}
-          onRemoved={saved}
-        />
-      )}
+      {data && editor.dialogs}
       {noting && current && (
-        <NoteForm year={year} month={month} content={current.note?.content} onClose={() => setNoting(false)} onSaved={saved} />
+        <NoteForm
+          year={year}
+          month={month}
+          content={current.note?.content}
+          onClose={() => setNoting(false)}
+          onSaved={() => {
+            setNoting(false);
+            reload();
+          }}
+        />
       )}
     </div>
   );

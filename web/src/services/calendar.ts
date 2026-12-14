@@ -5,7 +5,7 @@ import { ApiError, core, get, patch, post, remove, rpc } from "./api";
 
 const EVENT_FIELDS = [
   "id,category_id,title,all_day,starts_at,ends_at,place,note",
-  "repeat,repeat_every,repeat_weekdays,repeat_count,repeat_until,repeat_last,series_id,replaces,reminders",
+  "repeat,repeat_every,repeat_weekdays,repeat_count,repeat_until,repeat_last,series_id,replaces,reminders,time_unknown",
 ].join(",");
 const CATEGORY_FIELDS = "id,name,color,reminders,all_day_reminders";
 const NO_SETTINGS: Settings = { morning_at: null, week_start: 1, email_reminders: false, email: null };
@@ -31,6 +31,10 @@ export function occurrencesBetween(from: string, to: string): Promise<CalendarEv
   return get<CalendarEvent[]>(`rpc/occurrences?${query}`);
 }
 
+export function searchEvents(words: string): Promise<CalendarEvent[]> {
+  return get<CalendarEvent[]>(`rpc/search_events?${new URLSearchParams({ q: words, select: EVENT_FIELDS, limit: "50" })}`);
+}
+
 export async function seriesOf(id: number): Promise<CalendarEvent> {
   return only(await get<CalendarEvent[]>(`events?id=eq.${id}&select=${EVENT_FIELDS}`));
 }
@@ -45,6 +49,10 @@ export async function addEvent(input: EventInput): Promise<CalendarEvent> {
 
 export async function changeEvent(id: number, input: EventInput): Promise<CalendarEvent> {
   return only(await patch<CalendarEvent[]>(`events?id=eq.${id}&select=${EVENT_FIELDS}`, input));
+}
+
+export async function moveEvent(id: number, times: Pick<CalendarEvent, "starts_at" | "ends_at">): Promise<CalendarEvent> {
+  return only(await patch<CalendarEvent[]>(`events?id=eq.${id}&select=${EVENT_FIELDS}`, times));
 }
 
 export function removeEvent(id: number): Promise<void> {

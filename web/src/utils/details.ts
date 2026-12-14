@@ -11,6 +11,9 @@ function inSentence(key: string): string {
 export function whenText(event: CalendarEvent): string {
   const first = vnDay(event.starts_at);
   const last = lastDay(event.ends_at) < first ? first : lastDay(event.ends_at);
+  if (event.time_unknown) {
+    return `${longDate(first)}, chưa rõ giờ`;
+  }
   if (event.all_day) {
     return first === last ? `${longDate(first)}, cả ngày` : `Từ ${inSentence(first)} đến hết ${inSentence(last)}`;
   }
@@ -31,4 +34,23 @@ export function seriesText(event: CalendarEvent): string {
     return `${repeatLabel(event)}, ${event.repeat_count}${NBSP}lần${last}`;
   }
   return repeatLabel(event);
+}
+
+function hoursText(event: CalendarEvent): string {
+  if (event.time_unknown) {
+    return "chưa rõ giờ";
+  }
+  if (event.all_day) {
+    const first = vnDay(event.starts_at);
+    const last = lastDay(event.ends_at);
+    return first === last ? "cả ngày" : `cả ngày, đến hết ngày${NBSP}${shortDate(last)}`;
+  }
+  return `${vnTime(event.starts_at)}–${vnTime(event.ends_at)}`;
+}
+
+export function foundTime(event: CalendarEvent): string[] {
+  if (!event.repeat) {
+    return [whenText(event)];
+  }
+  return [seriesText(event), `Từ ngày${NBSP}${shortDate(vnDay(event.starts_at))}, ${hoursText(event)}`];
 }

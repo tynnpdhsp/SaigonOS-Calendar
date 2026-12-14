@@ -23,6 +23,7 @@ function event(id: number, starts_at: string, ends_at: string, all_day = false):
     series_id: null,
     replaces: null,
     reminders: [],
+    time_unknown: false,
   };
 }
 
@@ -71,6 +72,20 @@ test("times are told for each day of an event", () => {
   assert.equal(timeText(trip, "2026-09-03"), "Đến 10:00");
   assert.equal(timeText(event(2, "2026-09-02T08:30:00+07:00", "2026-09-02T11:00:00+07:00"), "2026-09-02"), "08:30–11:00");
   assert.equal(timeText(event(3, "2026-09-02T00:00:00+07:00", "2026-09-03T00:00:00+07:00", true), "2026-09-02"), "Cả ngày");
+});
+
+test("an event of unknown time is a line of its day, after the bars and before the timed events", () => {
+  const unknown = { ...event(2, "2026-09-02T00:00:00+07:00", "2026-09-03T00:00:00+07:00", true), time_unknown: true };
+  const items = dayItems([], [event(1, "2026-09-02T07:00:00+07:00", "2026-09-02T08:00:00+07:00"), unknown, event(3, "2026-09-02T00:00:00+07:00", "2026-09-03T00:00:00+07:00", true)]);
+  assert.deepEqual(
+    items.map((item) => [item.key, item.bar]),
+    [
+      ["e3", true],
+      ["e2", false],
+      ["e1", false],
+    ],
+  );
+  assert.equal(timeText(unknown, "2026-09-02"), "Chưa rõ giờ");
 });
 
 test("each time of a series is its own item", () => {

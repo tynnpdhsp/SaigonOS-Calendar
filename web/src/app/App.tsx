@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AppLayout } from "../layout/AppLayout";
 import { SessionExpired } from "../layout/SessionExpired";
 import { isAdmin, onExpired } from "../services/auth";
+import { rememberedView } from "../utils/view.ts";
 import { BASE, currentPath, findRoute, routesFor } from "./routes";
 
 const APP_TITLE = "Quản lý lịch cá nhân";
@@ -13,6 +14,10 @@ export function App() {
   const home = routes[0]!.path;
   const [path, setPath] = useState(() => {
     const start = currentPath();
+    if (start === home && location.search === "" && rememberedView() !== home) {
+      history.replaceState(null, "", `${BASE}${rememberedView()}`);
+      return rememberedView();
+    }
     if (!known(start)) {
       history.replaceState(null, "", `${BASE}${home}`);
       return home;
@@ -41,7 +46,8 @@ export function App() {
   }, [route.path, route.label, visit]);
 
   function go(next: string) {
-    const [target = "", query] = next.split("?");
+    const [asked = "", query] = next.split("?");
+    const target = asked === home && !query ? rememberedView() : asked;
     const page = known(target) ? target : home;
     const url = `${BASE}${page}${query ? `?${query}` : ""}`;
     if (url !== `${location.pathname}${location.search}`) {
@@ -53,7 +59,7 @@ export function App() {
 
   return (
     <>
-      <AppLayout routes={routes} active={route.path} go={go}>
+      <AppLayout routes={routes} active={route.menu ?? route.path} go={go}>
         <Page key={`${path}:${visit}`} go={go} path={path} />
       </AppLayout>
       {expired && <SessionExpired />}

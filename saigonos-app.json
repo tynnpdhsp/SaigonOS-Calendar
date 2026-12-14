@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/tynnpdhsp/SaigonOS/main/schemas/saigonos-app.schema.json",
   "name": "calendar",
   "title": "Quản lý lịch cá nhân",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "roles": [
     {
       "name": "calendar.nguoi-dung",
@@ -16,6 +16,9 @@
   "database": "database",
   "processes": "processes",
   "ui": "ui",
+  "search": [
+    { "table": "events", "columns": ["title", "place", "note"] }
+  ],
   "access": [
     {
       "roles": ["calendar.nguoi-dung", "calendar.quan-tri"]

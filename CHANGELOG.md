@@ -7,6 +7,28 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 
 ## [Chưa phát hành]
 
+## [0.3.0] - 2026-12-14
+
+### Thêm
+
+- Sự kiện chưa rõ giờ cho trường hợp mới biết ngày mà chưa biết giờ. Ô Thời gian của form có ba lựa chọn Có giờ, Cả ngày và Chưa rõ giờ. Sự kiện chưa rõ giờ được lưu như sự kiện cả ngày dài một ngày, kèm cột `time_unknown`, nên lặp lại và nhắc lịch như sự kiện cả ngày. Lịch tháng hiện `--:--` ở chỗ của giờ. Khung chi tiết, lời nhắc và tin buổi sáng ghi "chưa rõ giờ".
+- Lịch tuần và lịch ngày có hàng Cả ngày, lưới giờ và vạch giờ hiện tại. Đầu mỗi cột ghi ngày âm và ngày lễ. Sự kiện trùng giờ được xếp cạnh nhau. Bấm chỗ trống của lưới giờ thì thêm sự kiện bắt đầu từ giờ đó. Trên điện thoại, lịch tuần hiện thành danh sách theo ngày.
+- Danh sách Sắp tới liệt kê sự kiện và ngày lễ của 30 ngày, xem thêm được tới 360 ngày.
+- Nút chọn kiểu xem Tháng, Tuần, Ngày và Sắp tới. Trình duyệt nhớ kiểu xem đã chọn.
+- Kéo thả trên máy tính để dời sự kiện sang ngày khác ở lịch tháng, hoặc sang ngày, giờ khác theo bước 15 phút ở lịch tuần và lịch ngày. Sự kiện giữ độ dài. Thông báo sau khi dời có nút Hoàn tác. Kéo một lần của chuỗi lặp thì giao diện hỏi trước rồi chỉ dời lần đó.
+- Tìm sự kiện theo tên, địa điểm và ghi chú bằng tìm kiếm toàn văn của SaigonOS, gõ không dấu vẫn tìm được. Ô tìm nằm ở thanh trên cùng. Kết quả chia thành hai khung Sắp tới và Đã qua.
+- Lọc lịch và kết quả tìm kiếm theo danh mục. Trình duyệt nhớ các danh mục đang ẩn.
+- Dữ liệu mẫu có hai sự kiện chưa rõ giờ.
+- Trang tài liệu Các kiểu xem và Tìm kiếm.
+
+### Thay đổi
+
+- Mục menu Lịch tháng đổi tên thành Xem lịch, vì trang có bốn kiểu xem.
+
+### Sửa lỗi
+
+- Ô giờ của mốc nhắc cho sự kiện cả ngày không còn bị cắt chữ.
+
 ## [0.2.0] - 2026-12-13
 
 ### Thêm
@@ -45,6 +67,7 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 - Lệnh `npm run sample-data` tạo hai tài khoản mẫu, một người dùng và một quản trị viên, cùng lịch của họ trong tháng trước, tháng này và tháng sau. Lịch của tháng này có đủ các trường hợp của lịch tháng. Chạy lại lệnh thì lịch được tạo lại theo ngày chạy mới.
 - Row-Level Security (RLS) cho mỗi người chỉ xem, sửa và xóa được danh mục, địa điểm, sự kiện và ghi chú của mình, kể cả khi gọi thẳng API. Các bảng này không ghi audit log, vì chỉ chủ sở hữu thay đổi được dữ liệu và dữ liệu đã xóa không được giữ lại.
 
-[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v0.2.0...HEAD
+[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.3.0
 [0.2.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.2.0
 [0.1.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.1.0

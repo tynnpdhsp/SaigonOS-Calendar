@@ -11,7 +11,7 @@ interface Props {
   day: string;
   items: DayItem[];
   colors: Map<number, string>;
-  onAdd: (day: string) => void;
+  onAdd?: (day: string) => void;
   onOpen: (event: CalendarEvent) => void;
 }
 
@@ -72,9 +72,11 @@ export function DayDetails({ day, items, colors, onAdd, onOpen }: Props) {
       ) : (
         <p className="day-empty">Chưa có sự kiện.</p>
       )}
-      <Button icon={<PlusOutlined />} onClick={() => onAdd(day)}>
-        Thêm sự kiện
-      </Button>
+      {onAdd && (
+        <Button icon={<PlusOutlined />} onClick={() => onAdd(day)}>
+          Thêm sự kiện
+        </Button>
+      )}
     </div>
   );
 }

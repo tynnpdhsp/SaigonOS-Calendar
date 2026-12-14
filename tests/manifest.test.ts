@@ -13,6 +13,7 @@ interface Manifest {
   name: string;
   version: string;
   processes?: string;
+  search?: { table: string; columns: string[] }[];
   roles: { name: string; description: string }[];
   access: Rule[];
 }
@@ -40,6 +41,10 @@ test("manifest declares the user role and the admin role", () => {
 test("only the admin role writes the days off through the api", () => {
   const writes = manifest.access.find((rule) => rule.paths?.includes("/days_off"));
   assert.deepEqual(writes, { methods: ["POST", "PATCH", "PUT", "DELETE"], paths: ["/days_off"], roles: ["calendar.quan-tri"] });
+});
+
+test("the core searches the title, the place and the note of the events", () => {
+  assert.deepEqual(manifest.search, [{ table: "events", columns: ["title", "place", "note"] }]);
 });
 
 test("every api call needs one of the roles of the app", () => {

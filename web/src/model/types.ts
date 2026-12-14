@@ -33,6 +33,7 @@ export interface CalendarEvent {
   series_id: number | null;
   replaces: string | null;
   reminders: number[];
+  time_unknown: boolean;
 }
 
 export type EventInput = Omit<CalendarEvent, "id" | "repeat_last" | "series_id" | "replaces">;

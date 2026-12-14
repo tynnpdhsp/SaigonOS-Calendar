@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { AppstoreOutlined, CalendarOutlined, ScheduleOutlined, SettingOutlined } from "@ant-design/icons";
+import { AppstoreOutlined, CalendarOutlined, ScheduleOutlined, SearchOutlined, SettingOutlined } from "@ant-design/icons";
 import type { ComponentType, ReactNode } from "react";
 import { Catalogs } from "../pages/Catalogs";
 import { DaysOff } from "../pages/DaysOff";
 import { MonthPage } from "../pages/MonthPage";
+import { SearchPage } from "../pages/SearchPage";
+import { TimelinePage } from "../pages/TimelinePage";
+import { UpcomingPage } from "../pages/UpcomingPage";
 import { Settings } from "../pages/Settings";
 
 export const BASE = "/apps/calendar/";
@@ -20,12 +23,18 @@ export interface Route {
   group: "Lịch của tôi" | "Quản trị";
   page: ComponentType<PageProps>;
   admin?: boolean;
+  hidden?: boolean;
+  menu?: string;
 }
 
 const ROUTES: Route[] = [
-  { path: "", label: "Lịch tháng", icon: <CalendarOutlined />, group: "Lịch của tôi", page: MonthPage },
+  { path: "", label: "Xem lịch", icon: <CalendarOutlined />, group: "Lịch của tôi", page: MonthPage },
+  { path: "week", label: "Lịch tuần", icon: <CalendarOutlined />, group: "Lịch của tôi", page: TimelinePage, hidden: true, menu: "" },
+  { path: "day", label: "Lịch ngày", icon: <CalendarOutlined />, group: "Lịch của tôi", page: TimelinePage, hidden: true, menu: "" },
+  { path: "upcoming", label: "Sắp tới", icon: <CalendarOutlined />, group: "Lịch của tôi", page: UpcomingPage, hidden: true, menu: "" },
   { path: "catalogs", label: "Danh mục", icon: <AppstoreOutlined />, group: "Lịch của tôi", page: Catalogs },
   { path: "settings", label: "Cài đặt", icon: <SettingOutlined />, group: "Lịch của tôi", page: Settings },
+  { path: "search", label: "Tìm sự kiện", icon: <SearchOutlined />, group: "Lịch của tôi", page: SearchPage, hidden: true },
   { path: "days-off", label: "Lịch nghỉ lễ, tết", icon: <ScheduleOutlined />, group: "Quản trị", page: DaysOff, admin: true },
 ];
 
