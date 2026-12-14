@@ -66,6 +66,22 @@ test(
   },
 );
 
+test("every read of the assistant passes the firewall of SaigonOS", async () => {
+  const token = await fresh(user);
+  for (const path of [
+    "/attachments?event_id=in.(1,2,3)&select=event_id,name&order=event_id,ordinal",
+    "/month_notes?select=month,content&month=gte.2026-12-01&month=lte.2027-02-01&order=month",
+    "/places?select=id,name,address&order=name",
+    "/tasks?select=*&done_at=is.null&order=due_date.nullslast,due_time.nullslast,id",
+    "/task_completions?select=*,task:tasks(*)&due_date=gte.2026-12-14&due_date=lte.2026-12-20&order=id",
+    "/task_completions?select=*,task:tasks(*)&done_at=gte.2026-11-15T03:00:00.000Z&order=done_at.desc,id.desc",
+    `/rpc/search_tasks?${new URLSearchParams({ q: "nop bao cao", select: "*", limit: "50" })}`,
+  ]) {
+    const reply = await api("GET", path, token);
+    assert.equal(reply.status, 200, `${path}: ${reply.body}`);
+  }
+});
+
 test("only an admin turns the assistant off or changes its model, and no free model is accepted", async () => {
   const [saved] = (await api("GET", SETTINGS, await fresh(admin))).json() as { enabled: boolean; model: string }[];
   try {
