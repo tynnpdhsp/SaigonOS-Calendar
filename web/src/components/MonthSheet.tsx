@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Popover } from "antd";
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type DragEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { BASE } from "../app/routes";
 import { bannerFile, BANNERS } from "../model/banners";
 import { SEASONS, seasonOf } from "../model/seasons";
 import type { CalendarEvent } from "../model/types";
-import { SHORT_WEEKDAYS, todayKey, vnTime, WEEKDAYS } from "../utils/dates.ts";
+import { daysBetween, SHORT_WEEKDAYS, todayKey, vnTime, WEEKDAYS } from "../utils/dates.ts";
 import { type DayItem, dayOff, itemsOn } from "../utils/items.ts";
 import { lunarMonths, lunarOf, lunarShort } from "../utils/lunarText.ts";
 import { fitWeek, type GridDay, monthWeeks, placeWeek } from "../utils/month.ts";
@@ -30,6 +30,13 @@ interface Props {
   onOpen: (event: CalendarEvent) => void;
   onSelect: (day: string) => void;
   onNote: () => void;
+  onMove?: (event: CalendarEvent, minutes: number) => void;
+}
+
+function dayAt(pointer: DragEvent<HTMLElement>, keys: string[]): string | undefined {
+  const row = pointer.currentTarget.closest(".week") ?? pointer.currentTarget;
+  const rect = row.getBoundingClientRect();
+  return keys[Math.floor((pointer.clientX - rect.left) / (rect.width / 7))];
 }
 
 function lunarLabel(day: GridDay, first: boolean): { text: string; marked: boolean } {
@@ -38,7 +45,10 @@ function lunarLabel(day: GridDay, first: boolean): { text: string; marked: boole
 }
 
 export function MonthSheet(props: Props) {
-  const { year, month, items, colors, note, compact, weekStart, focus, selected, details, onOpen, onSelect, onNote } = props;
+  const { year, month, items, colors, note, compact, weekStart, focus, selected, details, onOpen, onSelect, onNote, onMove } = props;
+  const dragging = useRef<{ event: CalendarEvent; day: string } | undefined>(undefined);
+  const [target, setTarget] = useState<string>();
+  const movable = !compact && onMove !== undefined;
   const [open, setOpen] = useState<string | undefined>(compact ? undefined : focus);
   const [lines, setLines] = useState(3);
   const [noteLines, setNoteLines] = useState(3);
@@ -80,6 +90,9 @@ export function MonthSheet(props: Props) {
     if (compact && day.key === selected) {
       names.push("selected");
     }
+    if (day.key === target) {
+      names.push("drop-target");
+    }
     return names.join(" ");
   }
 
@@ -116,7 +129,30 @@ export function MonthSheet(props: Props) {
     );
   }
 
-  function item(entry: DayItem, lane: number, first: number, last: number, before: boolean, after: boolean) {
+  function dragProps(event: CalendarEvent, keys: string[]) {
+    if (!movable) {
+      return {};
+    }
+    return {
+      draggable: true,
+      onDragStart: (start: DragEvent<HTMLElement>) => {
+        const day = dayAt(start, keys);
+        if (!day) {
+          start.preventDefault();
+          return;
+        }
+        dragging.current = { event, day };
+        start.dataTransfer.effectAllowed = "move";
+        start.dataTransfer.setData("text/plain", event.title);
+      },
+      onDragEnd: () => {
+        dragging.current = undefined;
+        setTarget(undefined);
+      },
+    };
+  }
+
+  function item(entry: DayItem, lane: number, first: number, last: number, before: boolean, after: boolean, keys: string[]) {
     const place = { gridColumn: `${first + 1} / ${last + 2}`, gridRow: lane + 2 };
     if (entry.holiday) {
       const holiday = entry.holiday;
@@ -139,6 +175,7 @@ export function MonthSheet(props: Props) {
           className={`bar${edges}`}
           style={{ ...place, background: color }}
           title={title}
+          {...dragProps(event, keys)}
           onClick={(click) => {
             click.stopPropagation();
             onOpen(event);
@@ -155,6 +192,7 @@ export function MonthSheet(props: Props) {
         className="timed"
         style={place}
         title={title}
+        {...dragProps(event, keys)}
         onClick={(click) => {
           click.stopPropagation();
           onOpen(event);
@@ -228,6 +266,24 @@ export function MonthSheet(props: Props) {
         key={index}
         className="week"
         style={{ gridTemplateRows: `var(--cell-head) repeat(${lines}, var(--line-height)) minmax(4px, 1fr)` }}
+        onDragOver={(over) => {
+          const day = dragging.current && dayAt(over, keys);
+          if (day) {
+            over.preventDefault();
+            over.dataTransfer.dropEffect = "move";
+            setTarget(day);
+          }
+        }}
+        onDrop={(drop) => {
+          drop.preventDefault();
+          const from = dragging.current;
+          const to = dayAt(drop, keys);
+          dragging.current = undefined;
+          setTarget(undefined);
+          if (from && to && to !== from.day) {
+            onMove?.(from.event, daysBetween(from.day, to) * 1440);
+          }
+        }}
       >
         {days.map((day) => (
           <div
@@ -238,7 +294,7 @@ export function MonthSheet(props: Props) {
           />
         ))}
         {days.map((day, column) => head(day, index * 7 + column))}
-        {segments.map((entry) => item(entry.item, entry.lane, entry.first, entry.last, entry.before, entry.after))}
+        {segments.map((entry) => item(entry.item, entry.lane, entry.first, entry.last, entry.before, entry.after, keys))}
         {hidden.map(
           (count, column) =>
             count > 0 && (

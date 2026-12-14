@@ -13,6 +13,7 @@ import { ViewTools } from "../components/ViewTools";
 import { useEventDialogs } from "../hooks/useEventDialogs";
 import { useHiddenCategories } from "../hooks/useHiddenCategories";
 import { useLoad } from "../hooks/useLoad";
+import { useMoveEvent } from "../hooks/useMoveEvent";
 import { BANNERS } from "../model/banners";
 import { categories, holidaysBetween, monthNote, occurrencesBetween, places, settings } from "../services/calendar";
 import { addDays, dayKey, parseDay, shiftMonth, todayKey } from "../utils/dates.ts";
@@ -97,6 +98,7 @@ export function MonthPage({ go }: PageProps) {
   const weekStart = loaded.data?.weekStart ?? 1;
   const reload = () => setVersion((value) => value + 1);
   const editor = useEventDialogs({ categories: loaded.data?.kinds ?? [], places: loaded.data?.spots ?? [], weekStart, onSaved: reload });
+  const move = useMoveEvent(reload);
   const days = monthDays(year, month, weekStart);
   const selected = picked && days.some((day) => day.key === picked) ? picked : today.startsWith(monthParam(shown)) ? today : dayKey(year, month, 1);
 
@@ -198,6 +200,7 @@ export function MonthPage({ go }: PageProps) {
           onOpen={open}
           onSelect={setPicked}
           onNote={() => setNoting(true)}
+          onMove={move}
         />
       ) : (
         <div className="sheet loading">
