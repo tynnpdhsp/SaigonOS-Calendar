@@ -1,23 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
+import { DownloadOutlined, UploadOutlined } from "@ant-design/icons";
 import { App, Button, Popconfirm, Radio, Skeleton, Switch, TimePicker } from "antd";
 import dayjs from "dayjs";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ChangeEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import type { PageProps } from "../app/routes";
+import { ExportDialog } from "../components/ExportDialog";
+import { ImportDialog } from "../components/ImportDialog";
 import { LoadError } from "../components/LoadError";
 import { PageHead } from "../components/PageHead";
 import { Panel } from "../components/Panel";
 import { SettingRow } from "../components/SettingRow";
+import { viewPath } from "../components/ViewTools";
+import type { CalendarFile } from "../ical/read.ts";
 import { useLoad } from "../hooks/useLoad";
-import type { Settings as Chosen, TelegramLink } from "../model/types";
+import type { Category, Settings as Chosen, TelegramLink } from "../model/types";
 import { verifiedEmail } from "../services/auth";
-import { removeTelegramLink, saveSettings, settings, startTelegramLink, telegramLink } from "../services/calendar";
-import { shortDate, vnDay } from "../utils/dates.ts";
+import { categories, removeTelegramLink, saveSettings, settings, startTelegramLink, telegramLink } from "../services/calendar";
+import { readIcsFile } from "../services/ics";
+import { shortDate, todayKey, vnDay } from "../utils/dates.ts";
+import { NBSP } from "../utils/text.ts";
 
 const POLL_EVERY = 3000;
 const LINK_LIFETIME = 10 * 60_000;
 const MORNING = "06:30";
 
-export function Settings(_: PageProps) {
+export function Settings({ go }: PageProps) {
   const { message } = App.useApp();
   const loaded = useLoad(async () => {
     const [chosen, link] = await Promise.all([settings(), telegramLink()]);
@@ -27,6 +34,10 @@ export function Settings(_: PageProps) {
   const [link, setLink] = useState<TelegramLink>();
   const [opened, setOpened] = useState<{ url: string; at: number }>();
   const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState<Category[]>();
+  const [importing, setImporting] = useState<{ name: string; calendar: CalendarFile; kinds: Category[] }>();
+  const [reading, setReading] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
   const email = verifiedEmail();
 
   useEffect(() => {
@@ -102,6 +113,31 @@ export function Settings(_: PageProps) {
       message.error((error as Error).message);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function pick(change: ChangeEvent<HTMLInputElement>) {
+    const file = change.target.files?.[0];
+    change.target.value = "";
+    if (!file) {
+      return;
+    }
+    setReading(true);
+    try {
+      const [calendar, kinds] = await Promise.all([readIcsFile(file), categories()]);
+      setImporting({ name: file.name, calendar, kinds });
+    } catch (error) {
+      message.error((error as Error).message);
+    } finally {
+      setReading(false);
+    }
+  }
+
+  async function startExport() {
+    try {
+      setExporting(await categories());
+    } catch (error) {
+      message.error((error as Error).message);
     }
   }
 
@@ -213,7 +249,30 @@ export function Settings(_: PageProps) {
             />
           </SettingRow>
         </Panel>
+        <Panel title="Nhập, xuất lịch">
+          <SettingRow title="Xuất lịch" text={`Tải các sự kiện về thành file${NBSP}.ics để mở bằng Google${NBSP}Calendar, Outlook hoặc ứng dụng lịch khác.`}>
+            <Button icon={<DownloadOutlined />} onClick={() => void startExport()}>
+              Xuất lịch
+            </Button>
+          </SettingRow>
+          <SettingRow title="Nhập lịch" text={`Thêm sự kiện từ file${NBSP}.ics, ví dụ file xuất từ Google${NBSP}Calendar. Sự kiện đã có trong lịch thì không thêm lại.`}>
+            <input ref={picker} type="file" accept=".ics,text/calendar" style={{ display: "none" }} onChange={(change) => void pick(change)} />
+            <Button icon={<UploadOutlined />} loading={reading} onClick={() => picker.current?.click()}>
+              Chọn file .ics
+            </Button>
+          </SettingRow>
+        </Panel>
       </div>
+      {exporting && <ExportDialog categories={exporting} onClose={() => setExporting(undefined)} />}
+      {importing && (
+        <ImportDialog
+          name={importing.name}
+          calendar={importing.calendar}
+          categories={importing.kinds}
+          onClose={() => setImporting(undefined)}
+          onShow={() => go(viewPath("month", todayKey()))}
+        />
+      )}
     </>
   );
 }
