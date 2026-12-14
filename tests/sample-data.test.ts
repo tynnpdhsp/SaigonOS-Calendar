@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
+import { existsSync } from "node:fs";
 import { ACCOUNTS, buildPlan, renderSql } from "../scripts/sample/plan.ts";
+import { bannerFile, BANNERS } from "../web/src/model/banners.ts";
 import { addDays, lastDay, parseDay, vnDay, weekday } from "../web/src/utils/dates.ts";
+import { fileType, MAX_ATTACHMENTS } from "../web/src/utils/files.ts";
 import { lunarOf } from "../web/src/utils/lunarText.ts";
 import { TestDatabase } from "./support/database.ts";
 
@@ -59,6 +62,27 @@ test("the sample month has every case of the month view, whatever the day the co
         assert.ok(length > 0 && length <= 366 * 86_400_000 && event.title.length <= 200, `${today} ${event.title}`);
       }
     }
+  }
+});
+
+test("sample files belong to one event each and the sample banner is another free photo of the repo", () => {
+  for (const today of DAYS) {
+    const plan = buildPlan(today);
+    for (const calendar of plan.calendars) {
+      for (const attachment of calendar.attachments) {
+        assert.equal(calendar.events.filter((event) => event.title === attachment.title).length, 1, `${today} ${attachment.title}`);
+        assert.ok(attachment.files.length > 0 && attachment.files.length <= MAX_ATTACHMENTS);
+        for (const file of attachment.files) {
+          assert.equal(fileType(file.name), file.type, file.name);
+        }
+      }
+    }
+    const banner = plan.calendars[0]!.banner!;
+    assert.equal(banner.month, parseDay(today).month);
+    assert.notEqual(`banners/${banner.file}`, bannerFile(banner.month));
+    assert.equal(BANNERS[Number(banner.file.slice(0, 2)) - 1]!.license, "CC0-1.0");
+    assert.ok(existsSync(new URL(`../web/public/banners/${banner.file}`, import.meta.url)));
+    assert.equal(plan.calendars[1]!.banner, null);
   }
 });
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Repeat } from "../../web/src/model/types.ts";
-import { addDays, dayKey, parseDay, shiftMonth, shortDate, vnInstant } from "../../web/src/utils/dates.ts";
+import { addDays, dayKey, longDate, parseDay, shiftMonth, shortDate, vnInstant } from "../../web/src/utils/dates.ts";
 import { lunarOf } from "../../web/src/utils/lunarText.ts";
 import { allDayValue, firstOn } from "../../web/src/utils/repeat.ts";
 
@@ -46,6 +46,23 @@ export interface SampleSettings {
   weekStart: 1 | 7;
 }
 
+export interface SampleFile {
+  name: string;
+  type: string;
+  content: string;
+}
+
+export interface SampleAttachment {
+  title: string;
+  files: SampleFile[];
+}
+
+export interface SampleBanner {
+  month: number;
+  file: string;
+  focus: number;
+}
+
 export interface Calendar {
   account: Account;
   categories: [string, string][];
@@ -55,6 +72,8 @@ export interface Calendar {
   moves: SampleMove[];
   notes: [string, string][];
   settings: SampleSettings;
+  attachments: SampleAttachment[];
+  banner: SampleBanner | null;
 }
 
 export interface Plan {
@@ -192,6 +211,34 @@ export function buildPlan(today: string): Plan {
       [after(1), "Đăng ký lớp học bơi cho con."],
     ],
     settings: { morning: "06:30", weekStart: 1 },
+    attachments: [
+      {
+        title: "Làm việc với Sở Tài chính",
+        files: [
+          {
+            name: "Nội dung cần trao đổi.txt",
+            type: "text/plain",
+            content: "Nội dung làm việc với Sở Tài chính\n\n1. Dự toán kinh phí chuyển đổi số năm sau.\n2. Thời hạn nộp hồ sơ đề nghị cấp kinh phí.\n3. Mẫu biểu báo cáo quyết toán.\n",
+          },
+          {
+            name: "Dự toán kinh phí.csv",
+            type: "text/csv",
+            content: "\ufeffNội dung,Số tiền (đồng)\nMua sắm thiết bị,120000000\nTập huấn,35000000\nThuê phần mềm,48000000\n",
+          },
+        ],
+      },
+      {
+        title: "Họp phụ huynh",
+        files: [
+          {
+            name: "Giấy mời họp phụ huynh.txt",
+            type: "text/plain",
+            content: `Kính mời quý phụ huynh dự họp phụ huynh học sinh lớp 3A.\nThời gian: 08:00, ${longDate(after(9)).replace("Thứ", "thứ")}.\nĐịa điểm: phòng học lớp 3A.\n`,
+          },
+        ],
+      },
+    ],
+    banner: { month: current.month, file: current.month === 7 ? "06.webp" : "07.webp", focus: 60 },
   };
 
   const quang: Calendar = {
@@ -212,6 +259,8 @@ export function buildPlan(today: string): Plan {
     moves: [],
     notes: [[on(1), "Nhập lịch nghỉ lễ, tết của năm sau khi Bộ Nội vụ công bố."]],
     settings: { morning: null, weekStart: 7 },
+    attachments: [],
+    banner: null,
   };
 
   const shown = monthText(current);
@@ -232,6 +281,8 @@ export function buildPlan(today: string): Plan {
       `"Thắp hương ngày rằm" lặp hằng tháng theo âm lịch. "Giỗ ông nội" ngày ${shortDate(on(24))} lặp hằng năm theo âm lịch.`,
       `"Hạn nộp báo cáo tháng" lặp ngày 25 hằng tháng, "Sinh nhật mẹ" lặp hằng năm, "Lớp kỹ năng mềm" lặp mỗi thứ Tư, 6 lần.`,
       "Nhiều sự kiện có mốc nhắc. Tài khoản nthuong nhận tin buổi sáng lúc 06:30.",
+      `Sự kiện "Làm việc với Sở Tài chính" có 2 file đính kèm. Sự kiện "Họp phụ huynh" tháng ${monthText(next)} có giấy mời đính kèm.`,
+      `Lịch tháng ${shown} dùng ảnh bìa riêng thay cho ảnh bìa mặc định.`,
       "Tài khoản pmquang nhập được lịch nghỉ lễ, tết trên trang Lịch nghỉ lễ, tết. Lịch tháng của tài khoản này bắt đầu tuần từ Chủ Nhật.",
     ],
   };
@@ -307,6 +358,7 @@ SELECT core.seal_claims();
 SET LOCAL ROLE calendar_user;
 SET LOCAL search_path = calendar;
 DELETE FROM events;
+DELETE FROM banners;
 DELETE FROM month_notes;
 DELETE FROM places;
 ${categories}
