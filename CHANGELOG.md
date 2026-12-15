@@ -7,6 +7,8 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 
 ## [Chưa phát hành]
 
+## [1.2.0] - 2026-12-15
+
 ### Thêm
 
 - Nút có biểu tượng cái não trong khung Trợ lý bật hoặc tắt chế độ suy nghĩ của model. Trang Trợ lý AI tách riêng số liệu của các câu hỏi có bật suy nghĩ.
@@ -153,7 +155,8 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 - Lệnh `npm run sample-data` tạo hai tài khoản mẫu, một người dùng và một quản trị viên, cùng lịch của họ trong tháng trước, tháng này và tháng sau. Lịch của tháng này có đủ các trường hợp của lịch tháng. Chạy lại lệnh thì lịch được tạo lại theo ngày chạy mới.
 - Row-Level Security (RLS) cho mỗi người chỉ xem, sửa và xóa được danh mục, địa điểm, sự kiện và ghi chú của mình, kể cả khi gọi thẳng API. Các bảng này không ghi audit log, vì chỉ chủ sở hữu thay đổi được dữ liệu và dữ liệu đã xóa không được giữ lại.
 
-[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v1.1.0...HEAD
+[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v1.2.0
 [1.1.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v1.1.0
 [1.0.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v1.0.0
 [0.5.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v0.5.0
