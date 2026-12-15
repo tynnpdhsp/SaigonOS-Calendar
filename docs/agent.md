@@ -71,6 +71,10 @@ Mỗi sự kiện có ngày giờ, tên, danh mục, địa điểm, ghi chú, q
 
 Kết quả của mỗi lần gọi công cụ dài tối đa 36.000 ký tự. Kết quả dài hơn được bớt các dòng cuối và ghi số dòng còn lại, để trợ lý đọc tiếp bằng khoảng ngắn hơn.
 
+Nút có biểu tượng cái não bên trái ô hỏi bật hoặc tắt chế độ suy nghĩ. Rê chuột lên nút để xem chế độ đang bật hay tắt. Trình duyệt nhớ lựa chọn này. Lần đầu mở khung, chế độ suy nghĩ tắt.
+
+Khi bật, mọi lời gọi model của câu hỏi có `reasoning.enabled: true` và cho model trả tối đa 8000 token thay vì 1500, vì phần suy nghĩ cũng tính vào số token này. Giữa các lần gọi công cụ, ứng dụng gửi lại phần `reasoning_details` của model để model nghĩ tiếp. Khung Trợ lý không hiện nội dung suy nghĩ. Chế độ này hợp với câu hỏi phải so sánh nhiều sự kiện, ví dụ tìm khung giờ rảnh, nhưng tốn thêm token. Điền form và đọc giấy mời luôn tắt suy nghĩ.
+
 Trợ lý không thêm, sửa hay xóa được sự kiện và việc. Mỗi câu hỏi được gọi model tối đa 6 lần. Cuộc trò chuyện chỉ được giữ trong trang đang mở, mỗi câu hỏi gửi kèm tối đa 20 tin trước đó. Câu lệnh hệ thống nằm trong file [assistant.md](../web/src/agent/prompts/assistant.md).
 
 ## Dữ liệu gửi tới service AI
@@ -87,15 +91,15 @@ Trình duyệt gửi tới service AI các dữ liệu sau:
 | `provider.data_collection: "deny"` | Chỉ chuyển tới nhà cung cấp không lưu và không dùng dữ liệu để huấn luyện |
 | `provider.zdr: true` | Chỉ chuyển tới endpoint không lưu dữ liệu |
 | `provider.require_parameters: true` | Chỉ chuyển tới nhà cung cấp hỗ trợ đủ các tham số của lời gọi |
-| `reasoning.enabled: false` | Tắt phần suy luận của model để trả lời nhanh hơn |
+| `reasoning.enabled` | Tắt phần suy luận của model để trả lời nhanh hơn. Chỉ bật khi người dùng bật chế độ suy nghĩ trong khung Trợ lý |
 
 Lõi không lưu nội dung lời gọi. Mỗi lời gọi có một dòng trong bảng `core.external_calls` của lõi.
 
 ## Giám sát và tắt trợ lý
 
-Mỗi lần gọi model, trình duyệt ghi một dòng vào bảng `agent_calls`. Dòng này ghi thời điểm, tài khoản, chức năng, model, nhà cung cấp, số token, chi phí, thời gian, các công cụ đã dùng và kết quả. Bảng không ghi nội dung câu hỏi và chỉ cho thêm dòng, không cho sửa hay xóa. Mỗi người dùng xem được các dòng của mình.
+Mỗi lần gọi model, trình duyệt ghi một dòng vào bảng `agent_calls`. Dòng này ghi thời điểm, tài khoản, chức năng, model, nhà cung cấp, số token, chi phí, thời gian, các công cụ đã dùng và kết quả. Câu hỏi có bật suy nghĩ được ghi thành chức năng riêng. Bảng không ghi nội dung câu hỏi và chỉ cho thêm dòng, không cho sửa hay xóa. Mỗi người dùng xem được các dòng của mình.
 
-Trang Trợ lý AI trong nhóm Quản trị dành cho role `calendar.quan-tri`. Trang có công tắc bật, tắt trợ lý cho mọi người dùng, ô chọn model, trạng thái khóa, số lời gọi, token và chi phí của tháng theo từng chức năng, cùng các lần gọi model gần đây. Việc bật, tắt và đổi model được ghi vào audit log.
+Trang Trợ lý AI trong nhóm Quản trị dành cho role `calendar.quan-tri`. Trang có công tắc bật, tắt trợ lý cho mọi người dùng, ô chọn model, trạng thái khóa, số lời gọi, token và chi phí của tháng theo từng chức năng, cùng các lần gọi model gần đây. Bảng số liệu của tháng chia theo bốn chức năng: Tạo sự kiện bằng AI (điền form từ một câu), Đọc giấy mời, Trợ lý và Trợ lý (bật suy nghĩ). Việc bật, tắt và đổi model được ghi vào audit log.
 
 Công tắc trên trang này ẩn mọi nút của trợ lý. Lõi không đọc công tắc này. Để chặn hẳn ở máy chủ, xóa dòng `CALENDAR_AI_KEY` trong file `.env` rồi chạy `saigonos up`. Khi đó mọi lời gọi tới service `ai` nhận mã 503.
 

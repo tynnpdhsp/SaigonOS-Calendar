@@ -25,6 +25,6 @@ Danh mục ngày lễ và căn cứ pháp lý được trình bày ở trang [Ng
 1. Bấm Trợ lý AI ở menu bên trái, nhóm Quản trị.
 2. Bật hoặc tắt trợ lý cho mọi người dùng. Khi trợ lý tắt, mọi nút của trợ lý bị ẩn.
 3. Gõ tên model theo dạng nhà phát triển/tên model rồi bấm Lưu model. Model phải đọc được ảnh, và không dùng model miễn phí có đuôi `:free`.
-4. Bảng số liệu ghi số lời gọi, token và chi phí của tháng theo từng chức năng. Bảng bên dưới liệt kê các lần gọi model gần đây.
+4. Bảng số liệu ghi số lời gọi, token và chi phí của tháng theo từng chức năng. Câu hỏi có bật suy nghĩ nằm ở dòng Trợ lý (bật suy nghĩ). Bảng bên dưới liệt kê các lần gọi model gần đây.
 
 Khóa của dịch vụ AI được đặt ở biến `CALENDAR_AI_KEY` trong file `.env` của hệ thống, như ở trang [Trợ lý AI](../agent.md).

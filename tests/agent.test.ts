@@ -2,7 +2,18 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { allowedModel, chatBody, DEFAULT_MODEL, PROVIDER, plainText, promptText, runAgent, type Step } from "../web/src/agent/agent.ts";
+import {
+  allowedModel,
+  type ChatMessage,
+  chatBody,
+  DEFAULT_MODEL,
+  PROVIDER,
+  plainText,
+  promptText,
+  runAgent,
+  type Step,
+  THINKING_TOKENS,
+} from "../web/src/agent/agent.ts";
 import { formSession, formTool } from "../web/src/agent/form.ts";
 import { READ_TOOLS } from "../web/src/agent/tools.ts";
 
@@ -98,6 +109,45 @@ test("the assistant reads with its tools, gets the results back and stops when i
     ["system", "user", "assistant", "user", "assistant", "tool"],
   );
   assert.match(second.at(-1)!.content, /Họp chi bộ/);
+});
+
+test("thinking turns on reasoning with room for it and sends the reasoning back between tool calls", async () => {
+  const sent: Record<string, unknown>[] = [];
+  const details = [{ type: "reasoning.text", text: "Cần đọc lịch tuần sau trước.", format: "unknown", index: 0 }];
+  const replies = [
+    reply({
+      content: "",
+      reasoning: "Cần đọc lịch tuần sau trước.",
+      reasoning_details: details,
+      tool_calls: [call("a", "lich_trong_khoang", { tu_ngay: "2026-12-21", den_ngay: "2026-12-27" })],
+    }),
+    reply({ content: "Chiều thứ Tư, 23/12/2026 bạn rảnh từ 13:00 đến 17:00." }),
+  ];
+  const result = await runAgent({
+    model: DEFAULT_MODEL,
+    system: "Hệ thống",
+    history: [],
+    question: "Tuần sau chiều nào tôi rảnh?",
+    tools: READ_TOOLS,
+    execute: async () => ({ su_kien: [] }),
+    complete: async (body) => {
+      sent.push(structuredClone(body));
+      return replies.shift();
+    },
+    maxTokens: 1500,
+    thinking: true,
+  });
+  assert.equal(result.answer, "Chiều thứ Tư, 23/12/2026 bạn rảnh từ 13:00 đến 17:00.");
+  assert.deepEqual(
+    sent.map((body) => [body.reasoning, body.max_tokens]),
+    [
+      [{ enabled: true }, THINKING_TOKENS],
+      [{ enabled: true }, THINKING_TOKENS],
+    ],
+  );
+  const asked = (sent[1]!.messages as ChatMessage[]).find((message) => message.role === "assistant")!;
+  assert.deepEqual(asked.reasoning_details, details);
+  assert.equal("reasoning" in asked, false);
 });
 
 test("a tool that fails gives the model the error, and the loop stops after the last step", async () => {

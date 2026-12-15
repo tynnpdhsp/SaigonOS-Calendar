@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { Button, Drawer, Grid, Input, Spin } from "antd";
+import { Button, Drawer, Grid, Input, Spin, Tooltip } from "antd";
+import { Brain } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { HISTORY_LIMIT } from "../agent/agent";
 import type { Category } from "../model/types";
@@ -11,6 +12,8 @@ interface Props {
   settings: AgentSettings;
   onClose: () => void;
 }
+
+const THINKING_KEY = "calendar.assistant-thinking";
 
 const SUGGESTIONS = ["Tuần sau tôi có lịch gì?", "Tôi còn việc nào chưa xong?", "Rằm tháng này là ngày nào?", "Tết Nguyên đán năm sau được nghỉ những ngày nào?"];
 
@@ -55,6 +58,8 @@ export function AssistantDrawer({ open, settings, onClose }: Props) {
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState<string[]>([]);
   const [error, setError] = useState<string>();
+  const [thinking, setThinking] = useState(() => localStorage.getItem(THINKING_KEY) === "1");
+  const [pondering, setPondering] = useState(false);
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -67,6 +72,11 @@ export function AssistantDrawer({ open, settings, onClose }: Props) {
     end.current?.scrollIntoView({ block: "end" });
   }, [turns, busy, live]);
 
+  function toggleThinking() {
+    localStorage.setItem(THINKING_KEY, thinking ? "0" : "1");
+    setThinking(!thinking);
+  }
+
   async function send(text: string) {
     const asked = text.trim();
     if (!asked || !categories || busy) {
@@ -77,9 +87,10 @@ export function AssistantDrawer({ open, settings, onClose }: Props) {
     setQuestion("");
     setError(undefined);
     setLive([]);
+    setPondering(thinking);
     setBusy(true);
     try {
-      const answer = await askAssistant(settings, asked, before, categories, (step) => setLive((tools) => [...tools, ...step.tools]));
+      const answer = await askAssistant(settings, asked, before, categories, thinking, (step) => setLive((tools) => [...tools, ...step.tools]));
       setTurns((current) => [...current, answer]);
     } catch (reason) {
       setError((reason as Error).message);
@@ -106,6 +117,16 @@ export function AssistantDrawer({ open, settings, onClose }: Props) {
       footer={
         <div className="assistant-footer">
           <div className="assistant-input">
+            <Tooltip title={thinking ? "Đang bật suy nghĩ" : "Đang tắt suy nghĩ"}>
+              <Button
+                type="text"
+                className={thinking ? "thinking-toggle on" : "thinking-toggle"}
+                icon={<Brain size={18} strokeWidth={1.75} aria-hidden="true" />}
+                aria-pressed={thinking}
+                aria-label="Suy nghĩ"
+                onClick={toggleThinking}
+              />
+            </Tooltip>
             <Input.TextArea
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
@@ -156,7 +177,7 @@ export function AssistantDrawer({ open, settings, onClose }: Props) {
         {busy && (
           <div className="turn reply pending">
             <Spin size="small" />
-            <span>{live.length > 0 ? `Đang tra ${labels(live)}` : "Đang đọc câu hỏi"}</span>
+            <span>{live.length > 0 ? `Đang tra ${labels(live)}` : pondering ? "Đang suy nghĩ" : "Đang đọc câu hỏi"}</span>
           </div>
         )}
         {error && <p className="agent-note error">{error}</p>}

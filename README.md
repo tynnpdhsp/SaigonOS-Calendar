@@ -15,11 +15,11 @@ SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch và c�
 Các lệnh sau tải file release, kiểm tra mã băm, build giao diện rồi cài đặt ứng dụng. File release chỉ chứa mã nguồn, nên lệnh `npm ci` tải các thư viện của giao diện từ npm. Các lệnh chạy trong môi trường conda `saigonos`:
 
 ```bash
-curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v1.1.0/saigonos-calendar-1.1.0.tar.gz
-curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v1.1.0/SHA256SUMS
+curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v1.2.0/saigonos-calendar-1.2.0.tar.gz
+curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v1.2.0/SHA256SUMS
 sha256sum --check SHA256SUMS
-tar -xzf saigonos-calendar-1.1.0.tar.gz
-cd saigonos-calendar-1.1.0
+tar -xzf saigonos-calendar-1.2.0.tar.gz
+cd saigonos-calendar-1.2.0
 npm ci
 npm run build
 saigonos apply .
