@@ -12,7 +12,11 @@ import { useLoad } from "../hooks/useLoad";
 import { type AgentCall, agentCalls, agentSettings, agentUsage, type Feature, keyStatus, setAgent, TESTED_MODELS, TOOL_LABELS, type Usage } from "../services/agent";
 import { noticeTime, todayKey } from "../utils/dates.ts";
 
-const FEATURES: Record<Feature, string> = { sentence: "Gõ một câu", invitation: "Đọc giấy mời", assistant: "Trợ lý" };
+const FEATURES: Record<Feature, string> = {
+  sentence: "Tạo sự kiện bằng AI",
+  invitation: "Đọc giấy mời",
+  assistant: "Trợ lý",
+};
 
 interface UsageRow {
   key: string;
@@ -121,7 +125,7 @@ export function AgentPage(_: PageProps) {
   const callColumns: ColumnsType<AgentCall> = [
     { title: "Thời điểm", dataIndex: "called_at", width: 140, render: (value: string) => noticeTime(value) },
     { title: "Tài khoản", dataIndex: "username", width: 140, ellipsis: true },
-    { title: "Chức năng", dataIndex: "feature", width: 120, render: (value: Feature) => FEATURES[value] },
+    { title: "Chức năng", dataIndex: "feature", width: 170, render: (value: Feature) => FEATURES[value] },
     {
       title: "Model, nhà cung cấp",
       width: 210,
@@ -241,7 +245,7 @@ export function AgentPage(_: PageProps) {
             columns={callColumns}
             pagination={{ pageSize: 20, showSizeChanger: false }}
             locale={{ emptyText: "Chưa có lần gọi model nào" }}
-            scroll={{ x: 1140 }}
+            scroll={{ x: 1190 }}
           />
         </Panel>
         <p className="muted agent-footnote">
