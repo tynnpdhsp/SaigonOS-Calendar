@@ -18,6 +18,7 @@ const DESCRIPTIONS: Record<string, string> = {
   centrifuge: "Kết nối Centrifugo để nhận thông báo tức thời",
   dayjs: "Định dạng ngày giờ theo tiếng Việt cho các thành phần của Ant Design",
   "keycloak-js": "Đăng nhập bằng Keycloak theo luồng Authorization Code với PKCE",
+  "lucide-react": "Biểu tượng cái não của nút suy nghĩ trong khung Trợ lý, vì Ant Design không có biểu tượng này",
   "pdfjs-dist": "Đọc chữ và vẽ trang của file PDF giấy mời ngay trong trình duyệt",
   pg: "Kết nối PostgreSQL trong unit test của các file SQL",
   react: "Thư viện dựng giao diện",
@@ -40,6 +41,7 @@ interface LockEntry {
   version?: string;
   license?: string;
   dev?: boolean;
+  devOptional?: boolean;
 }
 
 interface Row {
@@ -92,7 +94,8 @@ for (const [path, entry] of Object.entries(lock.packages)) {
   const name = path.slice(path.lastIndexOf("node_modules/") + "node_modules/".length);
   const version = entry.version ?? "";
   const license = entry.license ?? "";
-  if (!allowed(license, entry.dev ? TOOL_LICENSES : LIBRARY_LICENSES)) {
+  const dev = entry.dev === true || entry.devOptional === true;
+  if (!allowed(license, dev ? TOOL_LICENSES : LIBRARY_LICENSES)) {
     errors.push(`Gói ${name} ${version} dùng giấy phép "${license || "không ghi"}" chưa được cho phép.`);
   }
   const isDirect = direct.has(name) && path === `node_modules/${name}`;
@@ -101,7 +104,7 @@ for (const [path, entry] of Object.entries(lock.packages)) {
     errors.push(`Gói ${name} chưa có mô tả trong scripts/dependencies.ts.`);
   }
   const row = { name, version, license, description: description ?? "" };
-  if (!entry.dev) {
+  if (!dev) {
     const same = libraries.find((other) => other.name === name && other.version === version);
     if (!same) {
       libraries.push(row);

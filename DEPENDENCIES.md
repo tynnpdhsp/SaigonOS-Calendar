@@ -98,6 +98,7 @@ Các thư viện này được npm tải về và đóng gói vào giao diện k
 | json2mq | 0.2.0 | MIT | Phụ thuộc gián tiếp | https://www.npmjs.com/package/json2mq/v/0.2.0 |
 | keycloak-js | 26.2.5 | Apache-2.0 | Đăng nhập bằng Keycloak theo luồng Authorization Code với PKCE | https://www.npmjs.com/package/keycloak-js/v/26.2.5 |
 | long | 5.3.2 | Apache-2.0 | Phụ thuộc gián tiếp | https://www.npmjs.com/package/long/v/5.3.2 |
+| lucide-react | 1.91.0 | ISC | Biểu tượng cái não của nút suy nghĩ trong khung Trợ lý, vì Ant Design không có biểu tượng này | https://www.npmjs.com/package/lucide-react/v/1.91.0 |
 | pdfjs-dist | 6.5.438 | Apache-2.0 | Đọc chữ và vẽ trang của file PDF giấy mời ngay trong trình duyệt | https://www.npmjs.com/package/pdfjs-dist/v/6.5.438 |
 | protobufjs | 7.6.6 | BSD-3-Clause | Phụ thuộc gián tiếp | https://www.npmjs.com/package/protobufjs/v/7.6.6 |
 | react | 19.3.1 | MIT | Thư viện dựng giao diện | https://www.npmjs.com/package/react/v/19.3.1 |

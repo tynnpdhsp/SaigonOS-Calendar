@@ -2,6 +2,7 @@
 export const PROVIDER = Object.freeze({ data_collection: "deny", zdr: true, require_parameters: true, sort: "throughput" });
 export const DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1017";
 export const HISTORY_LIMIT = 20;
+export const THINKING_TOKENS = 8000;
 const MODEL_PATTERN = /^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*(:[a-z0-9-]+)?$/;
 const TOOL_RESULT_LIMIT = 40_000;
 
@@ -18,6 +19,7 @@ export interface ChatMessage {
   content: string | Part[];
   tool_calls?: ToolCall[];
   tool_call_id?: string;
+  reasoning_details?: unknown[];
 }
 
 export interface ToolSpec {
@@ -58,6 +60,7 @@ export interface AgentRun {
   maxSteps?: number;
   limitMessage?: string;
   maxTokens?: number;
+  thinking?: boolean;
   now?(): number;
 }
 
@@ -83,7 +86,7 @@ export function allowedModel(model: string): boolean {
   return model.length <= 100 && MODEL_PATTERN.test(model) && !model.endsWith(":free");
 }
 
-export function chatBody(model: string, messages: ChatMessage[], tools: ToolSpec[], maxTokens: number): Record<string, unknown> {
+export function chatBody(model: string, messages: ChatMessage[], tools: ToolSpec[], maxTokens: number, thinking = false): Record<string, unknown> {
   if (!allowedModel(model)) {
     throw new Error("Tên model không hợp lệ hoặc là model miễn phí có đuôi :free");
   }
@@ -93,7 +96,7 @@ export function chatBody(model: string, messages: ChatMessage[], tools: ToolSpec
     ...(tools.length > 0 ? { tools, tool_choice: "auto" } : {}),
     temperature: 0.2,
     max_tokens: maxTokens,
-    reasoning: { enabled: false },
+    reasoning: { enabled: thinking },
     usage: { include: true },
     provider: { ...PROVIDER },
   };
@@ -105,7 +108,7 @@ function count(value: unknown): number | null {
 
 export function readReply(body: unknown): Reply {
   const data = (body ?? {}) as {
-    choices?: { message?: { content?: unknown; tool_calls?: unknown } }[];
+    choices?: { message?: { content?: unknown; tool_calls?: unknown; reasoning_details?: unknown } }[];
     usage?: Record<string, unknown>;
     provider?: unknown;
     error?: { message?: unknown };
@@ -118,11 +121,13 @@ export function readReply(body: unknown): Reply {
     throw new Error("Dịch vụ AI không trả về câu trả lời");
   }
   const calls = Array.isArray(message.tool_calls) ? (message.tool_calls as ToolCall[]) : [];
+  const details = Array.isArray(message.reasoning_details) && message.reasoning_details.length > 0 ? message.reasoning_details : null;
   return {
     message: {
       role: "assistant",
       content: typeof message.content === "string" ? message.content : "",
       ...(calls.length > 0 ? { tool_calls: calls } : {}),
+      ...(details ? { reasoning_details: details } : {}),
     },
     usage: {
       prompt_tokens: count(data.usage?.prompt_tokens),
@@ -148,6 +153,8 @@ function failure(error: unknown): string {
 export async function runAgent(run: AgentRun): Promise<AgentResult> {
   const now = run.now ?? Date.now;
   const maxSteps = run.maxSteps ?? 6;
+  const thinking = run.thinking ?? false;
+  const maxTokens = thinking ? THINKING_TOKENS : (run.maxTokens ?? 1500);
   const messages: ChatMessage[] = [
     { role: "system", content: run.system },
     ...run.history.slice(-HISTORY_LIMIT).map(({ role, content }) => ({ role, content })),
@@ -158,7 +165,7 @@ export async function runAgent(run: AgentRun): Promise<AgentResult> {
     const started = now();
     let reply: Reply;
     try {
-      reply = readReply(await run.complete(chatBody(run.model, messages, run.tools, run.maxTokens ?? 1500)));
+      reply = readReply(await run.complete(chatBody(run.model, messages, run.tools, maxTokens, thinking)));
     } catch (error) {
       await run.onStep?.({ tools: [], usage: { prompt_tokens: null, completion_tokens: null, cost: null }, provider: null, durationMs: now() - started, error: failure(error) });
       throw error;
@@ -168,7 +175,7 @@ export async function runAgent(run: AgentRun): Promise<AgentResult> {
     if (calls.length === 0) {
       return { answer: plainText(String(reply.message.content)), tools: used, steps: step };
     }
-    messages.push({ role: "assistant", content: reply.message.content, tool_calls: calls });
+    messages.push(reply.message);
     for (const call of calls) {
       used.push(call.function.name);
       let result: unknown;

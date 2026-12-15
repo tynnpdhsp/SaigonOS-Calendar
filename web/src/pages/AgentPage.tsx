@@ -16,6 +16,7 @@ const FEATURES: Record<Feature, string> = {
   sentence: "Tạo sự kiện bằng AI",
   invitation: "Đọc giấy mời",
   assistant: "Trợ lý",
+  thinking: "Trợ lý (bật suy nghĩ)",
 };
 
 interface UsageRow {

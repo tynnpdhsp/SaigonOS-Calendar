@@ -2512,13 +2512,24 @@ button.tl-day-link:hover .tl-weekday {
 
 .assistant-input {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 8px;
 }
 
 .assistant-input .ant-btn {
   flex: none;
   min-width: 76px;
+}
+
+.assistant-input .thinking-toggle {
+  min-width: 32px;
+  color: #475569;
+}
+
+.assistant-input .thinking-toggle.on,
+.assistant-input .thinking-toggle.on:hover {
+  background: #d1fae5;
+  color: #047857;
 }
 
 .assistant-note {
@@ -2528,6 +2539,14 @@ button.tl-day-link:hover .tl-weekday {
 @media (max-width: 575px) {
   .agent-row {
     flex-wrap: wrap;
+  }
+
+  .assistant-input {
+    gap: 6px;
+  }
+
+  .assistant-input .ant-btn-primary {
+    min-width: 56px;
   }
 
   .agent-row .ant-input {

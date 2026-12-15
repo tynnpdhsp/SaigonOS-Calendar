@@ -13,7 +13,7 @@ import { attachmentNames, holidaysBetween, monthNotesBetween, occurrencesBetween
 import type { Invitation } from "./invitation";
 import { completionsDueBetween, completionsSince, openTasks, searchTasks } from "./tasks";
 
-export type Feature = "sentence" | "invitation" | "assistant";
+export type Feature = "sentence" | "invitation" | "assistant" | "thinking";
 
 export interface AgentSettings {
   enabled: boolean;
@@ -267,7 +267,14 @@ export function fillFromInvitation(settings: AgentSettings, invitation: Invitati
   return fillForm(settings, "invitation", question, categories, places, onStep);
 }
 
-export async function askAssistant(settings: AgentSettings, question: string, history: ChatTurn[], categories: Category[], onStep?: (step: Step) => void): Promise<ChatTurn> {
+export async function askAssistant(
+  settings: AgentSettings,
+  question: string,
+  history: ChatTurn[],
+  categories: Category[],
+  thinking: boolean,
+  onStep?: (step: Step) => void,
+): Promise<ChatTurn> {
   const now = Date.now();
   const today = todayKey(now);
   const result = await runAgent({
@@ -292,7 +299,8 @@ export async function askAssistant(settings: AgentSettings, question: string, hi
       places,
     }),
     complete: completion,
-    onStep: record("assistant", settings.model, onStep),
+    thinking,
+    onStep: record(thinking ? "thinking" : "assistant", settings.model, onStep),
   });
   return { role: "assistant", content: result.answer, tools: result.tools };
 }
