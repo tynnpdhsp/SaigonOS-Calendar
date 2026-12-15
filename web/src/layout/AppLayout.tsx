@@ -50,7 +50,7 @@ export function AppLayout({ routes, active, go, children }: Props) {
       <Layout.Sider
         className="sider"
         theme="light"
-        width={248}
+        width={narrow ? 248 : 208}
         collapsedWidth={narrow ? 0 : 76}
         collapsible
         trigger={narrow ? null : undefined}
