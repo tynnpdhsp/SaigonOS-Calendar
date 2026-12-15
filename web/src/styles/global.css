@@ -1234,7 +1234,7 @@ button.tl-day-link:hover .tl-weekday {
 
 .lunar {
   overflow: hidden;
-  color: #5b6b81;
+  color: #828f9f;
   font-size: 13px;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1252,7 +1252,7 @@ button.tl-day-link:hover .tl-weekday {
 .out .solar,
 .out .lunar,
 .out .lunar.marked {
-  color: #646b78;
+  color: #898e98;
   font-weight: 400;
 }
 
