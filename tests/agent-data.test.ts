@@ -82,6 +82,7 @@ test("nobody edits, removes or forges a logged call, not even the owner of the t
 
 test("a logged call keeps the features, statuses and lengths the screens can show", async () => {
   await assert.rejects(record(AN, "catalog"), /agent_call_feature/);
+  assert.ok(await record(AN, "thinking"));
   await assert.rejects(record(AN, "assistant", "error", null), /agent_call_error_status/);
   await assert.rejects(record(AN, "assistant", "ok", "Lỗi"), /agent_call_error_status/);
   const id = await record(AN, "invitation", "error", "x".repeat(800));
@@ -96,6 +97,7 @@ test("the month usage counts calls, errors, tokens and cost per feature by Vietn
     ["2027-01-31T23:30:00+07:00", "user-an", "sentence", 700, 0.0001, "ok", null],
     ["2027-02-01T00:10:00+07:00", "user-an", "sentence", 800, 0.0002, "ok", null],
     ["2027-02-14T09:00:00+07:00", "user-an", "invitation", 2000, 0.0015, "error", "Dịch vụ AI trả lời quá lâu"],
+    ["2027-02-20T10:00:00+07:00", "user-binh", "thinking", 1500, 0.0012, "ok", null],
     ["2027-02-28T23:59:00+07:00", "user-binh", "assistant", 1200, 0.0004, "ok", null],
     ["2027-03-01T00:00:00+07:00", "user-binh", "assistant", 1300, 0.0005, "ok", null],
   ];
@@ -107,5 +109,10 @@ test("the month usage counts calls, errors, tokens and cost per feature by Vietn
       Object.values(row).map(String).join(" "),
     );
   assert.deepEqual(await usage(AN), ["invitation 1 1 2000 50 0.001500", "sentence 1 0 800 50 0.000200"]);
-  assert.deepEqual(await usage(ADMIN), ["assistant 1 0 1200 50 0.000400", "invitation 1 1 2000 50 0.001500", "sentence 1 0 800 50 0.000200"]);
+  assert.deepEqual(await usage(ADMIN), [
+    "assistant 1 0 1200 50 0.000400",
+    "invitation 1 1 2000 50 0.001500",
+    "sentence 1 0 800 50 0.000200",
+    "thinking 1 0 1500 50 0.001200",
+  ]);
 });

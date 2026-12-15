@@ -119,3 +119,11 @@ test("each model call is logged for its caller, an admin sees every call and nob
   assert.equal(await usage(other), 0);
   assert.ok((await usage(admin)) >= 1);
 });
+
+test("a question asked with thinking on is logged and counted as its own feature", async () => {
+  const recorded = await api("POST", "/rpc/record_agent_call", await fresh(user), { ...CALL, feature: "thinking" });
+  assert.equal(recorded.status, 200, recorded.body);
+  const month = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+  const usage = (await api("GET", `/rpc/agent_usage?month=${month}&feature=eq.thinking`, await fresh(user))).json() as { calls: number }[];
+  assert.equal(usage[0]?.calls, 1);
+});
