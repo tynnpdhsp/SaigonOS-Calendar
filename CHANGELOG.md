@@ -7,6 +7,18 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Nút có biểu tượng cái não trong khung Trợ lý bật hoặc tắt chế độ suy nghĩ của model. Trang Trợ lý AI tách riêng số liệu của các câu hỏi có bật suy nghĩ.
+- Hai màu mới cho danh mục là Hồng và Vàng. Màu hồng cũ đổi tên thành Hồng đậm.
+- Khung chi tiết của ngày trên lịch tháng có nút đóng ở góc phải trên.
+
+### Thay đổi
+
+- Sidebar trên máy tính hẹp từ 248 px còn 208 px.
+- Ở trang Trợ lý AI, chức năng Gõ một câu đổi tên thành Tạo sự kiện bằng AI.
+- Số âm lịch và số ngày của tháng trước, tháng sau trên lịch tháng nhạt hơn.
+
 ## [1.1.0] - 2026-12-15
 
 ### Thêm
