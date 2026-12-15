@@ -1429,6 +1429,20 @@ button.tl-day-link:hover .tl-weekday {
   width: 340px;
 }
 
+.day-top {
+  display: flex;
+  align-self: stretch;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.day-close {
+  flex: none;
+  margin: -2px -6px 0 0;
+  color: #475569;
+}
+
 .day-title {
   display: flex;
   flex-direction: column;

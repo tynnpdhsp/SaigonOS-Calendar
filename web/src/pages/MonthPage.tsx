@@ -178,25 +178,26 @@ export function MonthPage({ go }: PageProps) {
   const items = data ? dayItems(data.holidays, visible(data.events, hidden), marks) : [];
   const colors = new Map((data?.kinds ?? []).map((kind) => [kind.id, kind.color]));
   const { open, add } = editor;
-  const details = (day: string, close: () => void) => (
+  const details = (day: string, close?: () => void) => (
     <DayDetails
       day={day}
       items={items}
       colors={colors}
+      onClose={close}
       onAdd={(key) => {
-        close();
+        close?.();
         add(key);
       }}
       onAddTask={(key) => {
-        close();
+        close?.();
         jobs.add(key);
       }}
       onOpen={(event) => {
-        close();
+        close?.();
         open(event);
       }}
       onOpenTask={(mark) => {
-        close();
+        close?.();
         jobs.openMark(mark);
       }}
     />
@@ -273,7 +274,7 @@ export function MonthPage({ go }: PageProps) {
           <Skeleton active paragraph={{ rows: 10 }} />
         </div>
       )}
-      {compact && data && <div className="day-panel">{details(selected, () => undefined)}</div>}
+      {compact && data && <div className="day-panel">{details(selected)}</div>}
       {data && !custom && <BannerCredit banner={BANNERS[month - 1]!} />}
       {data && editor.dialogs}
       {data && jobs.dialogs}

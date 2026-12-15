@@ -29,7 +29,7 @@ interface Props {
   weekStart: number;
   focus?: string;
   selected: string;
-  details: (day: string, close: () => void) => ReactNode;
+  details: (day: string, close?: () => void) => ReactNode;
   onOpen: (event: CalendarEvent) => void;
   onOpenTask?: (mark: TaskMark) => void;
   onSelect: (day: string) => void;

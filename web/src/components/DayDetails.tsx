@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { BorderOutlined, CheckSquareOutlined, PlusOutlined, RetweetOutlined } from "@ant-design/icons";
-import { Button } from "antd";
+import { BorderOutlined, CheckSquareOutlined, MinusOutlined, PlusOutlined, RetweetOutlined } from "@ant-design/icons";
+import { Button, Tooltip } from "antd";
 import type { CalendarEvent, Holiday } from "../model/types";
 import { longDate } from "../utils/dates.ts";
 import { type DayItem, itemsOn, timeText } from "../utils/items.ts";
@@ -17,6 +17,7 @@ interface Props {
   onAddTask?: (day: string) => void;
   onOpen: (event: CalendarEvent) => void;
   onOpenTask?: (mark: TaskMark) => void;
+  onClose?: () => void;
 }
 
 function kindText(holiday: Holiday): string {
@@ -39,15 +40,22 @@ function taskState(mark: TaskMark, late: boolean): string {
   return late ? `Việc trễ${NBSP}hạn` : `Việc cần${NBSP}làm`;
 }
 
-export function DayDetails({ day, items, colors, onAdd, onAddTask, onOpen, onOpenTask }: Props) {
+export function DayDetails({ day, items, colors, onAdd, onAddTask, onOpen, onOpenTask, onClose }: Props) {
   const found = itemsOn(items, day);
   const holidays = found.flatMap((entry) => (entry.holiday ? [entry.holiday] : []));
   const lines = found.filter((entry) => entry.event || entry.task);
   return (
     <div className="day-details">
-      <div className="day-title">
-        <strong>{longDate(day)}</strong>
-        <span>{lunarLong(lunarOf(day))} âm lịch</span>
+      <div className="day-top">
+        <div className="day-title">
+          <strong>{longDate(day)}</strong>
+          <span>{lunarLong(lunarOf(day))} âm lịch</span>
+        </div>
+        {onClose && (
+          <Tooltip title="Đóng">
+            <Button type="text" size="small" className="day-close" icon={<MinusOutlined />} aria-label="Đóng" onClick={onClose} />
+          </Tooltip>
+        )}
       </div>
       {holidays.length > 0 && (
         <ul className="day-holidays">
