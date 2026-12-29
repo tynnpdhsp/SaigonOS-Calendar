@@ -7,6 +7,20 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 
 ## [Chưa phát hành]
 
+## [1.3.0] - 2026-12-30
+
+### Thêm
+
+- File bị xóa khỏi kho file khi được gỡ khỏi sự kiện, hoặc khi sự kiện có file đó bị xóa. Ảnh bìa riêng bị xóa khi được thay hoặc khi tháng trở lại ảnh mặc định. File còn được một sự kiện hay một ảnh bìa khác dùng thì được giữ lại.
+- File vừa tải lên bị xóa khi form sự kiện hoặc hộp thoại ảnh bìa được đóng mà không lưu.
+- Chạy lại lệnh `npm run sample-data` thì file đính kèm và ảnh bìa của lần chạy trước cũng bị xóa.
+
+### Thay đổi
+
+- Ứng dụng cần SaigonOS 1.7.0 trở lên, vì từ bản này ứng dụng xóa được file. Nâng cấp ứng dụng không thay đổi sự kiện, file đính kèm và ảnh bìa đang có. CI chạy integration test trên SaigonOS 1.7.0.
+- Hộp xác nhận xóa sự kiện có file ghi rõ file đính kèm cũng bị xóa.
+- Giao diện đọc việc cần làm bằng danh sách cột thay cho `select=*`.
+
 ## [1.2.0] - 2026-12-15
 
 ### Thêm
@@ -155,7 +169,8 @@ Mục "Chưa phát hành" ghi các thay đổi đã có trên `main` nhưng chư
 - Lệnh `npm run sample-data` tạo hai tài khoản mẫu, một người dùng và một quản trị viên, cùng lịch của họ trong tháng trước, tháng này và tháng sau. Lịch của tháng này có đủ các trường hợp của lịch tháng. Chạy lại lệnh thì lịch được tạo lại theo ngày chạy mới.
 - Row-Level Security (RLS) cho mỗi người chỉ xem, sửa và xóa được danh mục, địa điểm, sự kiện và ghi chú của mình, kể cả khi gọi thẳng API. Các bảng này không ghi audit log, vì chỉ chủ sở hữu thay đổi được dữ liệu và dữ liệu đã xóa không được giữ lại.
 
-[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v1.2.0...HEAD
+[Chưa phát hành]: https://github.com/tynnpdhsp/SaigonOS-Calendar/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v1.3.0
 [1.2.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v1.2.0
 [1.1.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v1.1.0
 [1.0.0]: https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/tag/v1.0.0
