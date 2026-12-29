@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { core, upload } from "./api";
+import { core, rpc, upload } from "./api";
 
 export type FileStatus = "pending_upload" | "pending_scan" | "clean" | "infected";
 export type UploadStage = "uploading" | "scanning";
@@ -20,14 +20,21 @@ function pause(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-export async function uploadFile(body: Blob, name: string, type: string, onStage?: (stage: UploadStage) => void): Promise<StoredFile> {
-  onStage?.("uploading");
+export async function uploadFile(
+  body: Blob,
+  name: string,
+  type: string,
+  onDeclared: (id: string) => void,
+  onStage: (stage: UploadStage) => void,
+): Promise<StoredFile> {
+  onStage("uploading");
   const declared = await core<StoredFile & { upload_url: string }>("files", {
     method: "POST",
     body: JSON.stringify({ name, type, size: body.size }),
   });
+  onDeclared(declared.id);
   await upload(declared.upload_url, body);
-  onStage?.("scanning");
+  onStage("scanning");
   const started = Date.now();
   for (;;) {
     const file = await core<StoredFile>(`files/${declared.id}`);
@@ -38,6 +45,12 @@ export async function uploadFile(body: Blob, name: string, type: string, onStage
       throw new Error("Hệ thống chưa quét mã độc xong sau 2 phút. Hãy thử lại sau.");
     }
     await pause(CHECK_EVERY);
+  }
+}
+
+export function discardFiles(ids: string[]): void {
+  if (ids.length > 0) {
+    rpc("discard_files", { files: ids }).catch(() => undefined);
   }
 }
 

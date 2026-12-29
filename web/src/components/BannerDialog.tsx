@@ -3,6 +3,7 @@ import { LoadingOutlined, UploadOutlined } from "@ant-design/icons";
 import { App, Button, Modal, Popconfirm, Slider } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { BASE } from "../app/routes";
+import { useUploads } from "../hooks/useUploads";
 import { bannerFile } from "../model/banners";
 import type { CustomBanner } from "../model/types";
 import { removeBanner, saveBanner } from "../services/calendar";
@@ -36,6 +37,7 @@ const WAITING: Partial<Record<Stage, string>> = {
 export function BannerDialog({ month, current, frame, onClose, onSaved }: Props) {
   const { message } = App.useApp();
   const input = useRef<HTMLInputElement>(null);
+  const uploaded = useUploads();
   const [saved, setSaved] = useState<string>();
   const [chosen, setChosen] = useState<Chosen>();
   const [size, setSize] = useState<Size>();
@@ -77,7 +79,7 @@ export function BannerDialog({ month, current, frame, onClose, onSaved }: Props)
       setChosen({ url, stage: "uploading" });
       setFocus(50);
       const name = `anh-bia-thang-${month}.${shrunk.type === "image/webp" ? "webp" : "jpg"}`;
-      const stored = await uploadFile(shrunk.blob, name, shrunk.type, (stage) => setChosen((old) => old && { ...old, stage }));
+      const stored = await uploadFile(shrunk.blob, name, shrunk.type, uploaded, (stage) => setChosen((old) => old && { ...old, stage }));
       setChosen((old) =>
         old && (stored.status === "clean" ? { ...old, stage: "clean", fileId: stored.id } : { ...old, stage: "failed", error: "Ảnh có mã độc nên không dùng được" }),
       );
@@ -160,6 +162,7 @@ export function BannerDialog({ month, current, frame, onClose, onSaved }: Props)
         {current && !chosen && (
           <Popconfirm
             title={`Dùng lại ảnh bìa mặc định của tháng ${month}?`}
+            description="Ảnh riêng của tháng này bị xóa."
             okText="Dùng ảnh mặc định"
             cancelText="Không đổi"
             onConfirm={() => void run(() => removeBanner(month), `Đã dùng lại ảnh bìa mặc định của tháng ${month}.`)}
