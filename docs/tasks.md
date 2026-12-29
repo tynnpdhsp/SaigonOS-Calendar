@@ -88,4 +88,4 @@ Khung Trợ lý đọc được việc của người hỏi, kể cả việc tr
 | `GET /apps/calendar/api/task_completions?select=*,task:tasks(*)` | Các lần đã xong kèm việc |
 | `GET /apps/calendar/api/rpc/search_tasks?q=nop+bao+cao` | Tìm việc theo tên và ghi chú, như trang [Tìm kiếm](search.md) |
 
-Cột `done_at` của việc và bảng `task_completions` chỉ đổi qua hai hàm trên. Mỗi người chỉ đọc và sửa được việc của mình. Tường lửa của SaigonOS hiện chặn nhầm một số danh sách cột có `due_time` trong tham số `select`, nên các ví dụ dùng `select=*`.
+Cột `done_at` của việc và bảng `task_completions` chỉ đổi qua hai hàm trên. Mỗi người chỉ đọc và sửa được việc của mình.

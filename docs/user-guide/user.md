@@ -44,7 +44,7 @@ Ngày nghỉ lễ, tết có số ngày màu đỏ. Tên ngày lễ hiện trong
 
 1. Bấm tên file để xem trên trình duyệt. Ảnh và file văn bản mở trong hộp thoại, file PDF mở trong tab mới, file Word và Excel được tải về.
 2. Bấm nút tải về để lưu file về máy.
-3. Bấm Xóa để xóa sự kiện.
+3. Bấm Xóa để xóa sự kiện. File đính kèm của sự kiện cũng bị xóa.
 4. Bấm Sửa để mở form sửa sự kiện.
 
 Với sự kiện lặp lại, nút Sửa và nút Xóa hỏi trước là chỉ lần này hay cả chuỗi. Sửa riêng một lần thì lần đó tách thành sự kiện riêng. Xóa cả chuỗi thì xóa cả các lần đã tách.
@@ -151,7 +151,7 @@ Bấm In ở thanh công cụ của lịch tháng. Hộp thoại in của trình
 
 1. Kéo thanh trượt để chọn phần ảnh hiện trên lịch. Phần sáng là phần hiện ở cỡ cửa sổ đang mở.
 2. Bấm Chọn ảnh từ máy để chọn ảnh JPEG, PNG hoặc WebP. Tháng đã có ảnh riêng thì nút này ghi Chọn ảnh khác.
-3. Bấm Dùng ảnh mặc định để trở lại ảnh có sẵn của tháng.
+3. Bấm Dùng ảnh mặc định để trở lại ảnh có sẵn của tháng. Ảnh riêng của tháng bị xóa.
 4. Bấm Lưu ảnh bìa. Ảnh riêng của một tháng dùng cho tháng đó của mọi năm.
 
 ## Trợ lý AI

@@ -15,7 +15,16 @@ Loại file và dung lượng theo quy định của SaigonOS. Ứng dụng nh�
 
 Các lần của một [sự kiện lặp lại](recurrence.md) dùng chung các file của chuỗi. Khi sửa riêng một lần, form có sẵn các file của chuỗi, và lần đó giữ danh sách file của riêng nó.
 
-SaigonOS chưa có lệnh xóa file. Do đó, file đã gỡ khỏi sự kiện và file của sự kiện đã xóa vẫn nằm trong kho file. Chỉ người tải lên đọc được các file này.
+## Khi nào file bị xóa
+
+File bị xóa khỏi kho file trong các trường hợp sau:
+
+- File được gỡ khỏi sự kiện, hoặc sự kiện có file đó bị xóa.
+- File vừa tải lên nhưng form được đóng mà không lưu.
+
+File còn được một sự kiện khác hoặc một [ảnh bìa](banners.md) dùng thì được giữ lại. Ví dụ, khi file bị gỡ khỏi chuỗi lặp lại, lần đã sửa riêng vẫn mở được file đó. File bị xóa thì không xem hay tải về được nữa. Nội dung của file rời khỏi kho sau khoảng 1 giờ, như ở mục [Xóa file](https://github.com/tynnpdhsp/SaigonOS/blob/main/docs/apps/files.md#xóa-file) của SaigonOS.
+
+Khi tab của trình duyệt bị đóng lúc form đang mở, file vừa tải lên còn lại trong kho file. File tải lên trước khi SaigonOS được nâng cấp lên phiên bản 1.7.0 cũng còn lại, vì SaigonOS chưa ghi các file đó là của ứng dụng nào.
 
 ## Dữ liệu
 
@@ -27,6 +36,8 @@ Trigger của bảng kiểm tra từng file trước khi gắn:
 - File đã quét mã độc xong và không có mã độc.
 - Sự kiện chưa có đủ 10 file.
 
+Một trigger khác chạy khi transaction hoàn tất. Trigger này gọi hàm `core.delete_file` của SaigonOS cho mỗi file không còn dòng nào trong bảng `attachments` và bảng `banners` dùng tới.
+
 ## Gọi qua API
 
 Hàm `save_attachments(event_id, files)` thay toàn bộ danh sách file của một sự kiện theo thứ tự trong mảng `files`. Mảng rỗng gỡ hết file của sự kiện. Ví dụ, sau khi tải file lên qua `/core/files` và file có trạng thái `clean`:
@@ -36,6 +47,16 @@ await fetch("/apps/calendar/api/rpc/save_attachments", {
   method: "POST",
   headers: { ...headers, "Content-Type": "application/json" },
   body: JSON.stringify({ event_id: 42, files: [fileId] }),
+});
+```
+
+Hàm `discard_files(files)` xóa các file vừa tải lên mà không dùng nữa. Giao diện gọi hàm này khi form được đóng. Hàm bỏ qua file đang được dùng, file của người khác và file của ứng dụng khác:
+
+```js
+await fetch("/apps/calendar/api/rpc/discard_files", {
+  method: "POST",
+  headers: { ...headers, "Content-Type": "application/json" },
+  body: JSON.stringify({ files: [fileId] }),
 });
 ```
 
