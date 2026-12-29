@@ -55,10 +55,12 @@ export function sqlFiles(): URL[] {
 
 export class TestDatabase {
   readonly name: string;
+  readonly url: string;
   readonly client: pg.Client;
 
-  private constructor(name: string, client: pg.Client) {
+  private constructor(name: string, url: string, client: pg.Client) {
     this.name = name;
+    this.url = url;
     this.client = client;
   }
 
@@ -82,7 +84,7 @@ export class TestDatabase {
     url.pathname = `/${name}`;
     const client = new pg.Client({ connectionString: url.toString() });
     await client.connect();
-    const database = new TestDatabase(name, client);
+    const database = new TestDatabase(name, url.toString(), client);
     await client.query(CORE);
     for (const file of sqlFiles()) {
       if (last !== undefined && file.pathname.split("/").pop()! > last) {
