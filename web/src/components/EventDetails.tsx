@@ -99,7 +99,7 @@ export function EventDetails({ event, categories, onClose, onEdit, onRemoveSerie
   ) : (
     <Popconfirm
       title="Xóa sự kiện này?"
-      description="Sự kiện đã xóa không khôi phục được."
+      description={files?.length && event.series_id === null ? "Sự kiện và file đính kèm đã xóa không khôi phục được." : "Sự kiện đã xóa không khôi phục được."}
       okText="Xóa"
       cancelText="Không xóa"
       okButtonProps={{ danger: true }}

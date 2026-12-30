@@ -4,6 +4,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import { useEffect, useRef, useState } from "react";
 import type { FormFill } from "../agent/form";
 import { useAgent } from "../hooks/useAgent";
+import { useUploads } from "../hooks/useUploads";
 import type { CalendarEvent, Category, EventInput, Place, Repeat } from "../model/types";
 import { addEvent, attachmentsOf, changeEvent, changeOnce, saveAttachments } from "../services/calendar";
 import { addDays, daysBetween, lastDay, longDate, shortDate, vnDay, vnInstant, vnTime } from "../utils/dates.ts";
@@ -173,6 +174,7 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
   const [files, setFiles] = useState<"loading" | "ready" | "failed">(draft.event ? "loading" : "ready");
   const alive = useRef(true);
   const agent = useAgent();
+  const uploaded = useUploads();
   const editing = draft.event !== undefined;
   const once = draft.mode === "once";
   const series = draft.mode === "series";
@@ -232,7 +234,7 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
       message.warning(`Sự kiện đã có ${MAX_ATTACHMENTS} file đính kèm nên giấy mời không được thêm vào.`);
       return;
     }
-    addPicked(file, current, (next) => alive.current && form.setFieldsValue({ files: next }));
+    addPicked(file, current, (next) => alive.current && form.setFieldsValue({ files: next }), uploaded);
   }
 
   function apply(fill: FormFill, file?: File) {
@@ -468,7 +470,7 @@ export function EventForm({ draft, categories, places, weekStart, onClose, onSav
           </Form.Item>
         ) : (
           <Form.Item name="files" label="File đính kèm">
-            <AttachmentPicker />
+            <AttachmentPicker onUpload={uploaded} />
           </Form.Item>
         )}
       </Form>

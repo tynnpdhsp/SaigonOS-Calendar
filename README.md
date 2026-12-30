@@ -7,7 +7,7 @@ SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch và c�
 
 ## Yêu cầu
 
-- SaigonOS 1.6.0 trở lên đang chạy, cài đặt theo trang [Cài đặt](https://github.com/tynnpdhsp/SaigonOS/blob/main/docs/install.md) của SaigonOS.
+- SaigonOS 1.7.0 trở lên đang chạy, cài đặt theo trang [Cài đặt](https://github.com/tynnpdhsp/SaigonOS/blob/main/docs/install.md) của SaigonOS.
 - Node.js 24 trở lên để build giao diện và chạy lệnh tạo dữ liệu mẫu. Trong môi trường conda `saigonos`, lệnh `conda install -c conda-forge nodejs=24` cài đặt Node.js.
 
 ## Cài đặt
@@ -15,11 +15,11 @@ SaigonOS Calendar là ứng dụng giúp mỗi người quản lý lịch và c�
 Các lệnh sau tải file release, kiểm tra mã băm, build giao diện rồi cài đặt ứng dụng. File release chỉ chứa mã nguồn, nên lệnh `npm ci` tải các thư viện của giao diện từ npm. Các lệnh chạy trong môi trường conda `saigonos`:
 
 ```bash
-curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v1.2.0/saigonos-calendar-1.2.0.tar.gz
-curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v1.2.0/SHA256SUMS
+curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v1.3.0/saigonos-calendar-1.3.0.tar.gz
+curl -fsSLO https://github.com/tynnpdhsp/SaigonOS-Calendar/releases/download/v1.3.0/SHA256SUMS
 sha256sum --check SHA256SUMS
-tar -xzf saigonos-calendar-1.2.0.tar.gz
-cd saigonos-calendar-1.2.0
+tar -xzf saigonos-calendar-1.3.0.tar.gz
+cd saigonos-calendar-1.3.0
 npm ci
 npm run build
 saigonos apply .

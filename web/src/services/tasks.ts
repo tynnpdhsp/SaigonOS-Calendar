@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Completion, Task, TaskInput } from "../model/types";
+import { COMPLETION_FIELDS, TASK_FIELDS } from "../utils/tasks.ts";
 import { ApiError, get, patch, post, remove, rpc } from "./api";
 
-const TASK_FIELDS = "*";
-const COMPLETION_FIELDS = "*,task:tasks(*)";
 const GONE = "Không tìm thấy việc. Có thể việc đã bị xóa ở nơi khác.";
 
 function only<T>(rows: T[]): T {

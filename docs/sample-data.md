@@ -21,7 +21,7 @@ Lệnh dừng và không thay đổi gì khi ứng dụng chưa được cài đ
 
 Lệnh tạo hai tài khoản, đặt mật khẩu rồi ghi lịch của từng tài khoản trong một transaction. Khi ghi lịch lỗi, lệnh xóa các tài khoản vừa tạo. Sau đó, lệnh đăng nhập bằng tài khoản `nthuong` để tải file đính kèm và ảnh bìa mẫu lên kho file của SaigonOS. Khi tải file lỗi, lịch vẫn được giữ, lệnh in lỗi và chạy lại được. Khi chạy xong, lệnh in tóm tắt, các trường hợp có trong dữ liệu và bảng tài khoản. Mật khẩu được sinh ngẫu nhiên và chỉ hiện một lần trong bảng này.
 
-Chạy lại lệnh thì mật khẩu được đặt lại, lịch và việc của hai tài khoản được xóa và tạo lại theo ngày chạy mới. Lịch của các tài khoản khác giữ nguyên. File mẫu của lần chạy trước vẫn nằm trong kho file, vì SaigonOS chưa có lệnh xóa file.
+Chạy lại lệnh thì mật khẩu được đặt lại, lịch và việc của hai tài khoản được xóa và tạo lại theo ngày chạy mới. File đính kèm và ảnh bìa của lịch cũ cũng bị xóa. Lịch của các tài khoản khác giữ nguyên.
 
 ## Tài khoản
 

@@ -487,6 +487,7 @@ DELETE FROM tasks;
 DELETE FROM banners;
 DELETE FROM month_notes;
 DELETE FROM places;
+SET CONSTRAINTS ALL IMMEDIATE;
 ${categories}
 INSERT INTO places (name, address) VALUES
     ${places};

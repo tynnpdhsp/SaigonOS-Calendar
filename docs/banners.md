@@ -14,7 +14,7 @@ Mỗi người dùng thay được ảnh bìa của từng tháng bằng ảnh r
 - Nút Dùng ảnh mặc định trả tháng đó về ảnh bìa mặc định.
 - Tháng dùng ảnh riêng thì không có dòng nguồn ảnh ở cuối trang.
 
-Ảnh đã thay vẫn nằm trong kho file của SaigonOS, vì SaigonOS chưa có lệnh xóa file.
+Ảnh đã được thay, ảnh của tháng đã trả về ảnh mặc định và ảnh vừa chọn mà không lưu đều bị xóa khỏi kho file. Ảnh còn được một tháng khác hoặc một sự kiện dùng thì được giữ lại. Cách xóa giống file đính kèm, được trình bày ở mục [Khi nào file bị xóa](attachments.md#khi-nào-file-bị-xóa).
 
 ## Dữ liệu
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
+import { COMPLETION_FIELDS, TASK_FIELDS } from "../../web/src/utils/tasks.ts";
 import { api, BASE, ENV, login, type Person, read, type Reply, send, TemporaryUsers } from "./support/stack.ts";
 
 const MODEL = "deepseek/deepseek-v4.1-flash-1017";
@@ -72,10 +73,10 @@ test("every read of the assistant passes the firewall of SaigonOS", async () => 
     "/attachments?event_id=in.(1,2,3)&select=event_id,name&order=event_id,ordinal",
     "/month_notes?select=month,content&month=gte.2026-12-01&month=lte.2027-02-01&order=month",
     "/places?select=id,name,address&order=name",
-    "/tasks?select=*&done_at=is.null&order=due_date.nullslast,due_time.nullslast,id",
-    "/task_completions?select=*,task:tasks(*)&due_date=gte.2026-12-14&due_date=lte.2026-12-20&order=id",
-    "/task_completions?select=*,task:tasks(*)&done_at=gte.2026-11-15T03:00:00.000Z&order=done_at.desc,id.desc",
-    `/rpc/search_tasks?${new URLSearchParams({ q: "nop bao cao", select: "*", limit: "50" })}`,
+    `/tasks?select=${TASK_FIELDS}&done_at=is.null&order=due_date.nullslast,due_time.nullslast,id`,
+    `/task_completions?select=${COMPLETION_FIELDS}&due_date=gte.2026-12-14&due_date=lte.2026-12-20&order=id`,
+    `/task_completions?select=${COMPLETION_FIELDS}&done_at=gte.2026-11-15T03:00:00.000Z&order=done_at.desc,id.desc`,
+    `/rpc/search_tasks?${new URLSearchParams({ q: "nop bao cao", select: TASK_FIELDS, limit: "50" })}`,
   ]) {
     const reply = await api("GET", path, token);
     assert.equal(reply.status, 200, `${path}: ${reply.body}`);

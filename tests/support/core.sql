@@ -28,6 +28,10 @@ CREATE FUNCTION core.uid() RETURNS text
 LANGUAGE sql STABLE
 RETURN core.claims() ->> 'sub';
 
+CREATE FUNCTION core.calling_app() RETURNS text
+LANGUAGE sql STABLE
+RETURN core.claims() ->> 'azp';
+
 CREATE FUNCTION core.has_role(role text) RETURNS boolean
 LANGUAGE sql STABLE
 RETURN coalesce(core.claims() -> 'realm_access' -> 'roles' ? role, false);
@@ -141,17 +145,34 @@ CREATE TABLE core.files (
     name text NOT NULL,
     type text NOT NULL,
     size bigint NOT NULL,
-    status text NOT NULL DEFAULT 'pending_upload' CHECK (status IN ('pending_upload', 'pending_scan', 'clean', 'infected'))
+    status text NOT NULL DEFAULT 'pending_upload' CHECK (status IN ('pending_upload', 'pending_scan', 'clean', 'infected')),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    app text DEFAULT core.calling_app()
 );
 ALTER TABLE core.files ENABLE ROW LEVEL SECURITY;
 CREATE POLICY owner_reads ON core.files FOR SELECT TO authenticated USING (owner = (SELECT core.uid()));
 GRANT SELECT ON core.files TO authenticated;
+
+CREATE FUNCTION core.delete_file(file_id uuid) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+    DELETE FROM core.files
+    WHERE files.id = delete_file.file_id
+        AND files.owner = core.uid()
+        AND files.app = core.calling_app();
+    RETURN FOUND;
+END
+$$;
+REVOKE EXECUTE ON FUNCTION core.delete_file(uuid) FROM PUBLIC;
 
 GRANT USAGE ON SCHEMA core TO authenticated, calendar, workflow;
 GRANT EXECUTE ON FUNCTION core.notify(text, text, text, text, text, boolean, boolean),
     core.send_email(text, text, text, text, text) TO calendar, calendar_user, workflow;
 REVOKE EXECUTE ON FUNCTION core.check_message(text, text, text, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION core.audit(), core.append_only() TO calendar;
+GRANT EXECUTE ON FUNCTION core.delete_file(uuid) TO calendar, calendar_user;
 
 CREATE SCHEMA calendar AUTHORIZATION calendar;
 GRANT USAGE ON SCHEMA calendar TO calendar_user, workflow;

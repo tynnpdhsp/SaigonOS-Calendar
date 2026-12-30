@@ -21,6 +21,7 @@ export interface Picked {
 interface Props {
   value?: Picked[];
   onChange?: (value: Picked[]) => void;
+  onUpload: (id: string) => void;
 }
 
 const WAITING: Record<string, string> = {
@@ -36,7 +37,7 @@ export function failedFiles(files: Picked[]): boolean {
   return files.some((file) => file.stage === "failed");
 }
 
-export function addPicked(file: File, current: () => Picked[], set: (next: Picked[]) => void): void {
+export function addPicked(file: File, current: () => Picked[], set: (next: Picked[]) => void, onUpload: (id: string) => void): void {
   const key = crypto.randomUUID();
   const type = fileType(file.name);
   if (!type) {
@@ -45,13 +46,13 @@ export function addPicked(file: File, current: () => Picked[], set: (next: Picke
   }
   const update = (change: Partial<Picked>) => set(current().map((item) => (item.key === key ? { ...item, ...change } : item)));
   set([...current(), { key, name: file.name, type, size: file.size, stage: "uploading" }]);
-  uploadFile(file, file.name, type, (stage) => update({ stage })).then(
+  uploadFile(file, file.name, type, onUpload, (stage) => update({ stage })).then(
     (stored) => update(stored.status === "clean" ? { stage: "clean", file_id: stored.id } : { stage: "failed", error: "File có mã độc" }),
     (error: Error) => update({ stage: "failed", error: error.message }),
   );
 }
 
-export function AttachmentPicker({ value = [], onChange }: Props) {
+export function AttachmentPicker({ value = [], onChange, onUpload }: Props) {
   const { message } = App.useApp();
   const input = useRef<HTMLInputElement>(null);
   const latest = useRef(value);
@@ -79,7 +80,7 @@ export function AttachmentPicker({ value = [], onChange }: Props) {
       message.warning(`Mỗi sự kiện có tối đa ${MAX_ATTACHMENTS} file đính kèm.`);
     }
     for (const file of chosen.slice(0, Math.max(0, room))) {
-      addPicked(file, () => latest.current, set);
+      addPicked(file, () => latest.current, set, onUpload);
     }
   }
 

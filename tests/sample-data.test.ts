@@ -110,7 +110,12 @@ test("the sample is written for each account, again on a second run, and nobody 
   const ids = new Map(ACCOUNTS.map((account) => [account.username, `sub-${account.username}`]));
   const sql = renderSql(plan, ids);
   await db.superuser(sql);
+  await db.superuser(`INSERT INTO core.files (owner, name, type, size, status, app)
+    VALUES ('sub-nthuong', 'Danh sách.csv', 'text/csv', 2048, 'clean', 'calendar'), ('sub-nthuong', 'Ảnh bìa.webp', 'image/webp', 2048, 'clean', 'calendar')`);
+  await db.as(caller("nthuong"), "SELECT save_attachments((SELECT min(id) FROM events), ARRAY(SELECT id FROM core.files WHERE type = 'text/csv'))");
+  await db.as(caller("nthuong"), "SELECT save_banner(12::smallint, (SELECT id FROM core.files WHERE type = 'image/webp'), 50::smallint)");
   await db.superuser(sql);
+  assert.deepEqual(await db.superuser("SELECT name FROM core.files"), []);
   for (const calendar of plan.calendars) {
     const me = caller(calendar.account.username);
     const [counts] = await db.as(

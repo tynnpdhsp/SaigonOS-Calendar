@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  SAIGONOS_VERSION: "1.6.0"
-  SAIGONOS_SHA256: ec4def1d1f1930ecf896b7666cccab7a268b7fa7aeebc0a0ced475028f5460fd
+  SAIGONOS_VERSION: "1.7.0"
+  SAIGONOS_SHA256: 5b9cbdb7fd7e98f1cd50f36bdd4f4c52080de67eebcb68e91d64eee00234909b
 
 jobs:
   lint:
